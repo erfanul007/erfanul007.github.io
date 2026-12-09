@@ -143,12 +143,14 @@ const competitiveProgramming = [
   {
     id: 1,
     competition: 'DIU Intra-University Programming Contest 2021',
-    achievement: 'Champion'
+    achievement: 'Champion',
+    url: 'https://toph.co/c/diu-intra-university-2021/standings'
   },
   {
     id: 2,
     competition: 'Codeforces',
-    achievement: 'Expert (Profile: erfanul007)'
+    achievement: 'Expert (Profile: erfanul007)',
+    url: 'https://codeforces.com/profile/erfanul007'
   },
   {
     id: 3,
@@ -297,7 +299,11 @@ const Skills = () => {
                 {competitiveProgramming.map((item) => (
                   <div key={item.id} className={`bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border-l-4 ${item.id === 1 ? 'border-yellow-500' : 'border-blue-600'}`}>
                     <h4 className="text-md font-semibold text-gray-900 dark:text-white">
-                      {item.competition}
+                      {'url' in item ? (
+                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                          {item.competition}
+                        </a>
+                      ) : item.competition}
                     </h4>
                     <p className="text-sm text-gray-700 dark:text-gray-300 mt-1">
                       {item.achievement}
