@@ -153,13 +153,13 @@ const experiences: CompanyStint[] = [
         title: 'Software Engineer',
         period: 'January 2022 - March 2024',
         highlights: [
-          'Migrated the US dental practice system Denticon from VB.NET 3.5 to C# .NET 6, preparing it for Azure cloud services.',
-          'Implemented Microsoft Entra single sign-on (OAuth2/OIDC) for a multi-tenant B2B SaaS platform with 100k+ users.',
-          'Fixed high-priority production issues, including unauthorised data access, by building a central policy-based access control (PBAC) layer across APIs.'
+          "Migrated Denticon, a US-based B2B SaaS and one of North America's largest dental practice management platforms, from VB.NET 3.5 to C# .NET 6, preparing it for Azure cloud services.",
+          "Implemented Microsoft Entra single sign-on (OAuth2/OIDC) for the platform's 100k+ users through a feature-flagged progressive rollout, enabled practice group by practice group in stages.",
+          'Fixed unauthorised access to sensitive patient data in production by building a central policy-based access control (PBAC) layer across APIs, restricting who sees which records.'
         ],
         more: [
           'Introduced onion architecture to split services into clean, modular layers.',
-          "Built a serverless email service with Azure Functions and Service Bus that sends mail from clients' own accounts with their own templates, and scales independently."
+          "Built a serverless, independently scaling email service on Azure Functions and Service Bus that sends mail from practices' own accounts with their own templates."
         ],
         technologies: ['.NET 6', 'C#', 'Azure Functions', 'Azure Service Bus', 'Microsoft Entra', 'SQL Server', 'VB.NET']
       }
