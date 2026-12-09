@@ -124,9 +124,17 @@ const skillCategories = [
 const professionalAchievements = [
   {
     id: 1,
+    title: 'Champion, Stackgini "Agents with Taste" Challenge',
+    organization: 'Agentic Hackathon Berlin',
+    description: "Won the vendor-research challenge in November 2026, judged by Stackgini's CTO on live, unseen products. Built LitmusAI in a team of three, a LangGraph agent that fact-checks software vendors and returns a sourced trust verdict.",
+    url: 'https://www.linkedin.com/posts/agenticai-hackathon-berlin-ugcPost-7533468766282723328-xMk6/'
+  },
+  {
+    id: 2,
     title: 'Employee of the Month',
     organization: 'InfinitiBit',
-    description: 'Nominated multiple times and awarded in July 2025 for extraordinary contributions.'
+    description: 'Nominated multiple times and awarded in July 2025 for extraordinary contributions.',
+    url: 'https://www.linkedin.com/posts/erfanul007_employeeofthemonth-ai-backenddevelopment-share-7364348261383458817-8PP6/'
   }
 ];
 
@@ -262,7 +270,9 @@ const Skills = () => {
                 {professionalAchievements.map((item) => (
                   <div key={item.id} className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border-l-4 border-yellow-500">
                     <h4 className="text-md font-semibold text-gray-900 dark:text-white">
-                      {item.title} - {item.organization}
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                        {item.title} - {item.organization}
+                      </a>
                     </h4>
                     <p className="text-sm text-gray-700 dark:text-gray-300 mt-1">
                       {item.description}
