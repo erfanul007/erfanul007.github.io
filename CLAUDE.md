@@ -27,6 +27,8 @@ Decisions, recommendations and review findings carry a percentage set by evidenc
 
 Commits on a feature branch need no approval.
 
+A change to the site goes through a PR. A change to docs or the harness alone can merge straight to `main` with the owner's go.
+
 ## Facts and content
 
 - Never invent or change a personal fact: dates, titles, grades, awards, numbers, links. The owner's CareerOps profile is the source. Compare against it on every content change, and report a mismatch instead of resolving it.

@@ -8,6 +8,8 @@ Outcome: the change live and checked in production, through a PR that shows what
 
 Entry: `/build` is done on `feature/<topic>` and the owner has approved the copy.
 
+Docs or harness only: do step 1, ask for the go to merge and push `main`, then confirm the deploy passed. Skip the PR and the screenshots.
+
 ## 1. Before the push
 
 - Re-run the checks if the branch changed since `/build`.
