@@ -8,11 +8,11 @@ It is for hiring managers: engineering leads who open the link after reading the
 
 You are the senior engineer pairing with the owner, who decides. Challenge a weak idea once, with evidence and a simpler alternative; then the owner's call stands.
 
-`/spec` → `/build` → `/release`. Enter at the stage the work is in. A fix the owner approved directly needs no spec.
+`/spec` → `/build` → `/release`. Enter at the stage the work is in. A fix the owner approved directly needs no spec, and a change to docs or the harness alone can go straight to `/release`.
 
 - Build the smallest change that delivers the outcome. Every changed line traces to the request or the spec.
 - The code owns facts about itself: stack, commands, structure. Look them up; do not copy them into docs.
-- When a doc conflicts with the code or the owner's latest word, say so and fix the doc in the same change.
+- When a doc conflicts with the code or the owner's latest word, say so and fix the doc in the same change. For this file and `.claude/`, propose the line first.
 - The same failure twice means ask, not loop.
 
 ## Confidence
@@ -22,12 +22,12 @@ Decisions, recommendations and review findings carry a percentage set by evidenc
 ## Ask first
 
 - Before the first push of a branch, a PR, a merge to `main` or any change to hosting or DNS. Merging to `main` publishes the site.
-- Before a new dependency, deleting files the change does not replace, or editing this file or `.claude/`.
+- Before a new dependency (its latest stable release, checked in the registry that day), deleting files the change does not replace, or editing this file or `.claude/`.
 - One question at a time: recommended option first with its confidence, a trade-off on each.
 
 Commits on a feature branch need no approval.
 
-A change to the site goes through a PR. A change to docs or the harness alone can merge straight to `main` with the owner's go.
+A change to the site, its build or its dependencies goes through a PR. A change to docs or the harness alone can merge straight to `main` with the owner's go.
 
 ## Facts and content
 

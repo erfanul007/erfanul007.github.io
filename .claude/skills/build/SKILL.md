@@ -40,6 +40,6 @@ Verify a finding before acting on it. Fix what holds and reject the rest with a 
 
 ## 4. Verify
 
-Run every check in `CLAUDE.md` again on the final code. Give the owner each criterion with its evidence, the review findings, the Lighthouse scores and every rewritten line of copy that still needs approval.
+Run every check in `CLAUDE.md` again on the final code. Give the owner each criterion with its evidence, the review findings, the Lighthouse scores when it ran, and every rewritten line of copy that still needs approval.
 
 Next: `/release`.

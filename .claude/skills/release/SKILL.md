@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 Outcome: the change live and checked in production, through a PR that shows what changed.
 
-Entry: `/build` is done on `feature/<topic>` and the owner has approved the copy.
+Entry: `/build` is done on `feature/<topic>` and the owner has approved any rewritten copy.
 
-Docs or harness only: do step 1, ask for the go to merge and push `main`, then confirm the deploy passed. Skip the PR and the screenshots.
+Docs or harness only: no `/build` needed. Do step 1, ask for the go to merge and push `main`, then confirm the deploy passed. Skip the PR and the screenshots.
 
 ## 1. Before the push
 
@@ -21,7 +21,7 @@ Show the owner `git diff --stat main...HEAD`, the check results and open questio
 
 ## 2. PR
 
-Keep the body short: what changed and why, the proof, the check results, how to roll back, and the spec link. When the host builds a preview, run the acceptance criteria on that link and add it to the PR.
+Keep the body short: what changed and why, the proof, the check results, how to roll back, and the spec link if there is one. When the host builds a preview, run the acceptance criteria on that link and add it to the PR.
 
 The owner decides on the merge.
 
