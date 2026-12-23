@@ -6,7 +6,7 @@ A static React and TypeScript site, built with Vite and Tailwind CSS.
 
 ## Run it
 
-Needs Node.js 22.13 or later.
+Needs Node.js 22.18 or later.
 
 ```bash
 npm ci
