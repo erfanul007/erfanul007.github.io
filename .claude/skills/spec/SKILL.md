@@ -4,7 +4,7 @@ description: Turn a request into a short, owner-approved spec with scope, decisi
 disable-model-invocation: true
 ---
 
-Outcome: `docs/spec/YYYY-MM-DD-<topic>.md` committed on `feature/<topic>` and approved by the owner. It is public, so it follows the writing rules in `CLAUDE.md`.
+Outcome: `docs/spec/YYYY-MM-DD-<topic>.md` committed on `feature/<topic>` (branched from `main`) and approved by the owner. It is public, so it follows the writing rules in `CLAUDE.md`.
 
 If the code or an existing spec already settles the request, say so and propose `/build`.
 
@@ -12,9 +12,11 @@ If the code or an existing spec already settles the request, say so and propose 
 
 Read the code, specs and `ui-ux/README.md` the request touches. For content, read the owner's CareerOps profile. Then look for what can be reused, cheapest first: this repo, the browser platform, an installed dependency, a maintained library, our own code.
 
+Done when you can say how the touched parts work today and what the change reuses.
+
 ## 2. Ask
 
-Use `grilling`, one question at a time in the format from `CLAUDE.md`. If evidence can settle a question, settle it and say so. Ask the owner only what is theirs to decide.
+Ask one question at a time in the format from `CLAUDE.md`, with `grilling` when it is installed. If evidence can settle a question, settle it and say so. Ask the owner only what is theirs to decide.
 
 Know these before writing:
 
