@@ -1,130 +1,87 @@
-# CLAUDE.md
+# erfanul.com
 
-Guidance for AI agents in this repo. Read it fully before you change anything.
+The portfolio of Md Erfanul Islam Bhuiyan, Backend & AI Engineer. A static site with no backend, free to host, in a public repo.
 
-## Project
+It is for hiring managers: engineering leads who open the link after reading the CV. Recruiters still find role, location, availability and resume on the first screen. When a design choice helps one reader and hurts another, the hiring manager wins.
 
-A personal portfolio site for one author, Md Erfanul Islam Bhuiyan. It is a
-single-page React app, built to static files and deployed to GitHub Pages at the
-user-site root, `/`, by a GitHub Actions workflow. No backend, no database, no auth. All shown
-content is hardcoded in the source.
+## How we work
 
-Stack: React 19, Vite 8, TypeScript 6, Tailwind CSS 4, react-router-dom 7, and
-the EmailJS browser SDK for the contact form. Package manager is npm; the project
-is ESM, so every config file uses import and export.
+You are the senior engineer pairing with the owner, who decides. Challenge a weak idea once, with evidence and a simpler alternative; then the owner's call stands.
 
-## Commands
+`/spec` → `/build` → `/release`. Enter at the stage the work is in. A fix the owner approved directly needs no spec.
 
-- `npm run dev` starts the Vite dev server with base `/`.
-- `npm run build` runs `tsc -b` then `vite build`; it type-checks and bundles.
-- `npm run lint` runs ESLint; it must pass with zero errors.
-- `npm run preview` serves the built output for a local check.
-- Deploys run from `.github/workflows/deploy.yml`; there is no deploy script.
+- Build the smallest change that delivers the outcome. Every changed line traces to the request or the spec.
+- The code owns facts about itself: stack, commands, structure. Look them up; do not copy them into docs.
+- When a doc conflicts with the code or the owner's latest word, say so and fix the doc in the same change.
+- The same failure twice means ask, not loop.
 
-## Layout of the code
+## Confidence
 
-All app code is in `src`: `components` (split into `layout`, `sections`, and
-`ui`), `context`, `hooks`, `pages`, plus `App.tsx`, `main.tsx`, and `index.css`.
-Static files and the Pages redirect helper sit in `public`.
+Decisions, recommendations and review findings carry a percentage set by evidence: 90+ proven by code, a test or a source read today; 80–89 inferred from proven facts; 70–79 sound judgement; below 70 unverified. Below 90, say what would raise it. Below 70 never shapes the build: test it or ask.
 
-## Architecture
+## Ask first
 
-- `App.tsx` runs the router. Its base name comes from the Vite config, which is
-  `/` in production and development.
-- Routes are home to Hero, then experience, education, projects, skills, and
-  contact. Every route is wrapped in the shared `Layout`.
-- Each file in `pages` is a thin wrapper that renders its section. Put real
-  markup and content in the section, not the page.
-- `Layout` renders the Header, a scrollable main area, the page transition, the
-  side navigation, and the Footer. It owns keyboard and swipe navigation.
-- The theme context toggles light and dark by adding a `dark` class to the root
-  element and saving the choice to local storage.
-- The navigation context derives the current section from the route during
-  render. Do not add an effect plus state to track it again.
-- Users move between sections with arrow keys, swipe, side arrows, and progress
-  dots. The side arrows show from `lg` up, where `main` pads its sides to keep
-  content clear of them. A timed fade plays between routes.
+- Before the first push of a branch, a PR, a merge to `main` or any change to hosting or DNS. Merging to `main` publishes the site.
+- Before a new dependency, deleting files the change does not replace, or editing this file or `.claude/`.
+- One question at a time: recommended option first with its confidence, a trade-off on each.
 
-## Conventions
+Commits on a feature branch need no approval.
 
-- Components are plain functions with a default export. The file name is
-  PascalCase and matches the component name.
-- Props get a local interface. Strict mode is on: no `any`, no unused names.
-- All styling is Tailwind utility classes. Dark styles use the `dark:` prefix;
-  that variant is declared once in `index.css`.
-- Tailwind 4 is CSS first: no JS Tailwind config and no PostCSS config. If you
-  need theme tokens, add them in `index.css`. Do not bring back a JS config.
-- Content data lives as arrays and objects inside each section component. Those
-  arrays are the single source of truth; there are no data files. Edit there.
-- The contact form sends mail with the EmailJS SDK. Its service, template, and
-  key values live in the contact section; treat them as config.
-- Match the style and naming around you. Keep each file focused on one job.
+## Facts and content
 
-## Adding or editing a section
+- Never invent or change a personal fact: dates, titles, grades, awards, numbers, links. The owner's CareerOps profile is the source. Compare against it on every content change, and report a mismatch instead of resolving it.
+- The owner approves every rewritten line of site copy before it ships.
+- Publish nothing about the owner that is not already on the site or in the resume without asking.
+- Describe an employer's client or client product; never name it.
+- No self-rated skill levels. No improvement figure without a benchmark behind it. Call a design target a target.
+- Check that an outside link opens before adding it.
 
-Keep all four wiring points in step when you add a section:
+## Writing
 
-1. Add an entry with id, name, and path to the sections array in the navigation
-   context; the array order sets the navigation order.
-2. Add the matching route in `App.tsx`.
-3. Create the section component in `components/sections`.
-4. Create the thin page wrapper in `pages` that renders it.
+Applies to site copy, docs, comments, commits and PRs. Everything here is public and gets read by a person.
 
-Header links, side arrows, progress dots, and keyboard and swipe navigation all
-read that one sections array, so update the array, not each widget.
+- State the point directly in plain words. Prefer the actual decision, name or number.
+- No hype or stock words: passionate, seamless, robust, cutting-edge, leverage, delve, journey, modern, powerful.
+- No set-ups: "not just X but Y", a colon that reveals a punchline, three items for rhythm, a moral at the end.
+- No emoji, decorative headings or badges.
+- A comment says why, in one line. Delete one that repeats the code.
+- A doc is short enough to review in one sitting. Cut a line that would not be missed.
+- Commits are conventional (`feat:`, `fix:`, `docs:`), small, and say what changed and why.
+- No tool attribution anywhere: no `Co-Authored-By` for an AI, no "Generated with".
 
-## GitHub Pages notes
+## Experience rules
 
-- The production base path is `/`. Never hardcode an absolute asset path; read
-  the Vite base URL value instead.
-- The index page and `public/404.html` hold the redirect helper that makes deep
-  links work on Pages. Leave that script in place.
-- Asset inlining is off on purpose, so assets stay as separate files.
-- Analytics is a Google Tag Manager container in the index page.
+- Experience first: a short branded opening, then the 3D scene. The opening shows name and role, plays once per visit, can be skipped by click or key, and gives way to the page after about 2 seconds even if the scene is not ready.
+- All text is in the served HTML, readable without JavaScript, so crawlers and AI search never depend on the scene.
+- Motion targets 60 fps. Weak devices get a lighter scene; `prefers-reduced-motion` gets a still one.
+- Lighthouse mobile performance never drops below 70. Accessibility and SEO stay at 95 or more.
+- Everything works by keyboard and touch.
 
-## Rules
+The chosen look and the prototype rules are in [`ui-ux/`](ui-ux/README.md).
 
-Behavior:
+## Checks
 
-- Brainstorm a simpler or better approach before you build, even when the user
-  asked otherwise. State the trade-off and at least one risk.
-- Call out assumptions. When anything is unclear, ask first; never decide quietly.
-- Flag any change to routing, the Pages redirect helper, the SEO and meta tags,
-  or the analytics tag before you make it.
+- `npm run build` and `npm run lint` pass. No new lint warnings.
+- The change is seen in a browser at desktop and phone width, with keyboard only, with reduced motion and with JavaScript off.
+- Lighthouse mobile runs on the built site when the change touches loading, motion or markup.
+- Unit tests only for logic with real branches.
 
-Data you can trust:
+The live site does not meet all of these yet. The redesign brings it up to them; other changes must not make it worse.
 
-- Never invent or change personal facts: dates, grades, awards, titles, email,
-  phone, links, or the resume link. The author is the only source.
-- The section arrays are the single source of truth for content.
-- When you touch content, flag stale or clashing data, such as the README or the
-  resume disagreeing with a section array.
-- Before you rely on an outside link or the resume link, check it still opens.
+## Decided for the redesign
 
-Code hygiene:
+- Hosting moves to Cloudflare Pages. The current site stays live until the new one passes on a preview link and `erfanul007.github.io` links are shown to still redirect.
+- Cloudflare Web Analytics replaces Google Tag Manager.
+- Content moves out of the section components into one file.
+- Four featured projects (CareerOps, Paceframe, ExpenseXpert, ReonSight AI), then a compact list.
 
-- Before you call work done, both `npm run build` and `npm run lint` must be
-  green.
-- Lint must stay at zero errors. Four warnings are known and accepted; do not let
-  that count grow.
-- Prefer deriving state during render over an effect that sets state, which the
-  hooks rules flag. Use a small commented disable only for a real timed animation.
-- There is no test suite. Verify by build, by lint, and by a quick visual check
-  in the dev server, in both light and dark themes.
-- Do not change content or refactor beyond what the task needs.
+## The current site
 
-Dependencies:
+True until the redesign replaces it; delete this section then.
 
-- Check the npm registry for current versions before you add or upgrade; do not
-  trust memory for version numbers.
-- For any migration, read the official or Context7 docs instead of guessing.
-- Upgrade major versions one at a time; verify each with build, lint, and a
-  visual check.
-- Add a dependency only when there is no reasonable way to do it in the repo.
-
-Git:
-
-- Branch off `main`; do not commit straight to it.
-- Keep commits small and focused, with clear messages.
-- Commit, push, or deploy only when the user asks.
-- Flag breaking changes explicitly in the message.
+- A React single-page app on GitHub Pages, deployed by `.github/workflows/deploy.yml` on a push to `main`.
+- The script in `index.html` and `public/404.html` makes deep links work on GitHub Pages. Keep both.
+- Content lives in arrays inside `src/components/sections`. Files in `src/pages` only render a section.
+- A new section needs an entry in the navigation context, a route in `App.tsx`, a section component and a page.
+- Read asset paths from Vite's base URL, never hardcoded.
+- Tailwind is configured in `src/index.css`; there is no JS config.
