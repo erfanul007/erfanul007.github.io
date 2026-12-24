@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Three server units on the orange cable, read as an E. Edges sit on even numbers to stay sharp at 16 px. -->
+  <rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#0c0e10" stroke="#2a3033"/>
+  <path d="M12 8h-1a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h1M8 16h4" fill="none" stroke="#ff8a4c" stroke-width="4"/>
+  <path d="M12 6h14v4H12zM12 14h10v4H12zM12 22h14v4H12z" fill="#e9ecec"/>
+</svg>
