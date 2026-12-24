@@ -90,6 +90,6 @@ export const stopTimes: StopTimes[] = placed
   }));
 
 /** A place in a text where it stands still and the buttons on the part are there too. */
-export const inside = ([from, to]: Span) => mix(from, to, 0.4);
+export const restIn = ([from, to]: Span) => mix(from, to, 0.4);
 /** Where a jump to a stop lands. */
-export const landing = ({ id, texts }: StopTimes) => (id === 'start' ? 0 : inside(texts[0]));
+export const landing = ({ id, texts }: StopTimes) => (id === 'start' ? 0 : restIn(texts[0]));

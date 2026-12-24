@@ -127,7 +127,7 @@ void main() {
   vec3 toEye = normalize(eye - mix(a, b, corner.x).xyz), n = normalize(mat3(place) * normal + 1e-5);
   float spark = pow(max(dot(reflect(-toEye, n), normalize(vec3(-.35, .7, -.6))), 0.), 5.);
   // Lines fade out when the gap to the next one gets too small to see.
-  alpha = smoothstep(${FINEST_GAP}, 7., style.x * zoom / max(P.w, .01));
+  alpha = smoothstep(float(${FINEST_GAP}), 7., style.x * zoom / max(P.w, .01));
   alpha *= style.y >= 0. ? .45 : .3 + .7 * spark;
   if (style.w == 1.) alpha *= 1.6;
   tone = style.w == 2. ? mix(ink, vec3(.85, .62, .28), .7) : ink;
@@ -186,7 +186,7 @@ out vec2 at;
 void main() {
   vec4 seat = view * place * vec4(corner.xy, seatZ, 1);
   vec2 e = corner.zw * 2. - 1.;
-  e += e * away * ${BEZEL}. / dock.zw;
+  e += e * away * float(${BEZEL}) / dock.zw;
   at = e * .5 + .5;
   vec3 p = vec3(e * vec2(1, -1) * dock.zw, 0), c = cos(tilt), s = sin(tilt);
   p.xy = vec2(p.x * c.z - p.y * s.z, p.x * s.z + p.y * c.z);
@@ -207,7 +207,7 @@ void main() {
   vec2 outside = (abs(at - .5) - .5) * dock.zw * 2.;
   float edge = max(outside.x, outside.y);
   if (edge > 0.) {
-    float t = edge / ${BEZEL}.;
+    float t = edge / float(${BEZEL});
     vec3 frame = mix(min(unlit * 1.5, unlit + .07), unlit, t) + (step(6.8, edge) * .16 - step(edge, 1.) * .05) + .05 * (1. - at.y);
     color = vec4(frame, 1);
     return;

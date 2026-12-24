@@ -4,7 +4,7 @@ import type { Reading } from './framing';
 import type { Layout } from './layout';
 import { bump, clamp, ease, mix, type Vec2 } from './math';
 import type { SpotName } from './stage';
-import { inside, landing, stopTimes } from './timeline';
+import { restIn, landing, stopTimes } from './timeline';
 
 const FADE = { in: 0.25, out: 0.22 };
 /** Screens the part needs to make room for a text, and to grow back. */
@@ -117,7 +117,7 @@ export class Texts {
     if (button) return mix(button.time[0], button.time[1], 0.5);
     const text = this.texts.find((other) => other.element.contains(element));
     if (!text) return landing(stop);
-    return text.first ? 0 : inside(text.time);
+    return text.first ? 0 : restIn(text.time);
   }
 
   /** Takes every style of the story off, for the plain page. */

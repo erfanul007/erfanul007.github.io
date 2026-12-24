@@ -57,7 +57,7 @@ type Picture = {
 };
 
 const LAMP_POWER = 2.3;
-/** The same limit on a slow device. */
+/** `FINEST_GAP` for a slow device. */
 const COARSE_GAP = 5;
 
 export class Renderer {
