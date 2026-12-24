@@ -7,9 +7,9 @@ import { lightPath } from './timeline';
 const TAIL = 16;
 const FULL_SIZE_REACH = 43;
 
-/** The orange light and its tail, on their way from part to part. */
-export function sparksAt(position: number, spots: Spots, reach: number, onCable: Opening | null): Spark[] {
-  const size = Math.min(1, (reach / FULL_SIZE_REACH) ** 0.75);
+/** The orange light and its tail, on their way from part to part. It swells by `pulse` when a pointer leaves it or comes home. */
+export function sparksAt(position: number, spots: Spots, reach: number, onCable: Opening | null, pulse: number): Spark[] {
+  const size = Math.min(1, (reach / FULL_SIZE_REACH) ** 0.75) * (1 + 0.4 * pulse);
   return range(TAIL).map((i) => {
     const behind = i * 0.012 * (1 + i * 0.05);
     const at = onCable ? onCable.light(behind) : lightAt(position - behind, spots);

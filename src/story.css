@@ -67,13 +67,23 @@
 #dock:hover { outline: 1px solid var(--hot); outline-offset: .625rem }
 #dock span { position: absolute; right: 0; top: 100%; padding-top: .875rem; font: 400 .75rem var(--mono); color: var(--soft) }
 
-.story .pointer { --color: var(--ink); contain: layout; display: block; position: absolute; left: 0; top: 0; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .25s }
-.pointer svg { display: block; width: .9375rem; height: 1.125rem; fill: var(--color); stroke: var(--ground); stroke-width: 1.2; stroke-linejoin: round; transform-origin: 0 0; transition: scale .12s, fill .2s }
-.pointer span { position: absolute; left: 0; top: 0; padding: .0625rem .4375rem .125rem; border-radius: .1875rem .5rem .5rem; background: var(--color); color: var(--ground); font: 500 .75rem/1.4 Barlow, sans-serif; white-space: nowrap; transition: background .2s }
+.story .pointer { --color: var(--ink); contain: layout; display: block; position: absolute; left: 0; top: 0; z-index: 4; opacity: 0; pointer-events: none; transform-origin: 0 0 }
+/* The trail of the light a pointer flies out of, and back into. */
+.pointer i { position: absolute; left: .125rem; top: 0; width: 4rem; height: .1875rem; border-radius: 1rem; background: linear-gradient(90deg, var(--hot), transparent); transform-origin: 0 50% }
+.pointer > svg { display: block; width: .9375rem; height: 1.125rem; fill: var(--color); stroke: var(--ground); stroke-width: 1.2; stroke-linejoin: round; transform-origin: 0 0; transition: scale .12s, fill .35s }
+.pointer span { position: absolute; left: 0; top: 0; padding: .0625rem .4375rem .125rem; border-radius: .1875rem .5rem .5rem; background: var(--color); color: var(--ground); font: 500 .75rem/1.4 Barlow, sans-serif; white-space: nowrap; opacity: 0; transition: background .2s, opacity .18s }
+.pointer.arrived span { opacity: 1 }
+.pointer span svg { display: inline-block; width: .625rem; height: .625rem; margin-right: .25rem; vertical-align: -.03125rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+.pointer span svg[hidden] { display: none }
 .pointer.erfanul { --color: var(--hot) }
+.pointer:not(.arrived, .checked) { --color: var(--hot) }
 .pointer.checked { --color: var(--up) }
+.pointer.checked .tick { stroke-dasharray: 1; animation: tick .3s ease-out }
+.pointer.checked.arrived::before { content: ''; position: absolute; left: -1.25rem; top: -1.25rem; width: 2.5rem; height: 2.5rem; border: 2px solid var(--up); border-radius: 50%; opacity: 0; animation: ring .7s cubic-bezier(.2, .6, .4, 1) }
+@keyframes tick { from { stroke-dashoffset: 1 } }
+@keyframes ring { from { scale: .2; opacity: 1 } 50% { opacity: .9 } to { scale: 1.3; opacity: 0 } }
 .pointer.failed { --color: var(--bad) }
-.pointer.pressed svg { scale: .78 }
+.pointer.pressed > svg { scale: .78 }
 
 #offer { position: fixed; left: 50%; bottom: 1rem; z-index: 6; translate: -50%; width: max-content; max-width: calc(100% - 1.5rem); padding: .625rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); font-size: .875rem }
 #offer button { all: unset; cursor: pointer; padding: .5rem; color: var(--hot); text-decoration: underline }

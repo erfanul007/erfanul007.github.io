@@ -285,23 +285,24 @@ export class Story {
     this.drawScreenDots(dt);
     const away = HangingScreen.away(position);
     this.dockAt = hanging.dock(position, layout, texts.startBottom);
+    const sparks = this.allBuilt ? sparksAt(position, spots, shot.reach, opening.running ? opening : null, this.pointers.pulse) : [];
     this.renderer.draw({
       view,
       room: { rect: room, focus: Math.max(1 - opening.turned, 0.8 * (1 - reading.amount)) },
       items,
       screen: { away, dock: this.dockAt, tilt: hanging.tilt(this.leaning), at: [0, 0, rack.z], dim: rack.dim * (1 - away) },
-      sparks: this.allBuilt ? sparksAt(position, spots, shot.reach, opening.running ? opening : null) : [],
+      sparks,
       hiddenLeft,
       seconds: this.seconds,
     });
 
     const spotAt = (name: SpotName) => toWindow(view, spots[name]!, layout);
-    this.drawPage(spotAt, away, dt);
+    this.drawPage(spotAt, away, sparks.length ? toWindow(view, sparks[0].at, layout) : null, dt);
     return { items, view, away, rack };
   }
 
   /** Everything that lies over the picture. */
-  private drawPage(spotAt: (name: SpotName) => Vec2, away: number, dt: number | null) {
+  private drawPage(spotAt: (name: SpotName) => Vec2, away: number, light: Vec2 | null, dt: number | null) {
     const { layout, opening, texts, position, dockAt } = this;
     texts.show(position, opening.text, layout);
     const [x, y, w, h] = dockAt;
@@ -316,9 +317,9 @@ export class Story {
     this.hanging.drawLead(position, dockAt, job && { at: spotAt(job.holds), name: job.holds }, layout, dt);
 
     const invited = this.hint.pointer;
-    const pointers = [...(invited ? [invited] : []), ...pointersAt(position)];
+    const pointers = this.jumping ? [] : [...(invited ? [invited] : []), ...pointersAt(position)];
     const busy = pointers.length ? [...buttons, ...texts.textBoxes(position), screen] : [];
-    this.pointers.update(pointers, ({ at }) => spotAt(at), busy, layout, this.seconds, dt);
+    this.pointers.update(pointers, { place: ({ at }) => spotAt(at), light, busy, layout, seconds: this.seconds }, dt);
     texts.follow(position);
   }
 

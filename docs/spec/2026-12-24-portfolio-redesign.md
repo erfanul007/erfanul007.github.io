@@ -196,7 +196,10 @@ A small arrow with a name tag under its right side. It scales with the text.
 - A name is 32 characters at most. Where the text beside it has a word for the job, the name uses that word.
 - At most four white pointers and the orange one at once. In an upright window helpers have no name tag where a button needs the room.
 - Two tags never overlap, and none leaves the window or covers a button.
-- They arrive on a light spring with a slight curve and settle in about half a second. A press shrinks the arrow for a moment.
+- They live in the orange light. A pointer leaves it small and orange, flies to its part with a short trail on a light spring with a slight curve, and turns to its own colour as it arrives after about half a second. Its name appears only then. Several leave one after another.
+- When the job is done the name goes first, and the pointer flies back and shrinks into the light. The light swells for a moment each time one leaves or comes home. A jump calls all of them home.
+- Each kind of job has its own way to move and a small picture before its name. At a screw the arrow turns in short strokes, and so does the screw in its name. Beside a group it walks in small steps. Both follow the scroll and pause with it. Erfanul goes around the part once, clicks it, and a ring and a check mark show that it is checked.
+- A press shrinks the arrow for a moment.
 - At the desk only the orange pointer works. It clicks the browser tabs and the phone, as a person would. The two AI agents appear at CareerOps alone, because agents really work in that app.
 - They sit on the part they work on and move with it.
 - They are decoration to a screen reader and to the real mouse.

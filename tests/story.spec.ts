@@ -222,6 +222,31 @@ for (const [width, height] of [[390, 844], [1440, 836]]) {
   });
 }
 
+test('the helpers come out of the light, get their names at work and go home again', async ({ page }) => {
+  await page.goto('/#experience');
+  await page.waitForSelector('.running');
+  const goTo = (at: number) => page.evaluate((at) => scrollTo({ top: at * document.querySelector<HTMLElement>('#stage')!.offsetHeight, behavior: 'instant' }), at);
+  /** The steps of the first helper, without repeats: hidden, small on the way, or at work with a name. */
+  const watch = (until: string) => page.evaluate((until) => new Promise<string[]>((done) => {
+    const helper = document.querySelector<HTMLElement>('.pointer')!;
+    const steps: string[] = [];
+    const look = () => {
+      const step = +helper.style.opacity === 0 ? 'hidden' : helper.classList.contains('arrived') ? 'at work' : 'on the way';
+      if (steps.at(-1) !== step) steps.push(step);
+      if (steps.length > 1 && step === until) done(steps);
+      else requestAnimationFrame(look);
+    };
+    look();
+  }), until);
+  const screws = startOf('experience') + 1.3;
+  await expect(page.locator('.pointer.arrived')).toHaveCount(0);
+  await goTo(screws);
+  expect(await watch('at work')).toEqual(['hidden', 'on the way', 'at work']);
+  await expect(page.locator('.pointer.arrived')).toHaveCount(4);
+  await goTo(screws + 0.9);
+  expect(await watch('hidden')).toEqual(['at work', 'on the way', 'hidden']);
+});
+
 test('a window opens from a part, closes three ways and gives the focus back', async ({ page }) => {
   await page.goto('/#dental');
   await page.waitForSelector('.running');

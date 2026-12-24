@@ -1,5 +1,5 @@
 import type { Chapter } from './chapter';
-import { SCREWS } from './experience';
+import { screwdrivers } from './experience';
 
 /** The way back of the server, shared with the stage. */
 export const CLOSING = { lid: [0.05, 1.1], tighten: 1.05, push: [1.5, 2.9], screenHome: [2.7, 3.6] } as const;
@@ -22,7 +22,5 @@ export const closing: Chapter = {
   ],
   screen: (screen) => screen.nameplate(),
   pointers: (time) =>
-    time > tighten - 0.05 && time < tighten + 0.4
-      ? SCREWS.map((i) => ({ who: i, at: `screw${i}`, name: `Tightening screw ${i + 1}`, state: 'working', pressed: true }))
-      : [],
+    time > tighten - 0.2 && time < tighten + 0.6 ? screwdrivers('Tightening', (i) => (time - tighten - i * 0.08) / 0.3) : [],
 };

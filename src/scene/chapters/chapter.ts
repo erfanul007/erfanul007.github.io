@@ -24,6 +24,9 @@ export type CameraKey = [
 /** A heavy move. The lead holds the spot, and the screen says what it does. */
 export type Job = { time: Span; holds: SpotName; says: [verb: string, thing: string] };
 
+/** What a helper does, and how far it is, 0 to 1. */
+export type Task = { kind: 'screw' | 'guide'; done: number };
+
 export type PointerState = 'working' | 'waiting' | 'failed' | 'checked' | 'erfanul';
 export type Pointer = {
   /** Which of the five pointers this is. The last one is Erfanul. */
@@ -31,6 +34,7 @@ export type Pointer = {
   at: SpotName;
   name: string;
   state: PointerState;
+  task?: Task;
   pressed?: boolean;
 };
 

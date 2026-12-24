@@ -1,6 +1,6 @@
-import { range } from '../math';
+import { clamp, range } from '../math';
 import type { SpotName } from '../stage';
-import type { Chapter } from './chapter';
+import type { Chapter, Pointer } from './chapter';
 
 /** The moves of the open server, shared with the stage that places the parts. */
 export const EXPERIENCE = {
@@ -42,11 +42,16 @@ export const experience: Chapter = {
     screen.say('2022 TO 2026', 55, { level: 0.75 });
   },
   pointers: (time) =>
-    time > unscrew - 0.1 && time < unscrew + 0.5
-      ? SCREWS.map((i) => ({ who: i, at: `screw${i}`, name: `Undoing screw ${i + 1}`, state: 'working', pressed: time > unscrew + i * 0.08 }))
-      : [],
+    time > unscrew - 0.25 && time < unscrew + 0.5 ? screwdrivers('Undoing', (i) => (time - unscrew - i * 0.08) / 0.35) : [],
 };
-export const SCREWS = [0, 1, 2, 3] as const;
+const SCREWS = [0, 1, 2, 3] as const;
+
+/** Four helpers, each at one screw of the lid. */
+export const screwdrivers = (verb: string, progress: (i: number) => number): Pointer[] =>
+  SCREWS.map((i) => {
+    const done = clamp(progress(i));
+    return { who: i, at: `screw${i}`, name: `${verb} screw ${i + 1}`, state: 'working', task: { kind: 'screw', done }, pressed: done > 0 && done < 1 };
+  });
 
 export const LABEL_SPAN = labels;
 

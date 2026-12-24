@@ -61,4 +61,4 @@ const helpers = (time: number): Pointer[] =>
   range(GROUPS)
     .filter((group) => groupMoved(group, time) > 0 && groupMoved(group, time) < 1)
     .slice(-HELPERS)
-    .map((group) => ({ who: (group % HELPERS) as 0 | 1 | 2 | 3, at: `group${group}`, name: `Moving group ${group + 1}`, state: 'working', pressed: true }));
+    .map((group) => ({ who: (group % HELPERS) as 0 | 1 | 2 | 3, at: `group${group}`, name: `Moving group ${group + 1}`, state: 'working', task: { kind: 'guide', done: groupMoved(group, time) }, pressed: true }));
