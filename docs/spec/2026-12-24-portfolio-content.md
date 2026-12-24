@@ -71,7 +71,7 @@ While a system or a project is on, its heading on the map is lit too. A system's
 
 **Part.** The server, a machine two units tall.
 
-**What happens.** The screen leaves its seat and hangs in the corner on its lead. The lead pulls the server out on its rails. Four helpers undo the four screws of the lid, and the lead lifts the lid off. The parts inside move a little apart, and four of them get a label with a line to them. The orange light draws its route from part to part. Then the parts settle back.
+**What happens.** The screen leaves its seat and hangs in the corner on its lead. The lead pulls the server out on its rails. Four helpers undo the four screws of the lid, and the lead lifts the lid off. The parts inside move a little apart, and four of them get a label with a line to them. The orange light draws its route from part to part. An upright window has room for the names alone, each on its part. Then the parts settle back.
 
 **Labels on the open server.** Dental platform, Enosis, 2022 to 2024. Bid platform, InfinitiBit, 2024 to 2025. AI assistant, InfinitiBit, 2025 to 2026. Invoice checks, InfinitiBit, 2026. Safety software has no label, because its part is outside the server.
 

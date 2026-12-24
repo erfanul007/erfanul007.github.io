@@ -65,7 +65,6 @@ function contacts(m: Mesh, front: number) {
   }
 }
 
-/** The small cooler on the controller. */
 export function networkCooler(m: Mesh) {
   m.box([0, 0, 0], [3.4, 0.22, 3.4], 'steel');
   range(10).forEach((i) => m.box([-1.6 + i * 0.355, 0.22, 0], [0.09, 1.1, 3.4], 'steel', { gap: 0.355 }));

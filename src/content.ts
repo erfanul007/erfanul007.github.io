@@ -430,7 +430,7 @@ export const story = {
   close: 'Close',
   slow: 'This device draws the story slowly.',
   slowLink: 'Read the plain page',
-  picture: 'Drawing of a server rack with a dot screen, a patch panel and four servers',
+  picture: 'Drawing of a server rack with a dot screen, a patch panel and servers',
 };
 export const mapName = 'Map';
 export const copyButton = { text: 'Copy address', done: 'Copied' };

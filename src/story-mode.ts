@@ -1,7 +1,6 @@
 import { story as words } from './content';
 import type { Story } from './scene/story';
 
-// Chooses between the story and the plain page. The scene itself is loaded after the first paint.
 // The classes `story` and `boot` are first set by the script in the head, before anything is drawn.
 
 const TERMINAL_STAYS = 6000;

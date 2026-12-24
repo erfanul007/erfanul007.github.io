@@ -98,7 +98,7 @@ The base size is `clamp(100%, .375rem + .35vw + .65vh, 200%)`. It grows with the
 | Buttons | .875 | .875 | .8125 | 400 |
 | Labels, pointer names, points | .75 | .75 | .75 | 400 mono, 500 sans |
 
-No page text is smaller than .75rem. A title takes two lines at most, three on a small phone.
+On a small phone the proof rows are .8125. No page text is smaller than .75rem. A title takes two lines at most, three on a small phone.
 
 A text block has four pieces. The label is the small mono line on top. The title follows. The lead is the one or two grey sentences under it. At the start it is a bio of two. The proof rows are Problem, What I did and Result. The facts on Start are set like proof rows. At Awards and Education the rows are named after what they hold.
 
@@ -131,7 +131,7 @@ Detail follows the lens. A part that fills the window has its screws, contacts, 
 |---|---|---|---|---|---|
 | Laptop and up | Everything else | About a third of the width, left at the rack and right at the desk | Beside the text | Right edge, as thin marks | Top right |
 | Upright | Not sideways, and at most 800 px wide or taller than wide | Bottom. On Start the text is at the top and the rack below it | Above the text | One button at the bottom | Top right, smaller |
-| Small phone | Upright and under 640 px tall | Bottom. The lead sentence is hidden where proof rows follow it. At Skills only the lit row shows. Until S4 lights the rows, the title and the All skills button stand alone | Above | One button | Top right, smallest |
+| Small phone | Upright and under 640 px tall | Bottom. The lead sentence is hidden where proof rows follow it. At Skills only the lit row shows. Until S4 lights the rows, here and on a sideways phone the title and the All skills button stand alone | Above | One button | Top right, smallest |
 | Sideways phone | At most 520 px tall and wider than tall. Checked first | Left, a bit over a third | Right | One button | Top right, smaller |
 
 On a very wide monitor the side margins grow, so everything stays near the middle.
@@ -169,7 +169,7 @@ Two kinds of things run on a clock instead. None of them moves text or changes t
 
 ## The screen
 
-A dot screen of 128 by 64 dots in the rack's top 5 units. It leaves its seat when the story starts, hangs in the corner on its lead for the five systems, and returns before Skills. It does not come to the desk. Clicking it opens All my jobs.
+A dot screen of 128 by 64 dots in the rack's top 5 units. It leaves its seat when the story starts, hangs in the corner on its lead for the five systems, and returns before Skills. It does not come to the desk. Clicking it opens All my jobs, and on a laptop a line under it says so.
 
 - Capitals only, 21 letters a line at most.
 - From top to bottom: one or two lines of words, one picture, five bars that fill as the systems are checked, and one bottom line with the years and the company.

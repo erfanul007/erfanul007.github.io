@@ -12,6 +12,7 @@ import { clamp, mix, type Vec2 } from './math';
 import { Mesh } from './mesh';
 import { Opening } from './opening';
 import { PARTS, type PartName } from './parts';
+import { SCREEN_SEAT } from './parts/screen-unit';
 import { pulledCable } from './parts/cable';
 import { Pointers } from './pointers';
 import { middleOf, Renderer, type Model } from './renderer';
@@ -158,13 +159,14 @@ export class Story {
   /** Shows one position at once and tells what is in the window. Only for tests. */
   inspect(position: number) {
     this.position = position;
-    const { items, view } = this.draw(null);
+    const { items, view, away, rack } = this.draw(null);
+    const seat = toWindow(view, [0, SCREEN_SEAT.middle, rack.z + SCREEN_SEAT.z], this.layout);
     const { width, height, pixels } = this.renderer.read();
     return {
       parts: items
         .filter(({ dim = 0 }) => dim < 1)
         .map((item) => ({ name: item.name, at: toWindow(view, middleOf(item), this.layout) }))
-        .concat({ name: 'dotScreen', at: this.dockAt.slice(0, 2) as Vec2 }),
+        .concat({ name: 'dotScreen', at: seat.map((v, i) => mix(v, this.dockAt[i], away)) as Vec2 }),
       picture: { width, height, pixels },
     };
   }
@@ -273,7 +275,7 @@ export class Story {
 
     const spotAt = (name: SpotName) => toWindow(view, spots[name]!, layout);
     this.drawPage(spotAt, away, dt);
-    return { items, view };
+    return { items, view, away, rack };
   }
 
   /** Everything that lies over the picture. */
