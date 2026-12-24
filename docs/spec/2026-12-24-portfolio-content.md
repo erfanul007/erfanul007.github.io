@@ -279,6 +279,8 @@ The line above the name while loading: Getting 50 parts ready. Bringing out the 
 
 ERFANUL on the lid, the processor and the foot of the rack. ENTRA on the network card's chip. GPU 01, GRAPH RAG and LOCAL on the graphics card's cover. FASTAPI, CREWAI and NEO4J on three of its chips. CUSTOMER 1 to 4 on the drives. CAREEROPS, PACEFRAME, EXPENSEXPERT and REONSIGHT AI on the blades.
 
+Logos on the patch panel's label strip, each beside its name: .NET, Python, PostgreSQL, RabbitMQ, Docker and React, where the brand rules allow it.
+
 ## Panels
 
 Each has a title, Problem, Decision and Result. A panel opens from a point on the part of its stop.

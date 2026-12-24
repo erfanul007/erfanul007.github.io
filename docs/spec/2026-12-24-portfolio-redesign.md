@@ -121,6 +121,8 @@ Detail follows the lens. A part that fills the window has its screws, contacts, 
 - Lines that would sit closer than 1.6 px fade out, so vents never shimmer.
 - Status lights are 3 px at least. Orange is waiting, green is done.
 - Text on metal is a single stroke, as if milled. It is a label, as on real hardware: the owner's name as the maker's mark, a unit's name, or the tool a chip stands for.
+- Logos appear in one place: the label strip of the patch panel, at the Tools stop. Each is one colour, engraved like the other labels, and sits beside its name. It turns orange only while its row is lit. There are six at most.
+- A logo goes in only if its owner's brand rules allow this use in one colour, checked on the day it is added. AWS and Azure stay as text.
 
 ## Camera and space
 
@@ -243,6 +245,7 @@ A panel opens like a slit of light in 0.42 s, closes with the button, escape or 
 | The story is too long for a busy reader | Map, plain page, facts on the first screen, 36 screen limit | S1 |
 | Short pauses while scrolling, seen in three of eleven early runs, cause unknown | Find the cause before S2. Build all parts before the first scroll | S1 |
 | Employer contracts limit what a page may show | The owner confirms per page. A page that fails becomes a panel | S6 |
+| Tool logos clutter the panel or add little | The S5 prototype shows the patch panel with and without them, and the owner picks | S5 |
 | Awards and background have no part of their own yet | S5 gives each a real part, or shows them on the whole rack | S5 |
 | Old links break in the move | Test each old address on the preview before the switch | S6 |
 
