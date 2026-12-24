@@ -1,4 +1,6 @@
-import { DOT_SCREEN, DRAWN_LINE, materialColors, materialShine, type PageColors } from './look';
+import { DOTS, FINEST_GAP } from './drawing';
+import type { Dock } from './hanging-screen';
+import { DRAWN_LINE, materialColors, materialShine, type PageColors } from './look';
 import { distance, mix3, type Matrix, type Vec2, type Vec3 } from './math';
 import { FACE_FLOATS, LINE_FLOATS, type Mesh } from './mesh';
 import { SCREEN_SEAT } from './parts/screen-unit';
@@ -39,10 +41,10 @@ export type Item = {
 };
 
 export type View = { matrix: Matrix; eye: Vec3; zoom: number };
-export type RoomView = { rect: [number, number, number, number]; focus: number };
-export type ScreenPose = { away: number; dock: [number, number, number, number]; tilt: Vec3; at: Vec3; dim: number };
+type RoomView = { rect: [number, number, number, number]; focus: number };
+type ScreenPose = { away: number; dock: Dock; tilt: Vec3; at: Vec3; dim: number };
 export type Spark = { at: Vec3; size: number; dim: number };
-export type Picture = {
+type Picture = {
   view: View;
   room: RoomView;
   items: Item[];
@@ -54,10 +56,8 @@ export type Picture = {
   seconds: number;
 };
 
-export const DOTS = { width: 128, height: 64 };
 const LAMP_POWER = 2.3;
-/** Lines closer together than this many pixels are invisible, so they are not drawn. */
-const FINEST_GAP = 1.6;
+/** The same limit on a slow device. */
 const COARSE_GAP = 5;
 
 export class Renderer {
@@ -205,9 +205,9 @@ export class Renderer {
   private drawScreen({ screen, ...picture }: Picture) {
     const { gl } = this;
     const { away, dock, tilt, at, dim } = screen;
-    const { glass, unlit } = DOT_SCREEN;
+    const { glass, unlit, ink } = this.colors;
     const program = this.use(picture, 'screen');
-    program.set({ dots: 0, away, dock, tilt, dim, glass, unlit, lit: this.colors.ink, page: this.page, seatZ: SCREEN_SEAT.z, place: placement({ at }) });
+    program.set({ dots: 0, away, dock: [dock.x, dock.y, dock.halfWidth, dock.halfHeight], tilt, dim, glass, unlit, lit: ink, page: this.page, seatZ: SCREEN_SEAT.z, place: placement({ at }) });
     gl.bindVertexArray(this.glass);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }

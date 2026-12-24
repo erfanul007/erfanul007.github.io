@@ -10,6 +10,9 @@
   --ink: #e9ecec;
   --soft: #9aa3a6;
   --line: #2a3033;
+  /* The dot screen and the name on a window. */
+  --glass: #090b0c;
+  --unlit: #1b2023;
   --hot: #ff8a4c;
   --up: #5fd39a;
   --bad: #ff5a5f;
@@ -105,7 +108,7 @@ summary::-webkit-details-marker { display: none }
 .lost { max-width: 35rem; padding: 4.5rem var(--pad) }
 .lost .lead { margin-top: .625rem }
 
-/* Phones and upright windows: one column, and the map folds into a button. */
+/* Phones and upright windows: one column. */
 @media not ((min-width: 801px) and (min-height: 521px) and (orientation: landscape)) {
   h1 { font-size: 1.6875rem }
   h2, h3 { font-size: 1.3125rem }
@@ -135,7 +138,7 @@ summary::-webkit-details-marker { display: none }
   #start .links { margin-top: .75rem }
 }
 @media (min-width: 801px) and (min-height: 521px) and (orientation: landscape) {
-/* The plain page has room to show the map all the time. */
+  /* The plain page has room to show the map all the time. */
   :root:not(.story) .open-map { display: none }
   :root:not(.story) #map { display: block; position: sticky; inset: var(--bar) auto auto; align-self: start; width: auto; max-height: none; padding: 4.5rem 0 2rem; background: none; border: 0; font-size: .875rem }
   :root:not(.story) #map > ol { display: block }

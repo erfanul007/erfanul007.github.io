@@ -1,5 +1,5 @@
 import { clamp, ease, mix, range } from '../math';
-import type { Chapter, Job, Pointer } from './chapter';
+import type { Chapter, Move, Pointer } from './chapter';
 import { check } from './check';
 
 const GROUPS = 8;
@@ -16,8 +16,8 @@ export const DENTAL = {
 } as const;
 const { lift, coolerOff, groups, coolerOn, back, checked } = DENTAL;
 
-const TAKING_OUT: Job['says'] = ['1 OF 5 - DENTAL', 'TAKING OUT ITS PART'];
-const PUTTING_BACK: Job['says'] = ['1 OF 5 - DONE', 'PUTTING IT BACK'];
+const TAKING_OUT: Move['says'] = ['1 OF 5 - DENTAL', 'TAKING OUT ITS PART'];
+const PUTTING_BACK: Move['says'] = ['1 OF 5 - DONE', 'PUTTING IT BACK'];
 
 /** How far a group of users has moved to the new sign-in, 0 to 1. */
 export const groupMoved = (i: number, time: number) => ease(clamp((time - groups.from - i * groups.every) / groups.takes));
@@ -27,25 +27,25 @@ export const dental: Chapter = {
   length: 4.15,
   texts: [[0.75, 3.05]],
   camera: [
-    [0.05, 1, 6, -8, -0.12, 0.8, 32, 0.06, 1.6, 0.2],
-    [1, 1.6, 28.2, -27, -0.72, 0.52, 6.6, 0.12, 2, 0.3],
-    [3.05, 1.6, 28, -27, -0.34, 0.62, 6.8, 0.12, 2, 0.3],
-    [3.5, 1.6, 25, -25, -0.25, 0.68, 14, 0.1, 1.8, 0.25],
-    [4.1, 0, 5, -4, -0.05, 0.8, 33, 0.06, 1.6, 0.2],
+    { time: 0.05, target: [1, 6, -8], turn: -0.12, pitch: 0.8, reach: 32, shift: 0.06, upright: { reach: 1.6, lift: 0.2 } },
+    { time: 1, target: [1.6, 28.2, -27], turn: -0.72, pitch: 0.52, reach: 6.6, shift: 0.12, upright: { reach: 2, lift: 0.3 } },
+    { time: 3.05, target: [1.6, 28, -27], turn: -0.34, pitch: 0.62, reach: 6.8, shift: 0.12, upright: { reach: 2, lift: 0.3 } },
+    { time: 3.5, target: [1.6, 25, -25], turn: -0.25, pitch: 0.68, reach: 14, shift: 0.1, upright: { reach: 1.8, lift: 0.25 } },
+    { time: 4.1, target: [0, 5, -4], turn: -0.05, pitch: 0.8, reach: 33, shift: 0.06, upright: { reach: 1.6, lift: 0.2 } },
   ],
   light: [[0.15, 'cardLight'], [3.85, 'cardLight'], [4.15, [6, 4, -14]]],
-  jobs: [
-    { time: [lift[0], lift[1]], holds: 'card', says: TAKING_OUT },
-    { time: [coolerOff[0], coolerOff[1]], holds: 'cardCooler', says: TAKING_OUT },
-    { time: [coolerOn[0], coolerOn[1]], holds: 'cardCooler', says: PUTTING_BACK },
-    { time: [back[0], back[1]], holds: 'card', says: PUTTING_BACK },
+  moves: [
+    { time: lift, holds: 'card', says: TAKING_OUT },
+    { time: coolerOff, holds: 'cardCooler', says: TAKING_OUT },
+    { time: coolerOn, holds: 'cardCooler', says: PUTTING_BACK },
+    { time: back, holds: 'card', says: PUTTING_BACK },
   ],
   points: {
     'Patient records': { spot: 'cardPorts', time: [1.2, 3] },
     Migration: { spot: 'cardEdge', time: [1.2, 3] },
   },
   screen(screen, time) {
-    screen.stage('WHO MAY COME IN?', 0, '1 OF 5 - DENTAL');
+    screen.system('WHO MAY COME IN?', 0, '1 OF 5 - DENTAL');
     for (const x of [63, 66]) for (const y of [12, 32]) screen.fill(x, y, 1, 9);
     range(GROUPS).forEach((i) => {
       const moved = groupMoved(i, time);

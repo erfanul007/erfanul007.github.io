@@ -1,3 +1,4 @@
+import { BEZEL, DOTS, FINEST_GAP } from './drawing';
 import { materialShine } from './look';
 
 type Source = { vertex: string; fragment: string };
@@ -89,8 +90,13 @@ void main() {
 }`,
 };
 
+/** Half the width of an inked line in pixels, and the soft edge around it. */
+const STROKE = `
+const float HALF_WIDTH = .575, FEATHER = .9;
+`;
+
 const lines: Source = {
-  vertex: `${HEAD}
+  vertex: `${HEAD}${STROKE}
 layout(location=0) in vec3 from;
 layout(location=1) in vec3 to;
 layout(location=2) in vec3 normal;
@@ -99,7 +105,7 @@ uniform float pixelRatio;
 uniform vec3 ink;
 out float side, along, alpha;
 out vec3 tone;
-const float NEAR = .2, FEATHER = .9;
+const float NEAR = .2;
 void main() {
   vec4 a = place * vec4(from, 1), b = place * vec4(to, 1);
   // A hair closer to the eye than the face it lies on.
@@ -114,25 +120,25 @@ void main() {
   direction = length(direction) > 1e-4 ? normalize(direction) : vec2(1, 0);
   vec4 P = corner.x < .5 ? A : B;
   side = corner.y * 2. - 1.;
-  P.xy += vec2(-direction.y, direction.x) * side * (1.15 * pixelRatio * .5 + FEATHER) / half_ * P.w;
+  P.xy += vec2(-direction.y, direction.x) * side * (HALF_WIDTH * pixelRatio + FEATHER) / half_ * P.w;
   gl_Position = A.w < NEAR && B.w < NEAR ? vec4(2, 2, 2, 1) : P;
 
   along = style.y < 0. ? -1. : mix(style.y, style.z, corner.x);
   vec3 toEye = normalize(eye - mix(a, b, corner.x).xyz), n = normalize(mat3(place) * normal + 1e-5);
   float spark = pow(max(dot(reflect(-toEye, n), normalize(vec3(-.35, .7, -.6))), 0.), 5.);
   // Lines fade out when the gap to the next one gets too small to see.
-  alpha = smoothstep(1.6, 7., style.x * zoom / max(P.w, .01));
+  alpha = smoothstep(${FINEST_GAP}, 7., style.x * zoom / max(P.w, .01));
   alpha *= style.y >= 0. ? .45 : .3 + .7 * spark;
   if (style.w == 1.) alpha *= 1.6;
   tone = style.w == 2. ? mix(ink, vec3(.85, .62, .28), .7) : ink;
 }`,
-  fragment: `${HEAD}
+  fragment: `${HEAD}${STROKE}
 uniform float pixelRatio;
 in float side, along, alpha;
 in vec3 tone;
 out vec4 color;
 void main() {
-  float reach = 1.15 * pixelRatio * .5, edge = abs(side) * (reach + .9);
+  float reach = HALF_WIDTH * pixelRatio, edge = abs(side) * (reach + FEATHER);
   float cover = 1. - smoothstep(reach - .35, reach + .75, edge);
   vec3 c = tone;
   float a = alpha;
@@ -177,11 +183,10 @@ uniform vec3 tilt;
 uniform vec2 page;
 uniform float away, seatZ;
 out vec2 at;
-const float BEZEL = 8.;
 void main() {
   vec4 seat = view * place * vec4(corner.xy, seatZ, 1);
   vec2 e = corner.zw * 2. - 1.;
-  e += e * away * BEZEL / dock.zw;
+  e += e * away * ${BEZEL}. / dock.zw;
   at = e * .5 + .5;
   vec3 p = vec3(e * vec2(1, -1) * dock.zw, 0), c = cos(tilt), s = sin(tilt);
   p.xy = vec2(p.x * c.z - p.y * s.z, p.x * s.z + p.y * c.z);
@@ -197,12 +202,12 @@ uniform vec3 glass, unlit, lit;
 uniform vec4 dock;
 in vec2 at;
 out vec4 color;
-const vec2 GRID = vec2(128, 64);
+const vec2 GRID = vec2(${DOTS.width}, ${DOTS.height});
 void main() {
   vec2 outside = (abs(at - .5) - .5) * dock.zw * 2.;
   float edge = max(outside.x, outside.y);
   if (edge > 0.) {
-    float t = edge / 8.;
+    float t = edge / ${BEZEL}.;
     vec3 frame = mix(min(unlit * 1.5, unlit + .07), unlit, t) + (step(6.8, edge) * .16 - step(edge, 1.) * .05) + .05 * (1. - at.y);
     color = vec4(frame, 1);
     return;

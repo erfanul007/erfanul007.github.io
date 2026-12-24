@@ -1,4 +1,4 @@
-import type { CameraKey, Chapter, Job, Pointer, Span } from './chapters/chapter';
+import type { CameraKey, Chapter, Move, Pointer, Span } from './chapters/chapter';
 import { closing } from './chapters/closing';
 import { dental } from './chapters/dental';
 import { experience } from './chapters/experience';
@@ -43,23 +43,21 @@ export const startOf = (id: string) => begin[id];
 /** Screens scrolled since a chapter began. */
 export const timeIn = (id: string, position: number) => position - begin[id];
 
-const shifted = <T extends number[]>(key: T, by: number) => [key[0] + by, ...key.slice(1)] as T;
-
-export const cameraKeys: CameraKey[] = placed.flatMap(({ camera, from }) => camera.map((key) => shifted(key, from)));
+export const cameraKeys: CameraKey[] = placed.flatMap(({ camera, from }) => camera.map((key) => ({ ...key, time: key.time + from })));
 export const lightPath: [number, SpotName | Vec3][] = placed.flatMap(({ light = [], from }) =>
   light.map(([time, at]): [number, SpotName | Vec3] => [time + from, at]),
 );
 
 const during = ([from, to]: Span, by: number): Span => [from + by, to + by];
-const jobs: Job[] = placed.flatMap(({ jobs = [], from }) => jobs.map((job) => ({ ...job, time: during(job.time, from) })));
-export const jobAt = (position: number) => jobs.find(({ time }) => position >= time[0] && position < time[1]);
+const moves: Move[] = placed.flatMap(({ moves = [], from }) => moves.map((move) => ({ ...move, time: during(move.time, from) })));
+export const moveAt = (position: number) => moves.find(({ time }) => position >= time[0] && position < time[1]);
 
 /** A message stays over a gap this short, in screens, so no other picture flashes between two moves. */
 const SHORT_GAP = 0.5;
-const messages = jobs.reduce<Job[]>((list, job) => {
+const messages = moves.reduce<Move[]>((list, move) => {
   const before = list.at(-1);
-  if (before?.says === job.says && before.time[1] === job.time[0]) before.time = [before.time[0], job.time[1]];
-  else list.push({ ...job });
+  if (before?.says === move.says && before.time[1] === move.time[0]) before.time = [before.time[0], move.time[1]];
+  else list.push({ ...move });
   return list;
 }, []);
 
@@ -91,5 +89,7 @@ export const stopTimes: StopTimes[] = placed
     points: Object.fromEntries(Object.entries(points).map(([name, point]) => [name, { ...point, time: during(point.time, from) }])),
   }));
 
-/** Where a jump to a stop lands: in its first text, when the buttons on the part are there too. */
-export const landing = ({ id, texts: [[from, to]] }: StopTimes) => (id === 'start' ? 0 : mix(from, to, 0.4));
+/** A place in a text where it stands still and the buttons on the part are there too. */
+export const inside = ([from, to]: Span) => mix(from, to, 0.4);
+/** Where a jump to a stop lands. */
+export const landing = ({ id, texts }: StopTimes) => (id === 'start' ? 0 : inside(texts[0]));

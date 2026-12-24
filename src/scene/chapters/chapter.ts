@@ -3,31 +3,29 @@ import type { Vec3 } from '../math';
 import type { SpotName } from '../stage';
 
 /** Times inside a chapter are screens scrolled since the chapter began. */
-export type Span = [from: number, to: number];
+export type Span = readonly [from: number, to: number];
 
-/** Where the camera is at a moment. The last two only count in an upright window. */
-export type CameraKey = [
-  time: number,
-  x: number,
-  y: number,
-  z: number,
-  turn: number,
-  height: number,
+/** Where the camera is at a moment. Angles are in radians. */
+export type CameraKey = {
+  time: number;
+  target: Vec3;
+  turn: number;
+  pitch: number;
   /** Half the height that fits into the window, in centimetres. */
-  reach: number,
+  reach: number;
   /** Moves the picture sideways, in half windows. */
-  shift: number,
-  uprightReach: number,
-  uprightLift: number,
-];
+  shift: number;
+  /** For an upright window: how many times farther it reaches, and how high the picture is lifted, in half windows. */
+  upright: { reach: number; lift: number };
+};
 
-/** A heavy move. The lead holds the spot, and the screen says it in two lines. Moves in a row that share their words fill one bar. */
-export type Job = { time: Span; holds: SpotName; says: [string, string] };
+/** The lead moves something heavy. The screen says it in two lines, and moves in a row that share their words fill one bar. */
+export type Move = { time: Span; holds: SpotName; says: [string, string] };
 
 /** What a helper does, and how far it is, 0 to 1. */
 export type Task = { kind: 'screw' | 'guide'; done: number };
 
-export type PointerState = 'working' | 'waiting' | 'failed' | 'checked' | 'erfanul';
+type PointerState = 'working' | 'waiting' | 'failed' | 'checked' | 'erfanul';
 export type Pointer = {
   /** Which of the five pointers this is. The last one is Erfanul. */
   who: 0 | 1 | 2 | 3 | 'erfanul';
@@ -39,7 +37,7 @@ export type Pointer = {
 };
 
 /** A window's button on a part, by the name of the window in the content file. */
-export type Point = { spot: SpotName; time: Span };
+type Point = { spot: SpotName; time: Span };
 
 export type Chapter = {
   /** Id of the stop in the content file. */
@@ -50,7 +48,7 @@ export type Chapter = {
   camera: CameraKey[];
   /** Places the orange light passes. */
   light?: [time: number, at: SpotName | Vec3][];
-  jobs?: Job[];
+  moves?: Move[];
   points?: Record<string, Point>;
   /** Draws the dot screen while no heavy move is going on. */
   screen?: (screen: DotScreen, time: number, seconds: number) => void;

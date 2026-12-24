@@ -1,6 +1,7 @@
-import { cameraKeys } from './timeline';
-import { cross, dot, multiply, subtract, unit, type Vec3 } from './math';
+import type { CameraKey } from './chapters/chapter';
+import { clamp, cross, dot, multiply, subtract, unit, type Vec3 } from './math';
 import type { View } from './renderer';
+import { cameraKeys } from './timeline';
 
 /** One lens for the whole site, narrow enough that parts keep their true shape. */
 const FIELD_OF_VIEW = (24 * Math.PI) / 180;
@@ -8,8 +9,9 @@ const LENS = 1 / Math.tan(FIELD_OF_VIEW / 2);
 
 export type Shot = {
   target: Vec3;
+  /** Around the part and up, in radians. */
   turn: number;
-  height: number;
+  pitch: number;
   /** Half the height that fits into the window, in centimetres. */
   reach: number;
   shift: number;
@@ -18,20 +20,28 @@ export type Shot = {
 
 /** The camera's one smooth path through every key. It never overshoots a key. */
 export function shotAt(position: number): Shot & { uprightReach: number } {
-  const next = Math.max(1, Math.min(cameraKeys.length - 1, cameraKeys.findIndex(([time]) => time > position)));
-  const i = position >= cameraKeys[cameraKeys.length - 1][0] ? cameraKeys.length - 2 : next - 1;
+  const next = cameraKeys.findIndex(({ time }) => time > position);
+  const i = clamp((next < 0 ? cameraKeys.length : next) - 1, 0, cameraKeys.length - 2);
   const [a, b] = [cameraKeys[i], cameraKeys[i + 1]];
   const [before, after] = [cameraKeys[i - 1] ?? a, cameraKeys[i + 2] ?? b];
-  const span = b[0] - a[0];
-  const t = Math.min(1, Math.max(0, (position - a[0]) / span));
+  const span = b.time - a.time;
+  const t = clamp((position - a.time) / span);
   const [t2, t3] = [t * t, t * t * t];
-  const at = (k: number) => {
-    const slope = (b[k] - a[k]) / span;
-    const into = steady((a[k] - before[k]) / (a[0] - before[0] || 1), slope);
-    const out = steady(slope, (after[k] - b[k]) / (after[0] - b[0] || 1));
-    return (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * span * into + (3 * t2 - 2 * t3) * b[k] + (t3 - t2) * span * out;
+  const at = (value: (key: CameraKey) => number) => {
+    const slope = (value(b) - value(a)) / span;
+    const into = steady((value(a) - value(before)) / (a.time - before.time || 1), slope);
+    const out = steady(slope, (value(after) - value(b)) / (after.time - b.time || 1));
+    return (2 * t3 - 3 * t2 + 1) * value(a) + (t3 - 2 * t2 + t) * span * into + (3 * t2 - 2 * t3) * value(b) + (t3 - t2) * span * out;
   };
-  return { target: [at(1), at(2), at(3)], turn: at(4), height: at(5), reach: at(6), shift: at(7), uprightReach: at(8), lift: at(9) };
+  return {
+    target: [at((key) => key.target[0]), at((key) => key.target[1]), at((key) => key.target[2])],
+    turn: at((key) => key.turn),
+    pitch: at((key) => key.pitch),
+    reach: at((key) => key.reach),
+    shift: at((key) => key.shift),
+    uprightReach: at((key) => key.upright.reach),
+    lift: at((key) => key.upright.lift),
+  };
 }
 
 /** Slope at a key between two spans. It is flat where the direction changes, so the path does not overshoot. */
@@ -40,12 +50,12 @@ const steady = (a: number, b: number) => (a * b <= 0 ? 0 : (2 * a * b) / (a + b)
 /** The window. The canvas can be taller than the layout, because a phone hides its address bar while scrolling. */
 export type Viewport = { width: number; height: number; canvasHeight: number };
 
-export function viewOf({ target, turn, height, reach, shift, lift }: Shot, window: Viewport): View {
+export function viewOf({ target, turn, pitch, reach, shift, lift }: Shot, window: Viewport): View {
   const far = reach * LENS;
   const eye: Vec3 = [
-    target[0] + far * Math.sin(turn) * Math.cos(height),
-    target[1] + far * Math.sin(height),
-    target[2] + far * Math.cos(turn) * Math.cos(height),
+    target[0] + far * Math.sin(turn) * Math.cos(pitch),
+    target[1] + far * Math.sin(pitch),
+    target[2] + far * Math.cos(turn) * Math.cos(pitch),
   ];
   const forward = unit(subtract(target, eye));
   const side = unit(cross(forward, [0, 1, 0]));

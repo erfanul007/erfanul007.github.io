@@ -10,14 +10,14 @@ export const overlap = (a: Box, b: Box) => a.left < b.right && a.right > b.left 
 export const NOWHERE = boxAt(0, 0, 0, 0);
 const inside = (a: Box, b: Box) => a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom;
 
-/** The place nearest to `at` where a box of this size is inside the room and clear of all others, if there is one. */
-export function nearestFree(at: Vec2, [width, height]: Vec2, room: Box, others: Box[]): Box | undefined {
-  const wanted: Vec2 = [clamp(at[0], room.left, room.right - width), clamp(at[1], room.top, room.bottom - height)];
+/** The place nearest to `at` where a box of this size is inside the free space and clear of all others, if there is one. */
+export function nearestFree(at: Vec2, [width, height]: Vec2, free: Box, others: Box[]): Box | undefined {
+  const wanted: Vec2 = [clamp(at[0], free.left, free.right - width), clamp(at[1], free.top, free.bottom - height)];
   const lefts = [wanted[0], ...others.flatMap((other) => [other.left - width - GAP, other.right + GAP])];
   const tops = [wanted[1], ...others.flatMap((other) => [other.top - height - GAP, other.bottom + GAP])];
   const far = (box: Box) => Math.hypot(box.left - wanted[0], box.top - wanted[1]);
-  const free = lefts
+  const places = lefts
     .flatMap((left) => tops.map((top) => boxAt(left, top, width, height)))
-    .filter((box) => inside(box, room) && !others.some((other) => overlap(box, other)));
-  return free.sort((a, b) => far(a) - far(b))[0];
+    .filter((box) => inside(box, free) && !others.some((other) => overlap(box, other)));
+  return places.sort((a, b) => far(a) - far(b))[0];
 }

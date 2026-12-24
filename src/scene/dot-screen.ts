@@ -1,6 +1,6 @@
+import { DOTS } from './drawing';
 import { eachDot } from './lettering';
 import { range } from './math';
-import { DOTS } from './renderer';
 
 type Paint = { level?: number; hot?: boolean };
 
@@ -42,7 +42,7 @@ export class DotScreen {
   }
 
   /** The screen of a system: its question, how many systems are done, and which one this is. */
-  stage(question: string, current: number, name: string) {
+  system(question: string, current: number, name: string) {
     this.say(question, 3, { hot: true });
     range(SYSTEMS).forEach((i) => this.fill(LEFT + i * 24, 49, 20, 2, { level: i > current ? 0.3 : 1, hot: i === current }));
     this.say(name, 55, { level: 0.75 });

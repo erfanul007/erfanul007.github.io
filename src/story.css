@@ -115,7 +115,7 @@
 .dialog { width: min(36rem, 100vw - 1.5rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: .625rem; color: var(--ink); overscroll-behavior: contain }
 .dialog[open] { display: flex; flex-direction: column; animation: slit .42s cubic-bezier(.6, 0, .15, 1) }
 /* Its colours are read by the script: ground, lit dots and unlit dots. */
-.dialog canvas { flex: none; display: block; width: 100%; background: #090b0c; color: var(--ink); border-bottom: 1px solid #1b2023 }
+.dialog canvas { flex: none; display: block; width: 100%; background: var(--glass); color: var(--ink); border-bottom: 1px solid var(--unlit) }
 .window { overflow: auto; padding: 1.375rem 1.625rem 0 }
 .window h2 { margin-bottom: 1rem; font-size: 1.3125rem }
 .window .in { padding: 0 }
@@ -149,10 +149,10 @@
 /* Clear of the progress line, which has the same colour. */
 .story .open-map:focus-visible { outline-offset: .3125rem }
 .story .open-map:hover { border-color: var(--soft); color: var(--ink) }
-/* Room for a thumb around the button. */
 /* How far the story is. It starts at the top left and closes at the end. */
 .story .open-map .ring { display: block; position: absolute; inset: -.5px; width: calc(100% + 1px); height: calc(100% + 1px); overflow: visible; pointer-events: none }
 .ring rect { rx: 1.25rem; fill: none; stroke: var(--hot); stroke-width: 2; stroke-dasharray: 0 2 }
+/* Room for a thumb around the button. */
 .story .open-map::after { content: ''; position: absolute; inset: -.25rem }
 /* The name replaces the word on the button, not in what a screen reader says. */
 .open-map b { font-weight: inherit }
@@ -173,7 +173,7 @@
 /* White, because orange words would be hard to read where the orange light shines through. */
 .story #map a[aria-current=location] { color: var(--ink); font-weight: 500 }
 
-/* Phones and upright windows: the text is below the part, and the map is one button at the bottom. */
+/* Phones and upright windows: the text is below the part, and the map button is closer to the corner. */
 @media not ((min-width: 801px) and (min-height: 521px) and (orientation: landscape)) {
   .story { --pad: 1.25rem }
   .story .text { top: auto; bottom: 4rem; right: var(--pad); width: auto; max-width: 30rem }

@@ -1,9 +1,8 @@
 import { boxAt, NOWHERE } from './boxes';
 import { toWindow, viewOf } from './camera';
-import { chapterAt, jobAt, messageAt, landing, LENGTH, pointersAt, stopTimes, timeIn } from './timeline';
 import { DotScreen } from './dot-screen';
 import { frame } from './framing';
-import { HANGS, HangingScreen } from './hanging-screen';
+import { HANGS, HangingScreen, type Dock } from './hanging-screen';
 import { Labels } from './labels';
 import { readLayout, type Layout } from './layout';
 import { sparksAt } from './light';
@@ -12,28 +11,36 @@ import { clamp, mix, type Vec2 } from './math';
 import { Mesh } from './mesh';
 import { Opening } from './opening';
 import { PARTS, type PartName } from './parts';
-import { SCREEN_SEAT } from './parts/screen-unit';
 import { pulledCable } from './parts/cable';
+import { SCREEN_SEAT } from './parts/screen-unit';
 import { Pointers } from './pointers';
 import { middleOf, Renderer, type Model } from './renderer';
 import { ScrollHint } from './scroll-hint';
 import { paintServerRoom } from './server-room';
+import { SiteMap } from './site-map';
 import { SlowDevice } from './slow-device';
-import { setStage, type SpotName } from './stage';
+import { setStage, spotIn, type SpotName } from './stage';
 import { Terminal } from './terminal';
 import { Texts } from './texts';
+import { chapterAt, landing, LENGTH, messageAt, moveAt, pointersAt, stopTimes, timeIn } from './timeline';
 import { Windows } from './windows';
 
+/** How fast the picture follows the scroll, and the view the mouse. Higher is faster. */
 const CATCHES_UP = 7;
+const LEANS = 0.05;
+/** Seconds. After a pause the story goes on from where it was. */
 const LONGEST_STEP = 1 / 30;
 /** The picture is this many screens behind the scroll when a jump begins, and when it ends. */
 const JUMP = { begins: 0.5, ends: 0.05 };
+/** Seconds between two pictures on the dot screen. */
 const SCREEN_EVERY = 0.06;
 /** Milliseconds of building in one frame, so the terminal keeps moving. */
 const BUILD_FOR = 8;
+/** Milliseconds a line of the terminal stands before the next one. */
 const READABLE = 110;
 /** Scrolling this far ends the opening. */
 const SCROLL_SKIPS = 0.02;
+/** Steps of the terminal besides the shaders and the parts. */
 const FONTS_AND_ROOM = 2;
 
 const nextFrame = () => new Promise(requestAnimationFrame);
@@ -54,6 +61,7 @@ export class Story {
   private readonly stage = document.querySelector<HTMLElement>('#stage')!;
   private readonly canvas = this.stage.querySelector<HTMLCanvasElement>('#scene')!;
   private readonly dockButton = this.stage.querySelector<HTMLElement>('#dock')!;
+  private readonly colors = pageColors();
   private readonly renderer: Renderer;
   private readonly slowDevice: SlowDevice;
   private readonly dots = new DotScreen();
@@ -61,6 +69,7 @@ export class Story {
   private readonly labels: Labels;
   private readonly pointers: Pointers;
   private readonly texts: Texts;
+  private readonly map = new SiteMap();
   private readonly windows = new Windows();
   private readonly opening = new Opening();
   private readonly hint: ScrollHint;
@@ -73,8 +82,7 @@ export class Story {
   private jumping = false;
   private seconds = 0;
   private screenAge = 0;
-  /** Middle and half size of the screen in the corner. */
-  private dockAt: [number, number, number, number] = [0, 0, 0, 0];
+  private dock: Dock = { x: 0, y: 0, halfWidth: 0, halfHeight: 0 };
   private mouse: Vec2 = [0, 0];
   private leaning: Vec2 = [0, 0];
   private allBuilt = false;
@@ -83,12 +91,12 @@ export class Story {
   constructor(private readonly settings: Settings) {
     const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
     if (!gl) throw new Error('This browser has no WebGL2.');
-    this.renderer = new Renderer(gl, pageColors());
+    this.renderer = new Renderer(gl, this.colors);
     this.slowDevice = new SlowDevice(this.renderer, () => this.resize(), settings.onTooSlow);
     this.hanging = new HangingScreen(this.stage.querySelector('#lead')!);
     this.labels = new Labels(this.stage, this.stage.querySelector('#wires')!);
     this.pointers = new Pointers(this.stage);
-    this.texts = new Texts(this.stage, document.querySelector('#map')!);
+    this.texts = new Texts(this.stage);
     this.hint = new ScrollHint(settings.invitation);
     this.canvas.addEventListener('webglcontextlost', settings.onLost);
   }
@@ -106,7 +114,7 @@ export class Story {
     await pause();
     const room = terminal.step('server room');
     await nextFrame();
-    const { soft, clear } = paintServerRoom();
+    const { soft, clear } = paintServerRoom(this.colors.ground);
     this.renderer.setRoom(soft, clear);
     room();
     await pause();
@@ -151,7 +159,8 @@ export class Story {
     cancelAnimationFrame(this.frameId);
     this.listeners?.abort();
     this.windows.close();
-    return this.texts.release();
+    this.texts.release();
+    return this.map.release();
   }
 
   finishOpening() {
@@ -168,14 +177,14 @@ export class Story {
       parts: items
         .filter(({ dim = 0 }) => dim < 1)
         .map((item) => ({ name: item.name, at: toWindow(view, middleOf(item), this.layout) }))
-        .concat({ name: 'dotScreen', at: seat.map((v, i) => mix(v, this.dockAt[i], away)) as Vec2 }),
+        .concat({ name: 'dotScreen', at: [mix(seat[0], this.dock.x, away), mix(seat[1], this.dock.y, away)] }),
       picture: { width, height, pixels },
     };
   }
 
   /** The heavy move of this moment. A jump passes all of them without a stop. */
-  private get job() {
-    return this.jumping ? undefined : jobAt(this.position);
+  private get move() {
+    return this.jumping ? undefined : moveAt(this.position);
   }
 
   private get scrolled() {
@@ -267,7 +276,7 @@ export class Story {
     const speed = this.scrolled - this.position;
     this.position += speed * catchUp;
     this.jumping = Math.abs(speed) > (this.jumping ? JUMP.ends : JUMP.begins);
-    this.leaning = this.leaning.map((v, i) => mix(v, this.mouse[i], 0.05)) as Vec2;
+    this.leaning = this.leaning.map((v, i) => mix(v, this.mouse[i], LEANS)) as Vec2;
     this.hanging.swing(speed, this.seconds, dt);
     this.draw(dt);
   };
@@ -285,43 +294,42 @@ export class Story {
 
     this.drawScreenDots(dt);
     const away = HangingScreen.away(position);
-    this.dockAt = hanging.dock(position, layout, texts.startBottom);
+    this.dock = hanging.dock(position, layout, texts.startBottom);
     const sparks = this.allBuilt ? sparksAt(position, spots, shot.reach, opening.running ? opening : null, this.pointers.pulse) : [];
     this.renderer.draw({
       view,
       room: { rect: room, focus: Math.max(1 - opening.turned, 0.8 * (1 - reading.amount)) },
       items,
-      screen: { away, dock: this.dockAt, tilt: hanging.tilt(this.leaning), at: [0, 0, rack.z], dim: rack.dim * (1 - away) },
+      screen: { away, dock: this.dock, tilt: hanging.tilt(this.leaning), at: [0, 0, rack.z], dim: rack.dim * (1 - away) },
       sparks,
       hiddenLeft,
       seconds: this.seconds,
     });
 
-    const spotAt = (name: SpotName) => toWindow(view, spots[name]!, layout);
+    const spotAt = (name: SpotName) => toWindow(view, spotIn(spots, name), layout);
     this.drawPage(spotAt, away, sparks.length ? toWindow(view, sparks[0].at, layout) : null, dt);
     return { items, view, away, rack };
   }
 
   /** Everything that lies over the picture. */
   private drawPage(spotAt: (name: SpotName) => Vec2, away: number, light: Vec2 | null, dt: number | null) {
-    const { layout, opening, texts, position, dockAt } = this;
+    const { layout, opening, texts, position, dock } = this;
     texts.show(position, opening.text, layout);
-    const [x, y, w, h] = dockAt;
     const hangs = away > HANGS;
-    const screen = boxAt(x - w, y - h, w * 2, h * 2);
+    const screen = boxAt(dock.x - dock.halfWidth, dock.y - dock.halfHeight, dock.halfWidth * 2, dock.halfHeight * 2);
     const buttons = texts.placeButtons(position, spotAt, hangs ? screen : NOWHERE, layout);
     this.labels.update(position, spotAt, screen, layout);
 
     this.dockButton.hidden = !hangs;
-    this.dockButton.style.cssText = `width: ${w * 2}px; height: ${h * 2}px; transform: translate(${x - w}px, ${y - h}px)`;
-    const { job } = this;
-    this.hanging.drawLead(position, dockAt, job && { at: spotAt(job.holds), name: job.holds }, layout, dt);
+    this.dockButton.style.cssText = `width: ${dock.halfWidth * 2}px; height: ${dock.halfHeight * 2}px; transform: translate(${screen.left}px, ${screen.top}px)`;
+    const { move } = this;
+    this.hanging.drawLead(position, dock, move && { at: spotAt(move.holds), name: move.holds }, layout, dt);
 
     const invited = this.hint.pointer;
     const pointers = this.jumping ? [] : [...(invited ? [invited] : []), ...pointersAt(position)];
     const busy = pointers.length ? [...buttons, ...texts.textBoxes(position), screen] : [];
     this.pointers.update(pointers, { place: ({ at }) => spotAt(at), light, busy, layout, seconds: this.seconds }, dt);
-    texts.follow(position);
+    this.map.follow(position);
   }
 
   private drawScreenDots(dt: number | null) {

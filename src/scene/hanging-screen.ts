@@ -1,7 +1,8 @@
+import { CLOSING } from './chapters/closing';
+import { BEZEL } from './drawing';
 import type { Layout } from './layout';
 import { bump, clamp, mix, ramp, type Vec2, type Vec3 } from './math';
 import { startOf, timeIn } from './timeline';
-import { CLOSING } from './chapters/closing';
 
 /** A spring that pulls a value to its target. */
 class Spring {
@@ -27,8 +28,11 @@ const LEAVES_SEAT: Vec2 = [1, 1.65];
 /** This far out of its seat the screen hangs on the lead. */
 export const HANGS = 0.95;
 
+/** Where the screen hangs in the window: its middle and half its size, in CSS pixels. */
+export type Dock = { x: number; y: number; halfWidth: number; halfHeight: number };
+
 /** A part the lead moves right now. */
-export type Load = { at: Vec2; name: string };
+type Load = { at: Vec2; name: string };
 
 /** The dot screen on its lead. It hangs in the corner, swings with the scroll and leans against a weight. */
 export class HangingScreen {
@@ -41,25 +45,26 @@ export class HangingScreen {
   /** What the gripper holds, and how far it still is from it after a change. */
   private held: { name: string; behind: Vec2 } | null = null;
   private end: Vec2 | null = null;
-  private readonly svg: SVGSVGElement;
 
-  constructor(svg: SVGSVGElement) {
-    this.svg = svg;
-  }
+  constructor(private readonly svg: SVGSVGElement) {}
 
   /** 0 in its seat in the rack, 1 in the corner of the window. */
   static away(position: number) {
     return ramp(position, ...LEAVES_SEAT) * (1 - ramp(timeIn('closing', position), ...CLOSING.screenHome));
   }
 
-  /** Middle and half size on the page, in CSS pixels. */
-  dock(position: number, { kind, small, width, margin, em }: Layout, startHeight: number): [number, number, number, number] {
-    const w = (small ? WIDTH.small : WIDTH[kind]) * em;
-    const top = TOP[kind] * em;
-    const right = kind === 'upright' ? 13 * em : margin + 1;
+  dock(position: number, { kind, small, width, margin, textScale }: Layout, startHeight: number): Dock {
+    const w = (small ? WIDTH.small : WIDTH[kind]) * textScale;
+    const top = TOP[kind] * textScale;
+    const right = kind === 'upright' ? 13 * textScale : margin + 1;
     // In an upright window the start text is at the top, so the screen waits below it.
     const below = kind === 'upright' ? Math.max(0, startHeight + 14 - top) * (1 - ramp(position, 0.5, 1.2)) : 0;
-    return [width - right - w / 2 + this.x.value, top + below + w / 4 + this.y.value, w / 2, w / 4];
+    return {
+      x: width - right - w / 2 + this.x.value,
+      y: top + below + w / 4 + this.y.value,
+      halfWidth: w / 2,
+      halfHeight: w / 4,
+    };
   }
 
   tilt(mouse: Vec2): Vec3 {
@@ -80,7 +85,7 @@ export class HangingScreen {
   }
 
   /** Draws the lead from the screen to its load, or hanging down with nothing to do. `dt` null means at once. */
-  drawLead(position: number, dock: number[], load: Load | undefined, layout: Layout, dt: number | null) {
+  drawLead(position: number, dock: Dock, load: Load | undefined, layout: Layout, dt: number | null) {
     const letsGo = startOf('closing') + CLOSING.push[1];
     const shown = HangingScreen.away(position) > HANGS ? bump(position, 1.4, 1.65, letsGo - 0.1, letsGo + 0.2) : 0;
     this.svg.style.opacity = shown.toFixed(3);
@@ -105,7 +110,7 @@ export class HangingScreen {
     this.svg.querySelectorAll('path').forEach((path) => path.setAttribute('d', line));
     const gripper = this.svg.querySelector('g')!;
     const angle = (Math.atan2(end[1] - middle[1], end[0] - middle[0]) * 180) / Math.PI - 90;
-    const size = (layout.kind === 'upright' ? 0.5 + 0.6 * this.pull : 0.6 + 0.9 * this.pull) * layout.em;
+    const size = (layout.kind === 'upright' ? 0.5 + 0.6 * this.pull : 0.6 + 0.9 * this.pull) * layout.textScale;
     gripper.classList.toggle('closed', load !== undefined);
     gripper.setAttribute('transform', `translate(${point(end)}) rotate(${angle.toFixed(1)}) scale(${size.toFixed(2)})`);
   }
@@ -140,11 +145,11 @@ export class HangingScreen {
 }
 
 /** Straight below the place where the lead leaves the screen. */
-const restingPlace = ([x, y, w, h]: number[]): Vec2 => [x - w * 0.7, y + h * 2.2];
+const restingPlace = ({ x, y, halfWidth, halfHeight }: Dock): Vec2 => [x - halfWidth * 0.7, y + halfHeight * 2.2];
 
 /** Where the lead leaves the screen: from its lower or left edge, towards the part. */
-function leadStart([x, y, w, h]: number[], end: Vec2): Vec2 {
-  const down = clamp((end[1] - y) / h, -1, 1);
+function leadStart({ x, y, halfWidth, halfHeight }: Dock, end: Vec2): Vec2 {
+  const down = clamp((end[1] - y) / halfHeight, -1, 1);
   const across = Math.abs(down);
-  return [x - w * (1 - 0.3 * across) - 8 * (1 - across), y + (h + 8) * down];
+  return [x - halfWidth * (1 - 0.3 * across) - BEZEL * (1 - across), y + (halfHeight + BEZEL) * down];
 }

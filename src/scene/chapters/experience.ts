@@ -1,33 +1,34 @@
-import { clamp, range } from '../math';
+import { range } from '../math';
 import type { SpotName } from '../stage';
-import type { Chapter, Pointer } from './chapter';
+import type { Chapter } from './chapter';
+import { screwdrivers } from './screwdrivers';
 
 /** The moves of the open server, shared with the stage that places the parts. */
 export const EXPERIENCE = {
   pull: [0.05, 1.45],
-  unscrew: 1.3,
+  unscrew: { helpers: [1.05, 1.8], from: 1.3, every: 0.08, takes: 0.35 },
   lid: [1.75, 2.85],
   apart: [2.7, 3.45],
   labels: [3.3, 4.35],
   together: [4.4, 5.05],
 } as const;
-const { pull, unscrew, lid, labels } = EXPERIENCE;
+const { pull, unscrew, lid } = EXPERIENCE;
 
 export const experience: Chapter = {
   id: 'experience',
   length: 5,
   texts: [[1.05, 2.6]],
   camera: [
-    [0.7, 0, 6, 18, -0.52, 0.3, 43, 0.1, 1.7, 0.1],
-    [1.5, 0, 3, 2, -0.58, 0.5, 39, 0.1, 1.7, 0.1],
-    [2.5, 0, 5, 0, -0.45, 0.66, 41, 0.08, 1.65, 0.1],
-    [3.35, 0, 5, 2, -0.24, 0.87, 43, -0.03, 1.62, 0.02],
-    [4.4, 0, 5, 2, -0.18, 0.88, 43, -0.03, 1.62, 0.02],
+    { time: 0.7, target: [0, 6, 18], turn: -0.52, pitch: 0.3, reach: 43, shift: 0.1, upright: { reach: 1.7, lift: 0.1 } },
+    { time: 1.5, target: [0, 3, 2], turn: -0.58, pitch: 0.5, reach: 39, shift: 0.1, upright: { reach: 1.7, lift: 0.1 } },
+    { time: 2.5, target: [0, 5, 0], turn: -0.45, pitch: 0.66, reach: 41, shift: 0.08, upright: { reach: 1.65, lift: 0.1 } },
+    { time: 3.35, target: [0, 5, 2], turn: -0.24, pitch: 0.87, reach: 43, shift: -0.03, upright: { reach: 1.62, lift: 0.02 } },
+    { time: 4.4, target: [0, 5, 2], turn: -0.18, pitch: 0.88, reach: 43, shift: -0.03, upright: { reach: 1.62, lift: 0.02 } },
   ],
   light: [[0, 'port'], [0.6, 'power'], [2, 'power'], [2.9, [14, 9.4, 8]], [4.7, [4, 5, -10]]],
-  jobs: [
-    { time: [pull[0], pull[1]], holds: 'handle', says: ['PULLING OUT', 'THE SERVER'] },
-    { time: [lid[0], lid[1]], holds: 'latch', says: ['LIFTING OFF', 'THE LID'] },
+  moves: [
+    { time: pull, holds: 'handle', says: ['PULLING OUT', 'THE SERVER'] },
+    { time: lid, holds: 'latch', says: ['LIFTING OFF', 'THE LID'] },
   ],
   screen(screen, _time, seconds) {
     screen.say('MY WORK IN 5 SYSTEMS', 5, { hot: true });
@@ -40,19 +41,8 @@ export const experience: Chapter = {
     screen.fill(8 + ((seconds * 26) % 112), 30, 3, 3, { hot: true });
     screen.say('FOLLOW THE LIGHT', 55, { level: 0.75 });
   },
-  pointers: (time) =>
-    time > unscrew - 0.25 && time < unscrew + 0.5 ? screwdrivers('Undoing', (i) => (time - unscrew - i * 0.08) / 0.35) : [],
+  pointers: (time) => screwdrivers('Undoing', time, unscrew),
 };
-const SCREWS = [0, 1, 2, 3] as const;
-
-/** Four helpers, each at one screw of the lid. */
-export const screwdrivers = (verb: string, progress: (i: number) => number): Pointer[] =>
-  SCREWS.map((i) => {
-    const done = clamp(progress(i));
-    return { who: i, at: `screw${i}`, name: `${verb} screw ${i + 1}`, state: 'working', task: { kind: 'screw', done }, pressed: done > 0 && done < 1 };
-  });
-
-export const LABEL_SPAN = labels;
 
 /** The four systems inside the server. The label is a link to the stop, and stands at a side, at a share of the window's height. */
 export const LABELS: { stop: string; spot: SpotName; name: string; when: string; side: 'left' | 'right'; height: number }[] = [

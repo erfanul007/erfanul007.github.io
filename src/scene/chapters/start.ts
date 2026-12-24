@@ -7,8 +7,8 @@ export const start: Chapter = {
   length: 1.5,
   texts: [[-1, 0.85]],
   camera: [
-    [0, 0, 6.7, 10, -0.56, 0.13, 44, 0.2, 1.75, -0.4],
-    [0.8, 0, 7.7, 14, -0.44, 0.11, 42, 0.18, 1.8, -0.3],
+    { time: 0, target: [0, 6.7, 10], turn: -0.56, pitch: 0.13, reach: 44, shift: 0.2, upright: { reach: 1.75, lift: -0.4 } },
+    { time: 0.8, target: [0, 7.7, 14], turn: -0.44, pitch: 0.11, reach: 42, shift: 0.18, upright: { reach: 1.8, lift: -0.3 } },
   ],
   light: [[0, 'port'], [1.5, 'port']],
   screen(screen, time, seconds) {

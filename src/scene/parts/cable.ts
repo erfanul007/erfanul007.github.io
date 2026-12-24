@@ -63,4 +63,3 @@ function smooth(points: Vec3[]): Vec3[] {
   });
   return [...spans, points[points.length - 1]];
 }
-

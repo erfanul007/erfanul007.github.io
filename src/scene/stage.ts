@@ -1,6 +1,7 @@
 import { CLOSING } from './chapters/closing';
 import { DENTAL, groupMoved } from './chapters/dental';
 import { EXPERIENCE } from './chapters/experience';
+import { screwTurned } from './chapters/screwdrivers';
 import { clamp, ease, mix, ramp, range, type Vec3 } from './math';
 import { PLUG } from './parts/cable';
 import { FAN_AXIS } from './parts/fan';
@@ -21,7 +22,14 @@ export type SpotName =
   | `screw${Four}` | `group${number}`;
 export type Spots = Partial<Record<SpotName, Vec3>>;
 
-export type Moment = {
+/** A spot exists only while its part is on the stage. */
+export function spotIn(spots: Spots, name: SpotName): Vec3 {
+  const at = spots[name];
+  if (!at) throw new Error(`The spot "${name}" is used while its part is not on the stage.`);
+  return at;
+}
+
+type Moment = {
   /** Screens scrolled. */
   position: number;
   /** A clock for the loops, in seconds. */
@@ -85,10 +93,7 @@ function stateAt(position: number) {
     pulled: ramp(opening, ...pull) * (1 - ramp(closing, ...CLOSING.push)),
     lid: ramp(opening, ...lid) * (1 - ramp(closing, ...CLOSING.lid)),
     apart: ramp(opening, ...apart) * (1 - ramp(opening, ...together)),
-    screw: (i: number) => {
-      const [undo, tighten] = [unscrew + i * 0.08, CLOSING.tighten + i * 0.08];
-      return ramp(opening, undo, undo + 0.35) * (1 - ramp(closing, tighten, tighten + 0.3));
-    },
+    screw: (i: number) => ease(screwTurned(i, opening, unscrew)) * (1 - ease(screwTurned(i, closing, CLOSING.tighten))),
     card,
     cooler: ramp(dental, ...DENTAL.coolerOff) * (1 - ramp(dental, ...DENTAL.coolerOn)),
     /** Everything but the subject of the stop fades back. */

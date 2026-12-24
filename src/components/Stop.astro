@@ -8,7 +8,7 @@ const { stop } = Astro.props;
 const { id, parent, label, title, lead, rows, more = [], links, windows = [] } = stop;
 const Heading = parent ? 'h3' : 'h2';
 ---
-<section id={id} class:list={['stop', { sub: parent }]}>
+<section id={id} class="stop">
   <div class="text">
     <p class="label">{label}</p>
     <Heading>{title}</Heading>

@@ -14,7 +14,7 @@ export function waiting(id: string, textCount = 1, windows: string[] = []): Chap
     id,
     length,
     texts,
-    camera: [[length / 2, 0, 8, 14, -0.42, 0.18, 44, 0.1, 1.75, 0.1]],
+    camera: [{ time: length / 2, target: [0, 8, 14], turn: -0.42, pitch: 0.18, reach: 44, shift: 0.1, upright: { reach: 1.75, lift: 0.1 } }],
     points: Object.fromEntries(windows.map((name, i) => [name, { spot: FRONT[i], time: [HOLD[0], length - EACH + HOLD[1]] }])),
   };
 }

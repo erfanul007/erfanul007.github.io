@@ -1,4 +1,4 @@
-import { mix, random, range, type Vec2 } from './math';
+import { mix, random, range, type Vec2, type Vec3 } from './math';
 
 // The aisle of a server room, drawn once and always out of focus.
 
@@ -22,12 +22,14 @@ const at = (side: Side, x: number, y: number, z: number): Vec2 => [
   WIDTH * VANISHING[0] + ((side * x) / z) * WIDTH,
   HEIGHT * VANISHING[1] + (y / z) * HEIGHT,
 ];
-const gray = (r: number, g: number, b: number, alpha = 1) => `rgba(${r},${g},${b},${alpha})`;
+const rgb = (r: number, g: number, b: number, alpha = 1) => `rgba(${r},${g},${b},${alpha})`;
 
-export function paintServerRoom(): { soft: HTMLCanvasElement; clear: HTMLCanvasElement } {
+/** Paints the room on the page's own ground colour. */
+export function paintServerRoom(ground: Vec3): { soft: HTMLCanvasElement; clear: HTMLCanvasElement } {
   const [canvas, g] = sheet(WIDTH, HEIGHT);
   const next = random(11);
-  g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ground');
+  const dark = (alpha = 1) => rgb(...(ground.map((v) => Math.round(v * 255)) as Vec3), alpha);
+  g.fillStyle = dark();
   g.fillRect(0, 0, WIDTH, HEIGHT);
   const farFirst = range(ROWS.count).reverse().map((i) => ({ i, z: ROWS.near + i * ROWS.every }));
 
@@ -39,16 +41,16 @@ export function paintServerRoom(): { soft: HTMLCanvasElement; clear: HTMLCanvasE
     for (const side of SIDES) {
       if (side < 0 && i === GAP) fillShape(g, wall(side, z, z + ROWS.depth, -0.5, FLOOR), '#040506');
       else paintRack(g, side, z, false, next);
-      fillShape(g, [at(side, 0.2, -0.56, z), at(side, 0.26, -0.56, z), at(side, 0.26, -0.56, z + 0.2), at(side, 0.2, -0.56, z + 0.2)], gray(24, 29, 33, 0.8));
+      fillShape(g, [at(side, 0.2, -0.56, z), at(side, 0.26, -0.56, z), at(side, 0.26, -0.56, z + 0.2), at(side, 0.2, -0.56, z + 0.2)], rgb(24, 29, 33, 0.8));
     }
   }
 
   const [x, y] = [WIDTH * VANISHING[0], HEIGHT * 0.43];
   const haze = g.createRadialGradient(x, y, 0, x, y, WIDTH * 0.3);
-  ([[0, 0.3], [0.4, 0.12], [1, 0]] as Vec2[]).forEach(([stop, alpha]) => haze.addColorStop(stop, gray(120, 150, 168, alpha)));
+  ([[0, 0.3], [0.4, 0.12], [1, 0]] as Vec2[]).forEach(([stop, alpha]) => haze.addColorStop(stop, rgb(120, 150, 168, alpha)));
   g.fillStyle = haze;
   g.fillRect(0, 0, WIDTH, HEIGHT);
-  return { soft: outOfFocus(canvas, 512, 5.5, 0.3), clear: outOfFocus(canvas, 768, 4.2, 0) };
+  return { soft: outOfFocus(canvas, 512, 5.5, 0.3, dark), clear: outOfFocus(canvas, 768, 4.2, 0, dark) };
 }
 
 /** One rack: a door that catches the ceiling light, its units, and rows of small status lights. */
@@ -57,25 +59,25 @@ function paintRack(g: Context, side: Side, z: number, mirrored: boolean, next: (
   const height = (y: number) => (mirrored ? 2 * FLOOR - y : y);
   const strip = (from: number, to: number, top: number, bottom: number) => wall(side, from, to, height(top), height(bottom));
   const light = (1.25 + next() * 0.8) * Math.exp(-Math.abs(z - 1.5) * 0.42);
-  const lit = (r: number, gr: number, b: number, alpha = 1) => gray(r * light, gr * light, b * light, alpha);
+  const lit = (r: number, gr: number, b: number, alpha = 1) => rgb(r * light, gr * light, b * light, alpha);
 
   g.globalAlpha = mirrored ? 0.32 : 1;
   const [high, low] = [lit(44, 54, 62), lit(17, 21, 25)];
-  const stops: [number, string][] = mirrored ? [[0, low], [1, gray(10, 12, 14)]] : [[0, lit(26, 32, 38)], [0.12, high], [1, low]];
+  const stops: [number, string][] = mirrored ? [[0, low], [1, rgb(10, 12, 14)]] : [[0, lit(26, 32, 38)], [0.12, high], [1, low]];
   const door = strip(z, end, -0.5, FLOOR);
   fillShape(g, door, upDown(g, door, stops));
-  fillShape(g, strip(end - 0.018, end, -0.5, FLOOR), gray(5, 6, 7, 0.8));
+  fillShape(g, strip(end - 0.018, end, -0.5, FLOOR), rgb(5, 6, 7, 0.8));
 
   range(20).forEach((unit) => {
     const y = -0.46 + unit * 0.044;
     if (next() < 0.16) return;
-    fillShape(g, strip(z + 0.014, end - 0.03, y, y + 0.034), gray(9, 11, 13, 0.55));
+    fillShape(g, strip(z + 0.014, end - 0.03, y, y + 0.034), rgb(9, 11, 13, 0.55));
     fillShape(g, strip(z + 0.014, end - 0.03, y, y + 0.004), lit(92, 108, 120, 0.4));
     range(4).forEach(() => {
       const [kind, place] = [next(), next()];
       if (kind < 0.45) return;
       const [x, top] = at(side, AISLE, height(y + 0.018), z + 0.03 + Math.floor(place * 5) * 0.026);
-      g.fillStyle = kind > 0.975 ? gray(255, 150, 86, 0.75) : kind > 0.72 ? gray(92, 205, 160, 0.7) : gray(150, 196, 220, 0.55);
+      g.fillStyle = kind > 0.975 ? rgb(255, 150, 86, 0.75) : kind > 0.72 ? rgb(92, 205, 160, 0.7) : rgb(150, 196, 220, 0.55);
       g.beginPath();
       g.arc(x, top, 2.7 / z, 0, Math.PI * 2);
       g.fill();
@@ -88,8 +90,8 @@ function paintRack(g: Context, side: Side, z: number, mirrored: boolean, next: (
 function paintCeilingLight(g: Context, z: number) {
   const k = Math.exp(-Math.abs(z - 1.6) * 0.4);
   const panel = (x: number, y: number) => [at(-1, x, y, z), at(1, x, y, z), at(1, x, y, z + 0.3), at(-1, x, y, z + 0.3)];
-  fillShape(g, panel(0.045, -0.62), gray(120 * k, 138 * k, 148 * k, 0.38));
-  fillShape(g, panel(0.04, FLOOR + 0.16), gray(150, 175, 190, 0.1 * k));
+  fillShape(g, panel(0.045, -0.62), rgb(120 * k, 138 * k, 148 * k, 0.38));
+  fillShape(g, panel(0.04, FLOOR + 0.16), rgb(150, 175, 190, 0.1 * k));
 }
 
 const wall = (side: Side, from: number, to: number, top: number, bottom: number) => [
@@ -111,7 +113,7 @@ function upDown(g: Context, points: Vec2[], stops: [number, string][]) {
 }
 
 /** A lens blur, made by averaging shifted copies. The edges get darker, more so with `shade`. */
-function outOfFocus(source: HTMLCanvasElement, width: number, radius: number, shade: number) {
+function outOfFocus(source: HTMLCanvasElement, width: number, radius: number, shade: number, dark: (alpha: number) => string) {
   const COPIES = 64;
   const [canvas, g] = sheet(width, width / 2);
   g.imageSmoothingQuality = 'high';
@@ -122,7 +124,7 @@ function outOfFocus(source: HTMLCanvasElement, width: number, radius: number, sh
   });
   g.globalAlpha = 1;
   const edges = g.createLinearGradient(0, 0, width, 0);
-  ([[0, 0.6], [0.3, 0.32], [0.5, 0.05], [0.8, 0.08], [1, 0.35]] as Vec2[]).forEach(([stop, dark]) => edges.addColorStop(stop, gray(12, 14, 16, mix(dark, 1, shade))));
+  ([[0, 0.6], [0.3, 0.32], [0.5, 0.05], [0.8, 0.08], [1, 0.35]] as Vec2[]).forEach(([stop, alpha]) => edges.addColorStop(stop, dark(mix(alpha, 1, shade))));
   g.fillStyle = edges;
   g.fillRect(0, 0, width, width / 2);
   return canvas;

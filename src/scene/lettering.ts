@@ -35,7 +35,8 @@ const COLUMNS: Record<string, string> = {
   '-': '0808080808', '?': '0201510906',
 };
 
-export const DOT_LETTER = { width: 6, height: 7 };
+/** Dots from one letter to the next, and the height of one. */
+export const DOT_LETTER = { step: 6, height: 7 };
 
 /** Calls `set` for every dot of a line of words. Unknown letters stay blank. */
 export function eachDot(words: string, x: number, y: number, size: number, set: (x: number, y: number) => void) {
@@ -47,7 +48,7 @@ export function eachDot(words: string, x: number, y: number, size: number, set: 
       for (let row = 0; row < DOT_LETTER.height; row++) {
         if (!((bits >> row) & 1)) continue;
         for (let dot = 0; dot < size * size; dot++) {
-          set(x + (i * DOT_LETTER.width + column) * size + (dot % size), y + row * size + Math.floor(dot / size));
+          set(x + (i * DOT_LETTER.step + column) * size + (dot % size), y + row * size + Math.floor(dot / size));
         }
       }
     }

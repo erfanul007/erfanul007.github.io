@@ -1,7 +1,7 @@
 import { clamp, ease, mix3, range, type Vec3 } from './math';
 import type { Opening } from './opening';
 import type { Spark } from './renderer';
-import type { Spots } from './stage';
+import { spotIn, type Spots } from './stage';
 import { lightPath } from './timeline';
 
 const TAIL = 16;
@@ -20,7 +20,7 @@ export function sparksAt(position: number, spots: Spots, reach: number, onCable:
 function lightAt(position: number, spots: Spots): Vec3 {
   const next = lightPath.findIndex(([time]) => time > position);
   const i = next < 0 ? lightPath.length - 1 : Math.max(0, next - 1);
-  const place = (key: (typeof lightPath)[number]): Vec3 => (typeof key[1] === 'string' ? spots[key[1]]! : key[1]);
+  const place = (key: (typeof lightPath)[number]): Vec3 => (typeof key[1] === 'string' ? spotIn(spots, key[1]) : key[1]);
   const [from, to] = [lightPath[i], lightPath[i + 1]];
   if (!to) return place(from);
   return mix3(place(from), place(to), ease(clamp((position - from[0]) / (to[0] - from[0]))));

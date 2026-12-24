@@ -1,5 +1,5 @@
 import { nearestFree, type Box } from './boxes';
-import { LABELS, LABEL_SPAN } from './chapters/experience';
+import { EXPERIENCE, LABELS } from './chapters/experience';
 import type { Layout } from './layout';
 import { bump, mix, type Vec2 } from './math';
 import type { SpotName } from './stage';
@@ -35,12 +35,12 @@ export class Labels {
   /** Where to scroll so that a label can be read. */
   positionOf(element: Element): number | null {
     if (!this.labels.some((label) => label.element === element)) return null;
-    return startOf('experience') + mix(LABEL_SPAN[0], LABEL_SPAN[1], 0.5);
+    return startOf('experience') + mix(...EXPERIENCE.labels, 0.5);
   }
 
   update(position: number, spotAt: (spot: SpotName) => Vec2, screen: Box, layout: Layout) {
     const time = timeIn('experience', position);
-    const [from, to] = LABEL_SPAN;
+    const [from, to] = EXPERIENCE.labels;
     const wires: string[] = [];
     const taken = [screen];
     this.labels.forEach(({ element, data, size }, i) => {
@@ -50,9 +50,9 @@ export class Labels {
       if (!amount) return;
       const spot = spotAt(data.spot);
       if (layout.kind === 'upright') {
-        const thumb = THUMB * layout.em;
+        const thumb = THUMB * layout.textScale;
         const area: Vec2 = [size[0] + thumb * 2, size[1] + thumb * 2];
-        const box = nearestFree([spot[0] - area[0] / 2, spot[1] - area[1] / 2], area, layout.room, taken);
+        const box = nearestFree([spot[0] - area[0] / 2, spot[1] - area[1] / 2], area, layout.free, taken);
         if (!box) return;
         taken.push(box);
         element.style.transform = `translate(${box.left + thumb}px, ${box.top + thumb}px)`;
@@ -67,11 +67,11 @@ export class Labels {
   /** On a wide window a label stands at the side, and a line leads to the part. */
   private beside(element: HTMLElement, { side, height }: (typeof LABELS)[number], width: number, [x, y]: Vec2, amount: number, layout: Layout) {
     const margin = Math.max(layout.margin, layout.width * 0.06);
-    const left = side === 'left' ? margin : layout.width - margin - width - 24 * layout.em;
+    const left = side === 'left' ? margin : layout.width - margin - width - 24 * layout.textScale;
     // On a sideways phone the map button takes the bottom corner.
     const top = layout.height * (layout.kind === 'lying' ? 0.05 + height * 0.7 : height);
     const end = side === 'left' ? left + width + 12 : left - 12;
-    const line = top + 12 * layout.em;
+    const line = top + 12 * layout.textScale;
     const bend = side === 'left' ? Math.min(end + 40, x) : Math.max(end - 40, x);
     element.style.transform = `translate(${left}px, ${top}px)`;
     const pointedAt = element.matches(':hover, :focus-visible') ? 'class="hot" ' : '';

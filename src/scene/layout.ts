@@ -5,6 +5,8 @@ import type { Viewport } from './camera';
 const LYING = '(max-height: 520px) and (orientation: landscape)';
 const WIDE = '(min-width: 801px) and (min-height: 521px) and (orientation: landscape)';
 const SMALL_PHONE = 640;
+// Pixels at a text scale of 1.
+const EDGE = 12;
 const HEADER = 52;
 const MAP_BUTTON = 56;
 
@@ -12,26 +14,31 @@ export type Layout = Viewport & {
   kind: 'wide' | 'upright' | 'lying';
   /** An upright phone too short for everything. */
   small: boolean;
-  /** One rem, in units of 16 pixels. */
-  em: number;
+  /** One rem divided by 16 pixels. Grows with the window and the reader's own text size. */
+  textScale: number;
   /** Side margin, read from where the first text stands. */
   margin: number;
-  /** Free for buttons and labels: below the header and, on a phone, above the map button. */
-  room: Box;
+  /** Free for buttons and labels: below the header and, where the window is not wide, above the map button. */
+  free: Box;
 };
 
 export function readLayout(stage: HTMLElement, canvas: HTMLElement): Layout {
   const { clientWidth: width, clientHeight: height } = stage;
   const kind = matchMedia(LYING).matches ? 'lying' : matchMedia(WIDE).matches ? 'wide' : 'upright';
-  const em = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+  const textScale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
   return {
     width,
     height,
     canvasHeight: canvas.clientHeight,
     kind,
     small: kind === 'upright' && height < SMALL_PHONE,
-    em,
+    textScale,
     margin: stage.querySelector<HTMLElement>('.text')!.offsetLeft,
-    room: { left: 12 * em, top: HEADER * em, right: width - 12 * em, bottom: height - (kind === 'wide' ? 12 : MAP_BUTTON) * em },
+    free: {
+      left: EDGE * textScale,
+      top: HEADER * textScale,
+      right: width - EDGE * textScale,
+      bottom: height - (kind === 'wide' ? EDGE : MAP_BUTTON) * textScale,
+    },
   };
 }

@@ -105,7 +105,7 @@ export class Pointers {
   /** An arrow whose spot is just outside the window points at the edge. */
   private spotOf(pointer: Pointer, { place, layout }: Surroundings): Vec2 {
     const [x, y] = place(pointer);
-    return [Math.min(x, layout.width - ARROW * layout.em), y];
+    return [Math.min(x, layout.width - ARROW * layout.textScale), y];
   }
 
   private hide(cursor: Cursor) {
@@ -118,7 +118,7 @@ export class Pointers {
     Object.assign(cursor, { at, speed: [0, 0], out: true, arrived: true, there: 0, scale: 1 });
   }
 
-  private goTo(cursor: Cursor, i: number, work: Vec2, home: Vec2, { em }: Layout, seconds: number, dt: number) {
+  private goTo(cursor: Cursor, i: number, work: Vec2, home: Vec2, { textScale }: Layout, seconds: number, dt: number) {
     if (!cursor.out) {
       Object.assign(cursor, { at: home, speed: [0, 0], out: true, arrived: false, waits: GETS_READY + (i % 4) * IN_TURN, there: 0, scale: 0 });
     }
@@ -128,19 +128,19 @@ export class Pointers {
       if (cursor.waits <= 0) this.pulse = 1;
       return;
     }
-    if (Math.hypot(work[0] - cursor.at[0], work[1] - cursor.at[1]) < ARRIVED * em) cursor.arrived = true;
+    if (Math.hypot(work[0] - cursor.at[0], work[1] - cursor.at[1]) < ARRIVED * textScale) cursor.arrived = true;
     if (cursor.arrived) cursor.there += dt;
     // Erfanul goes around the part once, in a circle that closes on the spot.
-    const look = WHO[i] === 'erfanul' ? CIRCLE * em * Math.exp(-cursor.there * 2.5) * Math.min(1, cursor.there * 6) : 0;
+    const look = WHO[i] === 'erfanul' ? CIRCLE * textScale * Math.exp(-cursor.there * 2.5) * Math.min(1, cursor.there * 6) : 0;
     const sway: Vec2 = [Math.sin(seconds / 1.1 + i * 2) * 2, Math.cos(seconds / 1.3 + i) * 2];
     this.move(cursor, i, [work[0] + sway[0] + Math.cos(cursor.there * 8) * look, work[1] + sway[1] + Math.sin(cursor.there * 8) * look], dt);
     cursor.scale += (1 - cursor.scale) * (1 - Math.exp(-dt * 11));
   }
 
-  private goHome(cursor: Cursor, i: number, home: Vec2, { em }: Layout, dt: number) {
+  private goHome(cursor: Cursor, i: number, home: Vec2, { textScale }: Layout, dt: number) {
     cursor.arrived = false;
     this.move(cursor, i, home, dt);
-    const far = Math.hypot(home[0] - cursor.at[0], home[1] - cursor.at[1]) / em;
+    const far = Math.hypot(home[0] - cursor.at[0], home[1] - cursor.at[1]) / textScale;
     cursor.scale += (Math.min(1, far / MELTS) - cursor.scale) * (1 - Math.exp(-dt * 14));
     if (cursor.waits <= 0 && cursor.scale > 0.15) return;
     if (cursor.waits <= 0) this.pulse = 1;
@@ -159,7 +159,7 @@ export class Pointers {
   }
 
   /** Colour, name and posture. On the way it has the colour of the light, leans into its flight and draws a trail. */
-  private dress(cursor: Cursor, pointer: Pointer | undefined, { em }: Layout) {
+  private dress(cursor: Cursor, pointer: Pointer | undefined, { textScale }: Layout) {
     const { element, arrived, speed } = cursor;
     const state = pointer?.state ?? (element.classList.contains('checked') ? 'checked' : 'working');
     const look = `pointer ${state}${arrived ? ' arrived' : ''}${arrived && pointer?.pressed ? ' pressed' : ''}`;
@@ -168,7 +168,7 @@ export class Pointers {
     const fast = Math.hypot(...speed);
     const { turn, lift } = poseOf(arrived ? pointer?.task : undefined);
     const lean = Math.max(-24, Math.min(24, speed[0] * 0.03));
-    cursor.arrow.style.transform = `translateY(${(-lift * em).toFixed(1)}px) rotate(${(turn + lean).toFixed(1)}deg)`;
+    cursor.arrow.style.transform = `translateY(${(-lift * textScale).toFixed(1)}px) rotate(${(turn + lean).toFixed(1)}deg)`;
     cursor.trail.style.transform = `rotate(${Math.atan2(-speed[1], -speed[0]).toFixed(3)}rad) scaleX(${arrived ? 0 : Math.min(1, fast / 900).toFixed(3)})`;
     if (!pointer) return;
 
@@ -178,13 +178,13 @@ export class Pointers {
     cursor.words.data = pointer.name;
     cursor.icon.innerHTML = icon;
     cursor.icon.toggleAttribute('hidden', !icon);
-    cursor.size = [this.ruler.measureText(pointer.name).width + this.padding[0] + (icon ? ICON * em : 0), this.padding[1]];
+    cursor.size = [this.ruler.measureText(pointer.name).width + this.padding[0] + (icon ? ICON * textScale : 0), this.padding[1]];
   }
 
   /** Puts the name on the first free side: right below, left below, right above, left above. With no side free it is hidden. */
-  private placeTag(cursor: Cursor, taken: Box[], { width, height, em }: Layout) {
+  private placeTag(cursor: Cursor, taken: Box[], { width, height, textScale }: Layout) {
     const [w, h] = cursor.size;
-    const onSide = (side: number) => boxAt(cursor.at[0] + (side % 2 ? -w - 2 * em : 13 * em), cursor.at[1] + (side > 1 ? -h - 3 * em : 15 * em), w, h);
+    const onSide = (side: number) => boxAt(cursor.at[0] + (side % 2 ? -w - 2 * textScale : 13 * textScale), cursor.at[1] + (side > 1 ? -h - 3 * textScale : 15 * textScale), w, h);
     const free = (side: number) => {
       const box = onSide(side);
       const inside = box.left >= 0 && box.right <= width && box.top >= 0 && box.bottom <= height;

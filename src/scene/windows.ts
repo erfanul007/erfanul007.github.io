@@ -1,8 +1,7 @@
-import { eachDot } from './lettering';
+import { DOT_LETTER, eachDot } from './lettering';
 
-const LETTER_STEP = 6;
 const MARGIN = 5;
-const ROWS = 17;
+const ROWS = DOT_LETTER.height + MARGIN * 2;
 /** Short names keep the same dot size as long ones, up to this many columns. */
 const LEAST_COLUMNS = 112;
 const DOT = 8;
@@ -49,7 +48,7 @@ export class Windows {
   private drawName(name: string) {
     const canvas = this.dialog.querySelector('canvas')!;
     const { color, backgroundColor, borderBottomColor } = getComputedStyle(canvas);
-    const columns = Math.max(LEAST_COLUMNS, name.length * LETTER_STEP + MARGIN * 2);
+    const columns = Math.max(LEAST_COLUMNS, name.length * DOT_LETTER.step + MARGIN * 2);
     canvas.width = columns * DOT;
     canvas.height = ROWS * DOT;
     const g = canvas.getContext('2d')!;
