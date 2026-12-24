@@ -17,13 +17,12 @@ export class Windows {
     // The event comes late, and by then the next window may be open.
     this.dialog.addEventListener('close', () => this.dialog.open || this.giveBack());
     this.dialog.addEventListener('click', ({ target }) => {
-      if (target === this.dialog || (target as Element).closest('.close')) this.dialog.close();
+      if (target === this.dialog || (target as Element).closest('.close')) this.close();
     });
   }
 
   open(fold: HTMLDetailsElement) {
     this.close();
-    this.giveBack();
     this.fold = fold;
     const { name = '' } = fold.dataset;
     const title = fold.querySelector('summary span')?.textContent;
@@ -35,7 +34,8 @@ export class Windows {
   }
 
   close() {
-    if (this.dialog.open) this.dialog.close();
+    this.dialog.close();
+    this.giveBack();
   }
 
   private giveBack() {

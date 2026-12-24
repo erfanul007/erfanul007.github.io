@@ -25,4 +25,3 @@ export function screenUnit(m: Mesh) {
 /** Corners of the dot screen in its seat: x, y, and where that corner sits on the picture. */
 const [LOW, HIGH] = [BOTTOM + 1.05, BOTTOM + 21.05];
 export const SCREEN_SEAT = { z: 33.3, corners: [[-20, LOW, 0, 1], [20, LOW, 1, 1], [-20, HIGH, 0, 0], [20, HIGH, 1, 0]].flat() };
-export const SCREEN_MIDDLE = (LOW + HIGH) / 2;

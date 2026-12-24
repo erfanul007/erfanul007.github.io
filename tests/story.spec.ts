@@ -11,6 +11,7 @@ async function openStill(page: Page, width = 1440, height = 836) {
   await page.setViewportSize({ width, height });
   await page.goto('/?still');
   await page.waitForFunction(() => 'story' in window);
+  await page.addStyleTag({ content: '* { transition: none !important }' });
 }
 const goTo = (page: Page, position: number) => page.evaluate((at) => void (globalThis as StoryWindow).story.inspect(at), position);
 
@@ -193,11 +194,13 @@ test('the full job list opens from its button and from the screen', async ({ pag
   await page.goto('/#experience');
   await page.waitForSelector('.running');
   const dialog = page.getByRole('dialog', { name: 'All my jobs' });
+  const before = await page.evaluate(() => scrollY);
   for (const button of ['#experience summary >> nth=0', '#dock']) {
     // The screen never hangs quite still, so the test clicks it without waiting for that.
     await page.locator(button).click({ force: true });
     await expect(dialog.getByText('Senior Software Engineer (Backend)')).toBeVisible();
     await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => scrollY)).toBe(before);
   }
 });
 

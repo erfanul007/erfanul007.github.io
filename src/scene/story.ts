@@ -31,6 +31,7 @@ const BUILD_FOR = 8;
 const READABLE = 110;
 /** Scrolling this far ends the opening. */
 const SCROLL_SKIPS = 0.02;
+const FONTS_AND_ROOM = 2;
 const NOWHERE = boxAt(0, 0, 0, 0);
 
 const nextFrame = () => new Promise(requestAnimationFrame);
@@ -61,7 +62,7 @@ export class Story {
   private readonly windows = new Windows();
   private readonly opening = new Opening();
   private readonly hint: ScrollHint;
-  private readonly terminal = new Terminal(3 + Renderer.programCount + Object.keys(PARTS).length);
+  private readonly terminal = new Terminal(FONTS_AND_ROOM + Renderer.programCount + Object.keys(PARTS).length);
   private layout!: Layout;
   private pulled: Model | null = null;
   private frameId = 0;
@@ -171,17 +172,18 @@ export class Story {
   }
 
   private get scrolled() {
-    return clamp(scrollY / this.stage.clientHeight, 0, LENGTH);
+    return clamp(scrollY / this.layout.height, 0, LENGTH);
   }
 
   private scrollTo(position: number, behavior: ScrollBehavior) {
-    scrollTo({ top: position * this.stage.clientHeight, behavior });
+    scrollTo({ top: position * this.layout.height, behavior });
   }
 
   private resize() {
     this.layout = readLayout(this.stage, this.canvas);
     this.texts.measure(this.layout);
     this.labels.measure();
+    this.pointers.measure();
     this.renderer.resize(this.layout.width, this.layout.canvasHeight, this.slowDevice.pixelRatio);
   }
 
@@ -195,8 +197,9 @@ export class Story {
     addEventListener('hashchange', () => this.goTo(location.hash), { signal });
     document.addEventListener('click', (event) => this.click(event), { signal });
     this.stage.addEventListener('focusin', ({ target }) => {
-      if (!(target as Element).matches(':focus-visible')) return;
-      const position = this.texts.positionOf(target as Element);
+      const element = target as Element;
+      if (!element.matches(':focus-visible') || element.closest('.on')) return;
+      const position = this.texts.positionOf(element);
       if (position !== null) this.scrollTo(position, 'instant');
     }, { signal });
   }
@@ -214,11 +217,12 @@ export class Story {
 
   /** Follows a link inside the page: to a stop, or to a full list, which opens as a window. */
   private goTo(hash: string) {
+    // An open window holds a piece of the page, so it gives that back before the search.
+    this.windows.close();
     const target = hash.length > 1 && document.getElementById(hash.slice(1));
     if (!target) return;
     const fold = target.closest<HTMLDetailsElement>('.fold');
     if (fold) return this.windows.open(fold);
-    this.windows.close();
     const position = this.texts.positionOf(target);
     if (position !== null) this.scrollTo(position, 'smooth');
   }

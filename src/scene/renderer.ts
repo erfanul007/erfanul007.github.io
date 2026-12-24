@@ -18,9 +18,9 @@ export type Model = {
   /** Gap of each line, widest first, so the ones too fine to see can be left out. */
   gaps: number[];
   lightCount: number;
-  radius: number;
-  /** Middle of its box. */
+  /** Middle of its box, and the distance from there to the farthest corner. */
   middle: Vec3;
+  radius: number;
 };
 
 /** One model placed in the scene. */
@@ -59,8 +59,6 @@ const LAMP_POWER = 2.3;
 /** Lines closer together than this many pixels are invisible, so they are not drawn. */
 const FINEST_GAP = 1.6;
 const COARSE_GAP = 5;
-/** A part's edge can be a little nearer than its middle suggests. */
-const NEAR_MARGIN = 1.15;
 
 export class Renderer {
   readonly models = new Map<string, Model>();
@@ -176,7 +174,8 @@ export class Renderer {
       gl.scissor(Math.round(picture.hiddenLeft * width), 0, width, height);
     }
     this.drawScreen(picture);
-    const visible = picture.items.filter(({ dim = 0 }) => dim < 1);
+    const inWindow = windowTest(picture.view.matrix);
+    const visible = picture.items.filter((item) => (item.dim ?? 0) < 1 && inWindow(middleOf(item), item.model.radius * (item.scale ?? 1)));
     const solid = visible.filter(({ dim = 0 }) => dim === 0);
     const fading = visible.filter(({ dim = 0 }) => dim > 0);
     this.drawFaces(picture, solid);
@@ -273,8 +272,9 @@ export class Renderer {
     gl.enable(gl.DEPTH_TEST);
   }
 
-  private visibleLines({ model, at, scale = 1 }: Item, { eye, zoom }: View) {
-    const nearest = Math.max(1, distance(at, eye) - model.radius * scale) / NEAR_MARGIN;
+  private visibleLines(item: Item, { eye, zoom }: View) {
+    const { model, scale = 1 } = item;
+    const nearest = Math.max(1, distance(middleOf(item), eye) - model.radius * scale);
     const finest = ((this.coarse ? COARSE_GAP : FINEST_GAP) * nearest) / (zoom * scale);
     let [low, high] = [0, model.gaps.length];
     while (low < high) {
@@ -402,19 +402,28 @@ function widestFirst(lines: number[]) {
   return { lines: starts.flatMap((start) => lines.slice(start, start + LINE_FLOATS)), gaps: starts.map((start) => lines[start + GAP_AT]) };
 }
 
-/** The middle of a part, and the distance from its origin to the farthest point. */
+/** The middle of a part's box, and the distance from there to its corner. */
 function extent({ faces }: Pick<Mesh, 'faces'>): Pick<Model, 'radius' | 'middle'> {
-  const [low, high]: Vec3[] = [[0, 0, 0], [0, 0, 0]].map((_, i) => Array(3).fill(i ? -Infinity : Infinity) as Vec3);
-  let radius = 0;
+  if (!faces.length) return { middle: [0, 0, 0], radius: 0 };
+  const low: Vec3 = [Infinity, Infinity, Infinity];
+  const high: Vec3 = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < faces.length; i += FACE_FLOATS) {
-    const point = faces.slice(i, i + 3);
-    radius = Math.max(radius, Math.hypot(...point));
-    point.forEach((value, k) => {
-      low[k] = Math.min(low[k], value);
-      high[k] = Math.max(high[k], value);
-    });
+    for (let k = 0; k < 3; k++) {
+      low[k] = Math.min(low[k], faces[i + k]);
+      high[k] = Math.max(high[k], faces[i + k]);
+    }
   }
-  return { radius, middle: faces.length ? mix3(low, high, 0.5) : [0, 0, 0] };
+  return { middle: mix3(low, high, 0.5), radius: distance(low, high) / 2 };
+}
+
+/** Tells whether a ball in the scene can be seen in the window. */
+function windowTest(m: Matrix) {
+  const sides = [[0, 1], [0, -1], [1, 1], [1, -1]].map(([axis, sign]) => {
+    const [x, y, z, w] = [0, 4, 8, 12].map((column) => m[column + 3] + sign * m[column + axis]);
+    const length = Math.hypot(x, y, z);
+    return [x / length, y / length, z / length, w / length];
+  });
+  return ([x, y, z]: Vec3, radius: number) => sides.every(([a, b, c, d]) => a * x + b * y + c * z + d > -radius);
 }
 
 /** Where the middle of a placed part is in the scene. */

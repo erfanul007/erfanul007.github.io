@@ -36,6 +36,9 @@
 .story .folds > .fold > summary:hover { border-color: var(--hot) }
 .story .folds > .fold > summary:hover::before { outline-offset: .3125rem }
 
+/* These move in most frames. A layer of their own spares the page under them a repaint. */
+.story :is(.folds > .fold, .part-label, .pointer, #dock, #lead, #wires) { will-change: transform, opacity }
+
 #lead path { fill: none; stroke: #000; stroke-width: 5; stroke-linecap: round }
 #lead path + path { stroke: #4b5458; stroke-width: 3 }
 #lead path + path + path { stroke: var(--hot); stroke-width: 1.4; stroke-dasharray: 3 22; animation: feed .7s linear infinite }
@@ -58,7 +61,7 @@
 #dock:hover { outline: 1px solid var(--hot); outline-offset: .625rem }
 #dock span { position: absolute; right: 0; top: 100%; padding-top: .875rem; font: 400 .75rem var(--mono); color: var(--soft) }
 
-.story .pointer { --color: var(--ink); display: block; position: absolute; left: 0; top: 0; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .25s }
+.story .pointer { --color: var(--ink); contain: layout; display: block; position: absolute; left: 0; top: 0; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .25s }
 .pointer svg { display: block; width: .9375rem; height: 1.125rem; fill: var(--color); stroke: var(--ground); stroke-width: 1.2; stroke-linejoin: round; transform-origin: 0 0; transition: scale .12s, fill .2s }
 .pointer span { position: absolute; left: 0; top: 0; padding: .0625rem .4375rem .125rem; border-radius: .1875rem .5rem .5rem; background: var(--color); color: var(--ground); font: 500 .75rem/1.4 Barlow, sans-serif; white-space: nowrap; transition: background .2s }
 .pointer.erfanul { --color: var(--hot) }
@@ -134,6 +137,7 @@
   .story .part-label span, #dock span { display: none }
   .story .folds > .fold > summary { min-height: 2.75rem }
   .story .open-map { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 5; display: flex; justify-content: space-between; box-sizing: border-box; height: 2.875rem; margin: 0; padding: .75rem 1.125rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); font: 400 .9375rem Barlow, sans-serif }
+  .story #offer { bottom: 4.25rem }
   .open-map b { font-weight: 500; color: var(--ink) }
   .story #map { inset: auto .75rem 4.25rem; width: auto; max-height: calc(100dvh - 8.5rem) }
   .story #map a[aria-current=location] { color: var(--hot) }

@@ -10,13 +10,16 @@ const ARROWS = {
 };
 const WHO: Pointer['who'][] = [0, 1, 2, 3, 'erfanul'];
 const COMES_FROM: Vec2 = [70, 70];
-
+const ARROW = 16;
 
 type Cursor = { element: HTMLElement; tag: HTMLElement; at: Vec2; speed: Vec2; on: boolean; side: number; size: Vec2 };
 
 /** The mouse pointers that do the small work. They ride on light springs and sit on the part they work on. */
 export class Pointers {
   private readonly cursors: Cursor[];
+  /** Measures names. Asking the page for the size of a new tag would hold up the frame. */
+  private readonly ruler = document.createElement('canvas').getContext('2d')!;
+  private padding: Vec2 = [0, 0];
 
   constructor(stage: HTMLElement) {
     this.cursors = WHO.map((who) => {
@@ -29,6 +32,17 @@ export class Pointers {
     });
   }
 
+  measure() {
+    const { font, lineHeight, paddingLeft, paddingRight, paddingTop, paddingBottom } = getComputedStyle(this.cursors[0].tag);
+    this.ruler.font = font;
+    this.padding = [parseFloat(paddingLeft) + parseFloat(paddingRight), parseFloat(paddingTop) + parseFloat(paddingBottom) + parseFloat(lineHeight)];
+    for (const cursor of this.cursors) cursor.size = this.sizeOf(cursor.tag.textContent);
+  }
+
+  private sizeOf(name: string): Vec2 {
+    return [this.ruler.measureText(name).width + this.padding[0], this.padding[1]];
+  }
+
   /** `dt` null puts every pointer straight on its spot. */
   update(pointers: Pointer[], place: (pointer: Pointer) => Vec2, busy: Box[], layout: Layout, seconds: number, dt: number | null) {
     const taken = [...busy];
@@ -36,7 +50,9 @@ export class Pointers {
       const pointer = pointers.find(({ who }) => who === WHO[i]);
       cursor.element.style.opacity = pointer ? '1' : '0';
       if (!pointer) return void (cursor.on = false);
-      const spot = place(pointer);
+      const [x, y] = place(pointer);
+      // An arrow whose spot is just outside the window points at the edge.
+      const spot: Vec2 = [Math.min(x, layout.width - ARROW * layout.em), y];
       this.move(cursor, i, dt === null ? spot : [spot[0] + Math.sin(seconds / 1.1 + i * 2) * 2, spot[1] + Math.cos(seconds / 1.3 + i) * 2], dt);
       this.dress(cursor, pointer);
       this.placeTag(cursor, taken, layout);
@@ -68,10 +84,11 @@ export class Pointers {
   }
 
   private dress(cursor: Cursor, { name, state, pressed }: Pointer) {
-    cursor.element.className = `pointer ${state}${pressed ? ' pressed' : ''}`;
+    const look = `pointer ${state}${pressed ? ' pressed' : ''}`;
+    if (cursor.element.className !== look) cursor.element.className = look;
     if (cursor.tag.textContent === name) return;
     cursor.tag.textContent = name;
-    cursor.size = [cursor.tag.offsetWidth, cursor.tag.offsetHeight];
+    cursor.size = this.sizeOf(name);
   }
 
   /** Puts the name on the first free side: right below, left below, right above, left above. With no side free it is hidden. */
