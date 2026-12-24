@@ -101,7 +101,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The lead lifts the big cooler off the processor. Under it are four cores. Documents wait in a queue on the memory. Each of four helpers takes one document to its core, and finished ones leave at the back. Then one core fails and turns red. The others wait, and no new document starts. The core recovers and the queue moves again. The orange pointer checks the processor. The cooler goes back.
 
-**Screen.** WHO DOES THE WORK? A queue and four cores, each BUSY or WAITING. 2024-25 INFINITIBIT. During the moves: LIFTING OFF / THE COOLER, and the way back.
+**Screen.** WHO READS THE BIDS? A queue of documents and four readers, each BUSY or WAITING. 2 OF 5 - BIDS. While the cooler comes off: 2 OF 5 - BIDS / OPENING ITS PART. While it goes back: 2 OF 5 - DONE / CLOSING IT AGAIN.
 
 **Pointers.** Reading document 1 to 4. While the core is down: Failed on one, Waiting on the others. Orange: Erfanul, then Checked.
 
@@ -113,7 +113,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The lead picks up the graphics card and opens it layer by layer: cover, fans, cooling fins, copper plate. The bare board shows three named chips, and one helper stands at each. Above the main chip a small web of facts appears. One helper follows its links, and only the linked facts light up. The orange pointer checks the card. It closes layer by layer and goes back. Four helpers tighten the lid's screws and the lead pushes the server back into the rack.
 
-**Screen.** WHAT IS THE ANSWER? Two bars: 10 MIN, then 2 MIN with DONE. 2025-26 INFINITIBIT. During the moves: PICKING UP, OPENING, CLOSING and PUTTING BACK / THE GRAPHICS CARD. Then CLOSING / THE LID and PUSHING IN / THE SERVER.
+**Screen.** HOW LONG TO ANSWER? A long bar with 10 MIN, then a short one with UNDER 2 MIN. 3 OF 5 - ASSISTANT. While the card comes out and opens: 3 OF 5 - ASSISTANT / TAKING OUT ITS PART. While it closes and goes back: 3 OF 5 - DONE / PUTTING IT BACK. Then CLOSING / THE LID and PUSHING IN / THE SERVER.
 
 **Pointers.** Taking the question, Running AI agents, Looking up facts. Later: Following links. Orange: Erfanul, then Checked. At the lid: Tightening screw 1 to 4.
 
