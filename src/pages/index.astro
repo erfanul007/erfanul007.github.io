@@ -27,7 +27,7 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
     // Runs before the first paint, so neither way to read the site flashes up in the other.
     try {
       if (window.WebGL2RenderingContext && !sessionStorage.plain && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('story', ...(sessionStorage.seen || location.hash ? [] : ['boot']));
+        document.documentElement.classList.add('story', 'boot');
       }
     } catch {
       // A browser that blocks storage gets the plain page.

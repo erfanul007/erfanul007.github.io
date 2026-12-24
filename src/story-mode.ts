@@ -3,16 +3,18 @@ import type { Story } from './scene/story';
 
 // The classes `story` and `boot` are first set by the script in the head, before anything is drawn.
 
+/** Milliseconds. A quick reload would only flash the terminal, so it stays long enough to be read. */
+const TERMINAL_SHOWS = 1000;
 const TERMINAL_STAYS = 6000;
+const started = performance.now();
 const root = document.documentElement;
 const button = document.querySelector<HTMLButtonElement>('#mode')!;
 const offer = document.querySelector<HTMLElement>('#offer')!;
 const still = new URLSearchParams(location.search).has('still');
 const linked = location.hash.slice(1);
-const seen = !root.classList.contains('boot');
 
 let story: Story | null = null;
-let skipped = seen || still;
+let skipped = still;
 const wanted = () => root.classList.contains('story');
 
 function remember(key: string, on: boolean) {
@@ -32,7 +34,6 @@ function showStory(stop?: string) {
   root.classList.remove('boot');
   button.textContent = words.plain;
   story!.enter({ stop, openingPlayed: skipped || stop !== undefined });
-  remember('seen', true);
 }
 
 function showPlain() {
@@ -79,6 +80,7 @@ async function load() {
   const early = skipped && wanted();
   if (early && !still) showStory(linked || undefined);
   await loading.build(hurry);
+  if (!skipped) await new Promise((done) => setTimeout(done, started + TERMINAL_SHOWS - performance.now()));
   if (wanted() && !root.classList.contains('running')) showStory(linked || undefined);
   if (still) Object.assign(window, { story });
 }

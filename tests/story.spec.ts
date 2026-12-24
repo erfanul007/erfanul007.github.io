@@ -131,7 +131,6 @@ for (const [width, height] of [[1440, 836], [390, 844]]) {
   test(`the keyboard reaches everything in the story at ${width}x${height}`, async ({ page, browserName }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width, height });
-    await page.addInitScript(() => sessionStorage.setItem('seen', '1'));
     await page.goto('/');
     await page.waitForSelector('.running');
     const all = await page.locator('.bar :is(a, button), .links a, .part-label, .fold > summary, #map a').evaluateAll((list) => list.filter((e) => e.checkVisibility()).map((e, i) => (e.setAttribute('data-n', `${i}`), i)));
@@ -244,15 +243,26 @@ test('the header button switches to the plain page and back, and the choice last
   await expect(page.locator('html')).toHaveClass(/running/);
 });
 
-test('the terminal shows once, and any key skips it', async ({ page }) => {
+test('the terminal shows on every load for a second, and any key skips it', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/boot/);
   await page.keyboard.press('a');
   await expect(page.locator('html')).toHaveClass(/running/);
   // The text shows at once after a skip and does not wait for the opening.
   expect(await page.locator('#start .text').evaluate((text) => new Promise((done) => requestAnimationFrame(() => done(getComputedStyle(text).opacity))))).toBe('1');
-  await page.reload();
-  await expect(page.locator('html')).not.toHaveClass(/boot/);
+  await page.addInitScript(() => new MutationObserver((_, observer) => {
+    if (!document.documentElement.classList.contains('running')) return;
+    document.documentElement.dataset.ready = `${performance.now()}`;
+    observer.disconnect();
+  }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] }));
+  for (const address of ['/', '/#dental']) {
+    await page.goto(address);
+    await page.reload({ waitUntil: 'commit' });
+    await expect(page.locator('html')).toHaveClass(/boot/);
+    await expect(page.locator('html')).toHaveClass(/running/);
+    expect(Number(await page.locator('html').getAttribute('data-ready'))).toBeGreaterThan(1000);
+  }
+  await expect(page.getByRole('heading', { name: 'One sign-in for 100,000+ users' })).toBeInViewport();
 });
 
 test('when the scene does not load, the plain page appears after six seconds at the latest', async ({ page }) => {
