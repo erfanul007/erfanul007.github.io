@@ -1,6 +1,6 @@
 # erfanul.com
 
-The portfolio of Md Erfanul Islam Bhuiyan, Backend & AI Engineer. A static site with no backend, free to host, in a public repo.
+The portfolio of Md Erfanul Islam Bhuiyan, Software Engineer (AI Systems & Backend). A static site with no backend, free to host, in a public repo.
 
 It is for hiring managers: engineering leads who open the link after reading the CV. Recruiters still find role, location, availability and resume on the first screen. When a design choice helps one reader and hurts another, the hiring manager wins.
 
@@ -81,7 +81,7 @@ The chosen look is in [`docs/spec/`](docs/spec), and the prototype rules are in 
 - `npm run build` and `npm run lint` pass. No new lint warnings.
 - The change is seen in a browser at desktop and phone width, with keyboard only, with reduced motion and with JavaScript off.
 - Lighthouse mobile runs on the built site when the change touches loading, motion or markup.
-- Unit tests only for logic with real branches. The repo has no test runner yet, and the first one is a new dependency.
+- Unit tests only for logic with real branches. Playwright runs the browser tests, and a unit test runner would be a new dependency.
 
 The live site fails some of these today, and the redesign fixes that. Until then, a check that already failed on `main` passes when the change leaves it no worse. Say which checks those were.
 
@@ -91,13 +91,3 @@ The live site fails some of these today, and the redesign fixes that. Until then
 - Cloudflare Web Analytics replaces Google Tag Manager.
 - Content moves out of the section components into one file.
 - Three featured projects (CareerOps, ReonSight AI, ExpenseXpert), then a full list.
-
-## The current site
-
-True until the redesign replaces it. Delete this section then.
-
-- The script in `index.html` and `public/404.html` makes deep links work on GitHub Pages. Keep both.
-- Content lives in arrays inside `src/components/sections`. Files in `src/pages` only render a section.
-- A new section needs an entry in the navigation context, a route in `App.tsx`, a section component and a page.
-- Read asset paths from Vite's base URL, never hardcoded.
-- Tailwind is configured in `src/index.css`. There is no JS config.
