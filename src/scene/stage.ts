@@ -1,16 +1,19 @@
+import { BID } from './chapters/bid';
+import { checkedAt } from './chapters/check';
 import { CLOSING } from './chapters/closing';
-import { DENTAL, groupMoved } from './chapters/dental';
 import { EXPERIENCE } from './chapters/experience';
 import { screwTurned } from './chapters/screwdrivers';
-import { clamp, ease, mix, ramp, range, type Vec3 } from './math';
+import { clamp, ease, ramp, range, type Vec3 } from './math';
 import { PLUG } from './parts/cable';
 import { FAN_AXIS } from './parts/fan';
-import { BLOWER_AT } from './parts/graphics-card';
-import { memorySlot, SOCKET } from './parts/mainboard';
-import { CHIP_TOP, COOLER_Z } from './parts/network-card';
+import { BOARD_LIGHT, memorySlot, SOCKET } from './parts/mainboard';
 import type { PartName } from './parts';
+import type { NAMED_CHIPS } from './parts/graphics-card';
 import { SLOT } from './parts/units';
 import type { Item, Model } from './renderer';
+import { graphicsCardOut, placeGraphicsCard } from './subjects/graphics-card';
+import { networkCardOut, placeNetworkCard } from './subjects/network-card';
+import { placeProcessor, processorOpen } from './subjects/processor';
 import { timeIn } from './timeline';
 
 type Four = 0 | 1 | 2 | 3;
@@ -18,6 +21,8 @@ type Four = 0 | 1 | 2 | 3;
 export type SpotName =
   | 'port' | 'power' | 'handle' | 'latch' | 'processor' | 'graphicsCard' | 'drives'
   | 'card' | 'cardLight' | 'cardCooler' | 'cardPorts' | 'cardEdge'
+  | 'boardLight' | 'coolerEdge' | 'processorBack' | `core${number}` | `document${number}`
+  | 'graphicsCoverEdge' | 'graphicsMemory' | 'graphicsContacts' | 'graphicsLight' | 'graphWalk' | `chip${keyof typeof NAMED_CHIPS}`
   | 'panelFront' | 'serverFront' | 'bladesFront'
   | `screw${Four}` | `group${number}`;
 export type Spots = Partial<Record<SpotName, Vec3>>;
@@ -42,6 +47,15 @@ export type Stage = { items: Item[]; spots: Spots; /** Where the rack stands and
 type Style = Omit<Item, 'model' | 'name' | 'at'>;
 type Add = (part: PartName, at: Vec3, style?: Style, name?: string) => void;
 
+/** What a part needs to place itself while a stop is about it, or while another one is. */
+export type Subject = {
+  add: Add;
+  spots: Spots;
+  /** How far the open server has come apart. With `order` the parts leave one after another, 0 first. */
+  apart: (order?: number) => number;
+  dim: number;
+};
+
 const FADED = 0.9;
 const RACK_BACK = -95;
 const LID_AT: Vec3 = [0, 8.85, -9.1];
@@ -49,13 +63,6 @@ const COVER_AT: Vec3 = [0, 8.85, 23.9];
 const LID_HALF_DEPTH = 21.6;
 const DRIVES = { columns: 4, rows: 3 };
 const BOARD_AT: Vec3 = [0, 1, -10.6];
-const CARD_AT: Vec3 = [1.6, 2.6, -26.9];
-// On the network card: heights and places along it.
-const PORTS_TOP = 1.26;
-const BOARD_TOP = 0.16;
-const PORTS_FROM = -6.9;
-const EDGE_AT = 4;
-const GRAPHICS_AT: Vec3 = [12.6, 3, -19];
 const SCREW_AT: [number, number][] = [[-20.6, 13], [20.6, 13], [-20.6, -31], [20.6, -31]];
 
 /** Places every part for one moment of the story. The same moment always gives the same picture. */
@@ -72,9 +79,12 @@ export function setStage(moment: Moment, models: ReadonlyMap<string, Model>): St
   const rack = placeRack(add, spots, state.pulled);
   placeCase(add, spots, state, moment.tug);
   if (state.lid > 0) {
-    placeBoard(add, spots, state, moment.seconds);
-    placeNetworkCard(add, spots, state);
-    placeGraphicsCard(add, spots, state, moment.seconds);
+    const { dims, dental, bid, assistant } = state;
+    const apart = (order?: number) => (order === undefined ? state.apart : inTurn(state.apart, order));
+    const socket = placeBoard(add, spots, state, moment.seconds);
+    placeNetworkCard({ add, spots, apart, dim: dims.networkCard }, dental);
+    placeProcessor({ add, spots, apart, dim: dims.processor }, socket, bid, moment.seconds);
+    placeGraphicsCard({ add, spots, apart, dim: dims.graphicsCard }, assistant, moment.seconds);
   }
   return { items, spots, rack };
 }
@@ -85,19 +95,29 @@ type State = ReturnType<typeof stateAt>;
 function stateAt(position: number) {
   const opening = timeIn('experience', position);
   const dental = timeIn('dental', position);
+  const bid = timeIn('bid', position);
+  const assistant = timeIn('assistant', position);
   const closing = timeIn('closing', position);
   const { pull, unscrew, lid, apart, together } = EXPERIENCE;
-  const card = ramp(dental, ...DENTAL.lift) * (1 - ramp(dental, ...DENTAL.back));
+  const [networkCard, processor, graphicsCard] = [networkCardOut(dental), processorOpen(bid), graphicsCardOut(assistant)];
+  const behind = (...subjects: number[]) => FADED * Math.max(...subjects);
   return {
     dental,
+    bid,
+    assistant,
     pulled: ramp(opening, ...pull) * (1 - ramp(closing, ...CLOSING.push)),
     lid: ramp(opening, ...lid) * (1 - ramp(closing, ...CLOSING.lid)),
     apart: ramp(opening, ...apart) * (1 - ramp(opening, ...together)),
     screw: (i: number) => ease(screwTurned(i, opening, unscrew)) * (1 - ease(screwTurned(i, closing, CLOSING.tighten))),
-    card,
-    cooler: ramp(dental, ...DENTAL.coolerOff) * (1 - ramp(dental, ...DENTAL.coolerOn)),
-    /** Everything but the subject of the stop fades back. */
-    others: FADED * card,
+    /** A part fades back while another one is the subject. */
+    dims: {
+      networkCard: behind(processor, graphicsCard),
+      processor: behind(networkCard, graphicsCard),
+      graphicsCard: behind(networkCard, processor),
+      /** The board and its memory stay near while the processor works with them. */
+      board: Math.max(behind(networkCard, graphicsCard), 0.25 * processor),
+      others: behind(networkCard, processor, graphicsCard),
+    },
   };
 }
 
@@ -117,7 +137,7 @@ function placeRack(add: Add, spots: Spots, pulled: number) {
   return { z, dim };
 }
 
-function placeCase(add: Add, spots: Spots, { apart, lid, others, screw }: State, tug: number) {
+function placeCase(add: Add, spots: Spots, { apart, lid, dims: { others }, screw }: State, tug: number) {
   add('tray', [0, -7 * apart, tug], { dim: others });
   range(DRIVES.columns * DRIVES.rows).forEach((i) => {
     const [column, row] = [i % DRIVES.columns, Math.floor(i / DRIVES.columns)];
@@ -147,63 +167,22 @@ function placeCase(add: Add, spots: Spots, { apart, lid, others, screw }: State,
   } satisfies Spots);
 }
 
-function placeBoard(add: Add, spots: Spots, { apart, others: dim }: State, seconds: number) {
+/** The mainboard and what stays on it. Returns the top of the socket, where the processor sits. */
+function placeBoard(add: Add, spots: Spots, { apart, bid, dims: { board, others } }: State, seconds: number): Vec3 {
   const [x, y, z] = [BOARD_AT[0], BOARD_AT[1] - 1.5 * apart, BOARD_AT[2]];
   const socket: Vec3 = [x + SOCKET[0], y + 0.52, z + SOCKET[1]];
-  add('rails', [0, 0, 0], { dim });
-  add('mainboard', [x, y, z], { dim });
-  add('processor', socket, { dim });
-  const coolerY = socket[1] + 0.54 + 11 * inTurn(apart, 0.4);
-  add('processorCooler', [socket[0], coolerY, socket[2]], { dim });
+  add('rails', [0, 0, 0], { dim: others });
+  add('mainboard', [x, y, z], { dim: board, checked: checkedAt(bid, BID.checked) });
   range(8).forEach((i) => {
     const lift = (6 + (i % 4) * 1.1) * inTurn(apart, i / 10);
-    add('memory', [x + memorySlot(i), y + 0.5 + lift, socket[2]], { dim }, `memory${i}`);
+    add('memory', [x + memorySlot(i), y + 0.5 + lift, socket[2]], { dim: board }, `memory${i}`);
   });
   range(6).forEach((i) => {
     const at: Vec3 = [-17.5 + i * 7, 0.6 + 9 * inTurn(apart, i / 9), 15];
-    add('fanFrame', at, { dim }, `fan${i}`);
-    add('fanBlades', [at[0], at[1] + FAN_AXIS, at[2]], { dim, spin: ['z', seconds * 4 + i] }, `fanBlades${i}`);
+    add('fanFrame', at, { dim: others }, `fan${i}`);
+    add('fanBlades', [at[0], at[1] + FAN_AXIS, at[2]], { dim: others, spin: ['z', seconds * 4 + i] }, `fanBlades${i}`);
   });
-  range(2).forEach((i) => add('powerSupply', [-16.8, 0.5 + i * 3.95 + i * 3.4 * apart, -23.2 - 9 * apart], { dim }, `powerSupply${i}`));
-  spots.processor = [socket[0], coolerY + 6, socket[2]];
-}
-
-function placeNetworkCard(add: Add, spots: Spots, { apart, card, cooler, dental }: State) {
-  const [x, y, z] = [CARD_AT[0], CARD_AT[1] + 9 * inTurn(apart, 0.2) + 25 * card, CARD_AT[2] - 3 * apart];
-  const checked = ramp(dental, DENTAL.checked, DENTAL.checked + 0.06);
-  const coolerAt: Vec3 = [x, y + CHIP_TOP + 5 * cooler, z + COOLER_Z];
-  add('networkCard', [x, y, z], { checked });
-  add('networkCooler', coolerAt, { dim: ramp(cooler, 0.35, 0.95) });
-  if (cooler > 0) {
-    range(8).forEach((i) => {
-      const at = groupAt(i, groupMoved(i, dental));
-      const spot: Vec3 = [x + at[0], y + at[1], z + at[2]];
-      add('userGroup', spot, { scale: Math.max(0.02, cooler) * 0.62, glow: 0.85 * ramp(groupMoved(i, dental), 0.45, 0.6) }, `group${i}`);
-      spots[`group${i}`] = spot;
-    });
-  }
-  Object.assign(spots, {
-    card: [x + 3.8, y + 0.1, z + 2.4],
-    cardLight: [x + 3.3, y + 0.5, z + 4.85],
-    cardCooler: [x, y + CHIP_TOP + 1.3 + 5 * cooler, z + COOLER_Z],
-    cardPorts: [x - 1, y + 1.3, z - 4.2],
-    cardEdge: [x - 1.6, y + 0.3, z + 5.6],
-  } satisfies Spots);
-}
-
-/** Way of one group over the card: along the top of the ports, over the chip, and down to the edge connector. */
-function groupAt(i: number, moved: number): Vec3 {
-  const lane = ((i % 4) - 1.5) * 1.25;
-  const row = i >> 2;
-  const z = mix(PORTS_FROM, EDGE_AT, moved) - row * 0.95;
-  const y = mix(mix(PORTS_TOP, CHIP_TOP, ramp(z, -2, 0)), BOARD_TOP, ramp(z, 2, 3.05)) + 0.01;
-  const nearChip = 1 - Math.abs(moved * 2 - 1);
-  return [mix(lane, ((i % 2) - 0.5) * 0.7, ease(nearChip)), y, z];
-}
-
-function placeGraphicsCard(add: Add, spots: Spots, { apart, others: dim }: State, seconds: number) {
-  const [x, y, z] = [GRAPHICS_AT[0], GRAPHICS_AT[1] + 10 * inTurn(apart, 0.1), GRAPHICS_AT[2]];
-  add('graphicsCard', [x, y, z], { dim });
-  add('blower', [x + BLOWER_AT[0], y + BLOWER_AT[1], z + BLOWER_AT[2]], { dim, spin: ['y', seconds * 3.5] });
-  spots.graphicsCard = [x + 2, y + 3.8, z + 4];
+  range(2).forEach((i) => add('powerSupply', [-16.8, 0.5 + i * 3.95 + i * 3.4 * apart, -23.2 - 9 * apart], { dim: others }, `powerSupply${i}`));
+  spots.boardLight = [x + BOARD_LIGHT[0], y + BOARD_LIGHT[1], z + BOARD_LIGHT[2]];
+  return socket;
 }

@@ -327,7 +327,7 @@ export class Story {
     this.hanging.drawLead(position, dock, move && { at: spotAt(move.holds), name: move.holds }, layout, dt);
 
     const invited = this.hint.pointer;
-    const pointers = this.jumping ? [] : [...(invited ? [invited] : []), ...pointersAt(position)];
+    const pointers = this.jumping ? [] : [...(invited ? [invited] : []), ...pointersAt(position, this.seconds)];
     const busy = pointers.length ? [...buttons, ...texts.textBoxes(position), screen] : [];
     this.pointers.update(pointers, { place: ({ at }) => spotAt(at), light, busy, layout, seconds: this.seconds }, dt);
     this.map.follow(position);

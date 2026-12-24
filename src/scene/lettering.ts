@@ -4,6 +4,7 @@ import type { Vec2 } from './math';
 
 const STROKES: Record<string, string> = {
   A: '04 01 10 21 24|02 22',
+  C: '20 00 04 24',
   E: '20 00 04 24|02 12',
   F: '20 00 04|02 12',
   L: '00 04 24',
@@ -14,7 +15,14 @@ const STROKES: Record<string, string> = {
   0: '00 20 24 04 00',
   1: '01 10 14',
   G: '20 00 04 24 22 12',
+  H: '00 04|20 24|02 22',
+  I: '10 14',
+  J: '20 24 04 03',
+  O: '00 20 24 04 00',
   P: '04 00 20 22 02',
+  S: '20 00 02 22 24 04',
+  W: '00 04 12 24 20',
+  4: '00 02 22|20 24',
 };
 
 /** Letter to strokes. Each stroke is a list of points on a grid of 2 by 4. */

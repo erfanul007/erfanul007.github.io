@@ -99,7 +99,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **Part.** The processor and the memory beside it.
 
-**What happens.** The lead lifts the big cooler off the processor. Under it are four cores. Documents wait in a queue on the memory. Each of four helpers takes one document to its core, and finished ones leave at the back. Then one core fails and turns red. The others wait, and no new document starts. The core recovers and the queue moves again. The orange pointer checks the processor. The cooler goes back.
+**What happens.** The lead lifts the big cooler off the processor. Under it are four cores. Documents wait in a queue on the memory. Each of four helpers takes one document at a time to its core, and finished ones leave at the back. Then one core fails and turns red. The others wait, and no new document starts. The core recovers and the queue moves again. The orange pointer checks the processor. The cooler goes back.
 
 **Screen.** WHO READS THE BIDS? A queue of documents and four readers, each BUSY or WAITING. 2 OF 5 - BIDS. While the cooler comes off: 2 OF 5 - BIDS / OPENING ITS PART. While it goes back: 2 OF 5 - DONE / CLOSING IT AGAIN.
 

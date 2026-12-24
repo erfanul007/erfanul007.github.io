@@ -75,7 +75,7 @@ At the desk the table and the laptop stand still, and only the laptop's lid open
 
 There is one dark theme, on the plain page too.
 
-The page's colours are in `src/style.css` and the materials are in `src/scene/look.ts`. Three materials come with later slices: bare silicon `#66758a`, wood `#4a3527` and paper `#a39c8c`.
+The page's colours are in `src/style.css` and the materials are in `src/scene/look.ts`. Wood `#4a3527` comes with the desk.
 
 Orange is where the story is or still has to go. Green is checked. A part is orange only while the light is on it. A unit's small status light is orange until its stop is checked, then green. Copper on cables and coolers is the metal's own colour. S1 made it duller than in the prototype, so it is never mistaken for the light.
 

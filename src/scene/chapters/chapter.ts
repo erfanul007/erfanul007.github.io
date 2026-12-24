@@ -23,7 +23,7 @@ export type CameraKey = {
 export type Move = { time: Span; holds: SpotName; says: [string, string] };
 
 /** What a helper does, and how far it is, 0 to 1. */
-export type Task = { kind: 'screw' | 'guide'; done: number };
+export type Task = { kind: 'screw' | 'guide' | 'read' | 'ask' | 'run' | 'search' | 'follow'; done: number };
 
 type PointerState = 'working' | 'waiting' | 'failed' | 'checked' | 'erfanul';
 export type Pointer = {
@@ -52,5 +52,5 @@ export type Chapter = {
   points?: Record<string, Point>;
   /** Draws the dot screen while no heavy move is going on. */
   screen?: (screen: DotScreen, time: number, seconds: number) => void;
-  pointers?: (time: number) => Pointer[];
+  pointers?: (time: number, seconds: number) => Pointer[];
 };

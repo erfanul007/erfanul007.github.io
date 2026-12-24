@@ -83,23 +83,28 @@ export class Pointers {
     const { layout, seconds } = around;
     this.pulse = dt === null ? 0 : this.pulse * Math.exp(-dt * 6);
     const taken = [...around.busy];
-    this.cursors.forEach((cursor, i) => {
+    const shown = this.cursors.flatMap((cursor, i) => {
       const wanted = pointers.find(({ who }) => who === WHO[i]);
       cursor.leaves = dt !== null && cursor.out && (cursor.leaves || !wanted);
       const pointer = cursor.leaves ? undefined : wanted;
-      if (!pointer && !cursor.leaves) return this.hide(cursor);
+      if (!pointer && !cursor.leaves) {
+        this.hide(cursor);
+        return [];
+      }
       const work = pointer && this.spotOf(pointer, around);
       const home = homeOf(around.light, work ?? cursor.at, layout);
       if (dt === null) this.put(cursor, work!);
       else if (work) this.goTo(cursor, i, work, home, layout, seconds, dt);
       else this.goHome(cursor, i, home, layout, dt);
-      if (!cursor.out) return;
-
+      return cursor.out ? [{ cursor, pointer }] : [];
+    });
+    // Every arrow has its new place now, so the names can keep clear of them.
+    for (const { cursor, pointer } of shown) {
       this.dress(cursor, pointer, layout);
       if (cursor.arrived) this.placeTag(cursor, taken, layout);
       cursor.element.style.opacity = Math.min(1, cursor.scale * 2.5).toFixed(2);
       cursor.element.style.transform = `translate(${cursor.at[0].toFixed(1)}px, ${cursor.at[1].toFixed(1)}px) scale(${cursor.scale.toFixed(3)})`;
-    });
+    }
   }
 
   /** An arrow whose spot is just outside the window points at the edge. */
@@ -181,17 +186,19 @@ export class Pointers {
     cursor.size = [this.ruler.measureText(pointer.name).width + this.padding[0] + (icon ? ICON * textScale : 0), this.padding[1]];
   }
 
-  /** Puts the name on the first free side: right below, left below, right above, left above. With no side free it is hidden. */
+  /** Puts the name on the first free side: right below, left below, right above, left above. It covers another arrow only when every other side is taken, and with no side free it is hidden. */
   private placeTag(cursor: Cursor, taken: Box[], { width, height, textScale }: Layout) {
     const [w, h] = cursor.size;
     const onSide = (side: number) => boxAt(cursor.at[0] + (side % 2 ? -w - 2 * textScale : 13 * textScale), cursor.at[1] + (side > 1 ? -h - 3 * textScale : 15 * textScale), w, h);
-    const free = (side: number) => {
+    const arrows = this.cursors.filter((other) => other.out && other !== cursor).map(({ at: [x, y] }) => boxAt(x, y, ARROW * textScale, ARROW * textScale));
+    const free = (taken: Box[]) => (side: number) => {
       const box = onSide(side);
       const inside = box.left >= 0 && box.right <= width && box.top >= 0 && box.bottom <= height;
       return inside && !taken.some((other) => overlap(box, other));
     };
     // The side it is on comes first, so a tag does not flicker between two.
-    const side = [cursor.side, 0, 1, 2, 3].find(free);
+    const sides = [cursor.side, 0, 1, 2, 3];
+    const side = sides.find(free([...taken, ...arrows])) ?? sides.find(free(taken));
     cursor.tag.style.visibility = side === undefined ? 'hidden' : 'visible';
     if (side === undefined) return;
     cursor.side = side;

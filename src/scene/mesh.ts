@@ -6,7 +6,7 @@ import { LETTERS } from './lettering';
 type Placement = (p: Vec3, direction?: boolean) => Vec3;
 
 /** How a line is drawn. The shader reads the same numbers. */
-export const LINE = { edge: 0, printed: 1, contact: 2 } as const;
+export const LINE = { edge: 0, printed: 1, contact: 2, path: 3 } as const;
 
 type LineStyle = {
   /** Distance to the next similar line. Lines fade out before that gap gets too small to see. */

@@ -16,6 +16,31 @@ const CHARACTERS: Record<Task['kind'], { icon: string; pose: (done: number) => P
     icon: '<circle cx="5" cy="3" r="1.9"/><path d="M1.4 9c.3-2 1.7-3 3.6-3s3.3 1 3.6 3"/>',
     pose: (done) => ({ turn: Math.sin(done * Math.PI * 8) * 7, lift: Math.abs(Math.sin(done * Math.PI * 8)) * 5 }),
   },
+  /** Along one line after the other, like a finger on a page. */
+  read: {
+    icon: '<path d="M2 .9h4.4L8.2 2.8v6.3H2zM3.7 4.6h2.8M3.7 6.8h2.8"/>',
+    pose: (done) => ({ turn: ((done * 6) % 1) * 16 - 8, lift: 0 }),
+  },
+  /** Nods while it listens. */
+  ask: {
+    icon: '<path d="M1.2 1.6h7.6v5H4.6L2.6 8.8V6.6H1.2z"/>',
+    pose: (done) => ({ turn: 0, lift: Math.sin(done * Math.PI * 4) ** 2 * 4 }),
+  },
+  /** Turns to one agent after the other. */
+  run: {
+    icon: '<circle cx="5" cy="1.9" r="1.3"/><circle cx="1.9" cy="7.7" r="1.3"/><circle cx="8.1" cy="7.7" r="1.3"/><path d="M5 3.2v2.2M2.6 6.6L5 5.4l2.4 1.2"/>',
+    pose: (done) => ({ turn: Math.sin(done * Math.PI * 4) * 22, lift: 0 }),
+  },
+  /** Sweeps slowly over the chip. */
+  search: {
+    icon: '<circle cx="4.2" cy="4.2" r="2.9"/><path d="M6.4 6.4L9 9"/>',
+    pose: (done) => ({ turn: Math.sin(done * Math.PI * 3) * 12, lift: Math.cos(done * Math.PI * 3) * 3 }),
+  },
+  /** Steps from fact to fact. */
+  follow: {
+    icon: '<circle cx="2" cy="8" r="1.2"/><circle cx="8" cy="2" r="1.2"/><path d="M2.9 7.1l4.2-4.2"/>',
+    pose: (done) => ({ turn: Math.sin(done * Math.PI * 9) * 5, lift: Math.abs(Math.sin(done * Math.PI * 9)) * 4 }),
+  },
 };
 const CHECK = '<path class="tick" pathLength="1" d="M1.6 5.4l2.4 2.4 4.6-5.4"/>';
 

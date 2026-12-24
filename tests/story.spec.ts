@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { story as words } from '../src/content';
 import { LABELS } from '../src/scene/chapters/experience';
 import type { Story } from '../src/scene/story';
-import { landing, messageAt, startOf, stopTimes } from '../src/scene/timeline';
+import { landing, messageAt, pointersAt, startOf, stopTimes } from '../src/scene/timeline';
 import { SIZES } from './sizes';
 
 type StoryWindow = typeof globalThis & { story: Story };
@@ -20,12 +20,12 @@ test.describe('motion', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'one renderer is enough to test the timeline');
   // The layout stays the same with fewer pixels, and thousands of pictures fit into memory.
   test.use({ deviceScaleFactor: 0.25 });
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
 
   for (const [width, height] of [[1440, 836], [390, 844]]) {
     test(`nothing jumps, and both directions look the same at ${width}x${height}`, async ({ page }) => {
       await openStill(page, width, height);
-      const steps = Math.round(startOf('bid') * 100);
+      const steps = Math.round(startOf('safety') * 100);
       const { fast, different } = await page.evaluate(({ width, height, steps }) => {
         const LIMIT = 0.03;
         const { story } = globalThis as StoryWindow;
@@ -288,6 +288,21 @@ test('a window opens from a part, closes three ways and gives the focus back', a
   await expect(page.locator('#dental .folds .in')).toHaveCount(2);
 });
 
+test('every window of the bid platform and the assistant opens and closes', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForSelector('.running');
+  for (const [stop, name] of [['bid', 'Approval'], ['assistant', 'Tax platform'], ['assistant', 'Answer quality'], ['assistant', 'Documents']]) {
+    const button = page.locator(`#${stop} .folds summary`, { hasText: name });
+    await button.focus();
+    await expect(page.locator(`#${stop} .fold.on`, { hasText: name })).toHaveCount(1);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#window')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#window')).toBeHidden();
+    await expect(button).toBeFocused();
+  }
+});
+
 test('the full job list opens from its button and from the screen', async ({ page }) => {
   await page.goto('/#experience');
   await page.waitForSelector('.running');
@@ -416,8 +431,21 @@ test('the screen fills one bar for each message and never blinks between two mov
   expect(new Set(out.map((message) => message?.says[1]))).toEqual(new Set(['TAKING OUT ITS PART']));
   out.forEach((message, i) => i && expect(message!.done).toBeGreaterThan(out[i - 1]!.done));
   expect(messageAt(dental + 2)).toBeUndefined();
-  for (const [from, to] of [[startOf('experience') + 0.06, startOf('experience') + 2.84], [startOf('closing') - 0.5, startOf('closing') + 2.89]]) {
+  for (const [from, to] of [[startOf('experience') + 0.06, startOf('experience') + 2.84], [startOf('assistant') + 4.85, startOf('closing') + 2.89]]) {
     expect(steps(from, to)).not.toContain(undefined);
+  }
+});
+
+test('four helpers read documents, and all wait while the AI service is down', () => {
+  const bid = startOf('bid');
+  const states = (time: number, seconds: number) => pointersAt(bid + time, seconds).map(({ state }) => state);
+  for (let seconds = 0; seconds < 10; seconds += 0.1) {
+    expect(states(2.2, seconds)).toEqual(['failed', 'waiting', 'waiting', 'waiting']);
+    for (const time of [1.2, 2.9]) {
+      expect(states(time, seconds)).toHaveLength(4);
+      expect(states(time, seconds)).toContain('working');
+      expect(states(time, seconds)).not.toContain('failed');
+    }
   }
 });
 

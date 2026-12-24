@@ -1,5 +1,6 @@
 import { BEZEL, DOTS, FINEST_GAP } from './drawing';
 import { materialShine } from './look';
+import { LINE } from './mesh';
 
 type Source = { vertex: string; fragment: string };
 
@@ -57,6 +58,7 @@ in vec3 facing, world, base, local;
 in float light, shine;
 uniform vec4 lamp;
 uniform float glow;
+uniform vec3 glowing;
 out vec4 color;
 float hash(float x) { return fract(sin(x * 91.7) * 437.5); }
 void main() {
@@ -85,14 +87,14 @@ void main() {
   float reach = dot(toLamp, toLamp);
   c += (min(base, vec3(.26)) + .02) * hot * lamp.w * max(dot(n, normalize(toLamp)) * .75 + .25, 0.) / (1. + reach / 14.);
 
-  c = mix(c, hot, glow);
+  c = mix(c, glowing, glow);
   color = vec4(c, 1. - dim);
 }`,
 };
 
-/** Half the width of an inked line in pixels, and the soft edge around it. */
+/** Half the width of an inked line and of a path in pixels, and the soft edge around them. */
 const STROKE = `
-const float HALF_WIDTH = .575, FEATHER = .9;
+const float HALF_WIDTH = .575, PATH_HALF_WIDTH = .95, FEATHER = .9;
 `;
 
 const lines: Source = {
@@ -104,9 +106,11 @@ layout(location=3) in vec4 style; // gap, start and end along a trace, kind
 uniform float pixelRatio;
 uniform vec3 ink;
 out float side, along, alpha;
+flat out float path;
 out vec3 tone;
 const float NEAR = .2;
 void main() {
+  path = style.w == float(${LINE.path}) ? 1. : 0.;
   vec4 a = place * vec4(from, 1), b = place * vec4(to, 1);
   // A hair closer to the eye than the face it lies on.
   a.xyz += (eye - a.xyz) * .0006;
@@ -120,7 +124,7 @@ void main() {
   direction = length(direction) > 1e-4 ? normalize(direction) : vec2(1, 0);
   vec4 P = corner.x < .5 ? A : B;
   side = corner.y * 2. - 1.;
-  P.xy += vec2(-direction.y, direction.x) * side * (HALF_WIDTH * pixelRatio + FEATHER) / half_ * P.w;
+  P.xy += vec2(-direction.y, direction.x) * side * (mix(HALF_WIDTH, PATH_HALF_WIDTH, path) * pixelRatio + FEATHER) / half_ * P.w;
   gl_Position = A.w < NEAR && B.w < NEAR ? vec4(2, 2, 2, 1) : P;
 
   along = style.y < 0. ? -1. : mix(style.y, style.z, corner.x);
@@ -129,20 +133,26 @@ void main() {
   // Lines fade out when the gap to the next one gets too small to see.
   alpha = smoothstep(float(${FINEST_GAP}), 7., style.x * zoom / max(P.w, .01));
   alpha *= style.y >= 0. ? .45 : .3 + .7 * spark;
-  if (style.w == 1.) alpha *= 1.6;
-  tone = style.w == 2. ? mix(ink, vec3(.85, .62, .28), .7) : ink;
+  if (style.w == float(${LINE.printed})) alpha *= 1.6;
+  tone = style.w == float(${LINE.contact}) ? mix(ink, vec3(.85, .62, .28), .7) : ink;
 }`,
   fragment: `${HEAD}${STROKE}
-uniform float pixelRatio;
+uniform float pixelRatio, followed;
 in float side, along, alpha;
+flat in float path;
 in vec3 tone;
 out vec4 color;
 void main() {
-  float reach = HALF_WIDTH * pixelRatio, edge = abs(side) * (reach + FEATHER);
+  float reach = mix(HALF_WIDTH, PATH_HALF_WIDTH, path) * pixelRatio, edge = abs(side) * (reach + FEATHER);
   float cover = 1. - smoothstep(reach - .35, reach + .75, edge);
   vec3 c = tone;
   float a = alpha;
-  if (along >= 0.) {
+  if (path > 0.) {
+    // Lit as far as it has been followed, brightest at that point.
+    float lit = step(along, followed);
+    c = mix(tone, hot, lit);
+    a = mix(.35, 1., lit) + exp(-abs(along - followed) * 2.4) * step(.001, followed);
+  } else if (along >= 0.) {
     float pulse = smoothstep(.9, 1., fract(along * .07 - seconds * .22));
     c = mix(c, hot, pulse);
     a += pulse * .8;

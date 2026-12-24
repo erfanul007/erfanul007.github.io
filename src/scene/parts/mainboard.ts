@@ -1,10 +1,12 @@
 import { LINE, Mesh } from '../mesh';
-import { random, range, type Vec2 } from '../math';
+import { random, range, type Vec2, type Vec3 } from '../math';
 
 const TRACE_Y = 0.235;
 
 /** Where the processor socket sits on the board, in the board's own coordinates. */
 export const SOCKET: Vec2 = [-6, 10];
+export const MEMORY_HEIGHT = 3.1;
+export const BOARD_LIGHT: Vec3 = [-0.7, 0.5, 14.6];
 
 /** The mainboard with its socket, memory slots, voltage regulators and traces. */
 export function mainboard(m: Mesh) {
@@ -50,7 +52,7 @@ export function mainboard(m: Mesh) {
   m.box([12.6, 0.22, -8], [1, 0.9, 14], 'plastic');
   m.box([1.6, 0.22, -15], [6, 0.9, 0.9], 'plastic');
   for (const [x, z] of [[-20, -21.6], [20, -21.6], [-20, 21.6], [20, 21.6], [7, 0]]) m.screw([x, 0.22, z], 0.4);
-  m.light([-0.7, 0.5, 14.6]);
+  m.light(BOARD_LIGHT);
 }
 
 /** Sideways place of memory slot 0 to 7, four on each side of the processor. */
@@ -58,7 +60,7 @@ export const memorySlot = (i: number) => SOCKET[0] + (i < 4 ? -1 : 1) * (6.3 + (
 
 /** One memory module of 133 x 31 mm (JEDEC RDIMM), standing on its contacts. */
 export function memory(m: Mesh) {
-  m.box([0, 0, 0], [0.16, 3.1, 13.3], 'board');
+  m.box([0, 0, 0], [0.16, MEMORY_HEIGHT, 13.3], 'board');
   for (const side of [-1, 1]) range(9).forEach((i) => m.box([side * 0.15, 1, -5.7 + i * 1.42], [0.14, 1.4, 1.05], 'chip', { gap: 0.7 }));
   range(44).forEach((i) => m.line([0.085, 0, -6.3 + i * 0.29], [0.085, 0.35, -6.3 + i * 0.29], { gap: 0.29, facing: [1, 0, 0], kind: LINE.contact }));
 }
@@ -69,15 +71,4 @@ export function processorCooler(m: Mesh) {
   range(27).forEach((i) => m.box([-4.42 + i * 0.34, 0.5, 0], [0.07, 5, 9.6], 'bright', { gap: 0.34 }));
   const pipe: Vec2[] = [[-4.9, 0.4], [-5.15, 1.2], [-5.15, 5.3], [-4.9, 5.9], [4.9, 5.9], [5.15, 5.3], [5.15, 1.2], [4.9, 0.4]];
   for (const z of [-2.6, -0.9, 0.9, 2.6]) m.tube(pipe.map(([x, y]) => [x, y, z]), 0.26, 'copper');
-}
-
-// An AMD SP3 package is 58.5 x 75.4 mm.
-
-/** The processor, with its heat spreader on. */
-export function processor(m: Mesh) {
-  m.box([0, 0, 0], [5.85, 0.16, 7.54], 'board', { round: 0.25 });
-  m.box([0, 0.16, 0], [5.5, 0.22, 7.1], 'bright', { round: 0.3 });
-  m.box([0, 0.38, 0], [4.7, 0.16, 6.2], 'bright', { round: 0.45 });
-  const height = 0.75;
-  m.text('ERFANUL', [-Mesh.textWidth('ERFANUL', height) / 2, 0.55, -height / 2], height);
 }

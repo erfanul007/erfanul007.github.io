@@ -38,6 +38,10 @@ export type Item = {
   glow?: number;
   /** Turns the part's small lights from orange to green. */
   checked?: number;
+  /** Turns the glow and the small lights red. */
+  failed?: number;
+  /** How far along its path a light has come, in centimetres. */
+  followed?: number;
 };
 
 export type View = { matrix: Matrix; eye: Vec3; zoom: number };
@@ -220,7 +224,7 @@ export class Renderer {
     gl.enable(gl.POLYGON_OFFSET_FILL);
     for (const item of items) {
       if (!item.model.faces) continue;
-      program.set({ place: placement(item), dim: item.dim ?? 0, glow: item.glow ?? 0 });
+      program.set({ place: placement(item), dim: item.dim ?? 0, glow: item.glow ?? 0, glowing: mix3(this.colors.hot, this.colors.bad, item.failed ?? 0) });
       gl.bindVertexArray(item.model.faces);
       gl.drawArrays(gl.TRIANGLES, 0, item.model.faceVertices);
     }
@@ -235,7 +239,7 @@ export class Renderer {
     for (const item of items) {
       const count = this.visibleLines(item, picture.view);
       if (!item.model.lines || !count) continue;
-      program.set({ place: placement(item), dim: item.dim ?? 0 });
+      program.set({ place: placement(item), dim: item.dim ?? 0, followed: item.followed ?? 0 });
       gl.bindVertexArray(item.model.lines);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     }
@@ -245,13 +249,13 @@ export class Renderer {
   private drawLights(picture: Picture, items: Item[]) {
     if (this.coarse) return;
     const { gl } = this;
-    const { hot, up } = this.colors;
+    const { hot, up, bad } = this.colors;
     const program = this.use(picture, 'lights');
     program.set({ pixelRatio: this.pixelRatio, size: 1 });
     gl.depthMask(false);
     for (const item of items) {
       if (!item.model.lights) continue;
-      program.set({ place: placement(item), dim: item.dim ?? 0, hot: mix3(hot, up, item.checked ?? 0) });
+      program.set({ place: placement(item), dim: item.dim ?? 0, hot: mix3(mix3(hot, up, item.checked ?? 0), bad, item.failed ?? 0) });
       gl.bindVertexArray(item.model.lights);
       gl.drawArrays(gl.POINTS, 0, item.model.lightCount);
     }

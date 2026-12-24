@@ -1,3 +1,5 @@
+import { assistant } from './chapters/assistant';
+import { bid } from './chapters/bid';
 import type { CameraKey, Chapter, Move, Pointer, Span } from './chapters/chapter';
 import { closing } from './chapters/closing';
 import { dental } from './chapters/dental';
@@ -11,9 +13,9 @@ const CHAPTERS: Chapter[] = [
   start,
   experience,
   dental,
+  bid,
+  assistant,
   closing,
-  waiting('bid', 2, ['Approval']),
-  waiting('assistant', 2, ['Answer quality', 'Documents', 'Tax platform']),
   waiting('safety', 1, ['Document intelligence', 'Scheduled jobs']),
   waiting('invoices', 2, ['Law changes', 'Restarts', 'Tracing and cost']),
   waiting('skills'),
@@ -72,9 +74,9 @@ export const messageAt = (position: number) => {
 };
 
 export const chapterAt = (position: number) => placed.findLast(({ from }) => position >= from) ?? placed[0];
-export const pointersAt = (position: number): Pointer[] => {
+export const pointersAt = (position: number, seconds: number): Pointer[] => {
   const chapter = chapterAt(position);
-  return chapter.pointers?.(position - chapter.from) ?? [];
+  return chapter.pointers?.(position - chapter.from, seconds) ?? [];
 };
 
 /** What the page needs to know about each stop on the map. */
