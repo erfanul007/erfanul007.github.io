@@ -1,11 +1,11 @@
 # Portfolio redesign: the stops
 
-Status: draft, waiting for the owner. Every line of site text below needs the owner's approval before it ships. The rules these stops follow are in [the master spec](2026-12-24-portfolio-redesign.md). Once S0 is built, the site's content file owns the words and this file keeps only what happens.
+Status: draft, waiting for the owner. Site text is everything in a quoted block, every panel, All roles and the Full list. Every line of it needs the owner's approval before it ships. The words on the screen, the pointers and the parts are part of the drawing. The rules these stops follow are in [the master spec](2026-12-24-portfolio-redesign.md). Once S0 is built, the site's content file owns the words and this file keeps only what happens.
 
 ## How it is written
 
 - For a reader who does not write software. The everyday word comes first, and the technical name follows where a hiring manager looks for it.
-- A work stop has a label with title, company and years, a title, one lead sentence and three proof rows: Problem, What I did, Result.
+- A work stop has a label with title, company and dates, a title, one lead sentence and three proof rows: Problem, What I did, Result.
 - A result without a measurement says what changed.
 - One name for one thing. The map, the text, the screen and the pointers use the same words. The pointers are "helpers". Software that acts for a user is an "AI agent".
 - Numbers are written out: 100,000+.
@@ -33,13 +33,15 @@ What a hiring manager or recruiter looks for, and the most clicks it takes.
 
 Start. Experience, with the All roles button. 2022-24 Single sign-on. 2024-25 Bid platform. 2025-26 AI assistant. 2026 Messaging. 2026 Invoice checks. Projects. Tools. Awards and background. Contact.
 
-The years are the years of the role, the same as on the screen's bottom line.
+The years are the years of the role, the same as on the screen's bottom line. The All roles button sits under Experience.
+
+Addresses: `#experience`, `#single-sign-on`, `#bid-platform`, `#ai-assistant`, `#messaging`, `#invoice-checks`, `#projects`, `#tools`, `#awards`, `#contact`. Start has none.
 
 ## Start
 
 **Part.** The whole rack, in its row of the server room and then in front of the visitor.
 
-**What happens.** The opening plays as the master spec describes. Four helpers plug four cables at the back. The orange pointer presses the power button and the lights come on. Then the scroll hint starts.
+**What happens.** The opening plays as the master spec describes. Then the scroll hint starts.
 
 > **Md Erfanul Islam Bhuiyan**
 > Backend & AI Engineer
@@ -47,13 +49,13 @@ The years are the years of the role, the same as on the screen's bottom line.
 >
 > Based in: Berlin, Germany
 > Available: Now, anywhere in Germany, on an Opportunity Card (Chancenkarte)
-> Experience: Around 5 years in .NET and Python, mostly enterprise SaaS
+> Experience: Around 5 years, mostly enterprise SaaS, in .NET and Python
 >
 > Email me · Resume · GitHub · LinkedIn
 
 **Line above the name.** Getting the parts ready. Bringing out the rack. Fitting the parts. Switching it on. Ready.
 
-**Screen.** While loading: GETTING THE / PARTS READY, a bar, CONTROLLER. Then: ERFANUL / BACKEND & AI ENGINEER, the career line, AVAILABLE NOW.
+**Screen.** While loading: GETTING THE / PARTS READY, a bar, STARTING UP. Then: ERFANUL / BACKEND & AI ENGINEER, the career line, AVAILABLE NOW.
 
 **Pointers.** Plugging cable 1 to 4. Orange: Erfanul, then Scroll to open.
 
@@ -81,7 +83,7 @@ The years are the years of the role, the same as on the screen's bottom line.
 
 **Part.** The network card, where everything from outside enters the server.
 
-**What happens.** The cable picks up the network card and lifts off its small cooler. Eight groups of users stand at the card's ports. Two helpers move them across the sign-in chip one group at a time, never all together. The orange pointer checks the card. The cooler and the card go back.
+**What happens.** The cable picks up the network card and lifts off its small cooler. Eight groups of users stand at the card's ports. Two helpers take turns and move them across the sign-in chip, one group after another. The orange pointer checks the card. The cooler and the card go back.
 
 > *Software Engineer, Enosis Solutions, 2022 to 2024*
 > **One sign-in for 100,000+ users**
@@ -89,7 +91,7 @@ The years are the years of the role, the same as on the screen's bottom line.
 >
 > Problem: 100,000+ users had to move to a new sign-in.
 > What I did: Built the Microsoft Entra sign-in (OAuth2/OIDC) and switched it on one practice group at a time, behind feature flags.
-> Result: It went live in stages, with no single switch-over day.
+> Result: The change went out in stages instead of all at once.
 
 > *Single sign-on / the rollout*
 > **One practice group at a time**
@@ -97,7 +99,7 @@ The years are the years of the role, the same as on the screen's bottom line.
 
 **Screen.** WHO ARE YOU? Groups passing a gate. 2022-24 ENOSIS. During the moves: PICKING UP / THE NETWORK CARD, LIFTING OFF / ITS COOLER, and the way back.
 
-**Pointers.** Moving group 1 to 8, two at a time. Orange: Erfanul, then Checked.
+**Pointers.** Moving group 1 to 8. Orange: Erfanul, then Checked.
 
 **On the parts.** ENTRA on the card's chip.
 
@@ -128,7 +130,7 @@ The years are the years of the role, the same as on the screen's bottom line.
 > **When something breaks, the work waits**
 > If an AI service fails, a circuit breaker stops new work, like the one in a fuse box. The work continues when the service is back.
 
-**Screen.** WHO DOES THE WORK? A queue and four workers, each BUSY or WAITING. 2024-25 INFINITIBIT. During the moves: LIFTING OFF / THE COOLER, and the way back.
+**Screen.** WHO DOES THE WORK? A queue and four cores, each BUSY or WAITING. 2024-25 INFINITIBIT. During the moves: LIFTING OFF / THE COOLER, and the way back.
 
 **Pointers.** Reading document 1 to 4. While the core is down: Failed on one, Waiting on the others. Orange: Erfanul, then Checked.
 
@@ -139,13 +141,13 @@ The years are the years of the role, the same as on the screen's bottom line.
 | Point | Title | Problem | Decision | Result |
 |---|---|---|---|---|
 | Approval | Approval and e-signature | Every bid needed approval and a signature. | Workflow rules, locked document versions and Adobe Acrobat Sign. | Approval and signing are automated, with reports. |
-| 7,500 a second | A design for live sensor data | In the same role, a power utility platform needed its sensor data in real time. | Designed the architecture and its AWS cost model. | Sized for about 7,500 sensor messages a second. This is a design target, not a running system. |
+| 7,500 a second | A design for live sensor data | In the same role, a power utility platform needed its sensor data in real time. | Designed the architecture and its AWS cost model. | Sized for about 7,500 sensor messages a second. This is a design target, not a measured figure. |
 
 ## AI assistant
 
 **Part.** The graphics card, the part of a server that runs AI models.
 
-**What happens.** The cable picks up the graphics card and opens it layer by layer: cover, fans, cooling fins, copper plate. The bare board shows three named chips, and one helper stands at each. Above the main chip a small web of facts appears. One helper follows its links, and only the linked facts light up. The card closes layer by layer and goes back. The orange pointer checks it. Four helpers tighten the lid's screws and the cable pushes the server back into the rack.
+**What happens.** The cable picks up the graphics card and opens it layer by layer: cover, fans, cooling fins, copper plate. The bare board shows three named chips, and one helper stands at each. Above the main chip a small web of facts appears. One helper follows its links, and only the linked facts light up. The orange pointer checks the card. It closes layer by layer and goes back. Four helpers tighten the lid's screws and the cable pushes the server back into the rack.
 
 > *Senior Backend Developer, InfinitiBit, 2025 to 2026*
 > **An answer in under 2 minutes, down from 10**
@@ -165,7 +167,7 @@ The years are the years of the role, the same as on the screen's bottom line.
 
 **Screen.** WHAT IS THE ANSWER? Two bars: 10 MIN, then UNDER 2 MIN. 2025-26 INFINITIBIT. During the moves: PICKING UP, OPENING, CLOSING and PUTTING BACK / THE GRAPHICS CARD. Then PUTTING BACK / THE LID and PUSHING IN / THE SERVER.
 
-**Pointers.** Taking the question, Running agents, Looking up facts. Later: Following links. Orange: Erfanul, then Checked. At the lid: Tightening screw 1 to 4.
+**Pointers.** Taking the question, Running AI agents, Looking up facts. Later: Following links. Orange: Erfanul, then Checked. At the lid: Tightening screw 1 to 4.
 
 **On the parts.** GPU 01, GRAPH RAG and LOCAL on the cover. FASTAPI, CREWAI and NEO4J on three chips.
 
@@ -174,7 +176,7 @@ The years are the years of the role, the same as on the screen's bottom line.
 | Point | Title | Problem | Decision | Result |
 |---|---|---|---|---|
 | 3 TB of files | Filling the knowledge graph | The knowledge sat in 3 TB of PDFs, Office files and images. | An ingestion tool that turns them into text with metadata. | The text feeds the knowledge graph and model training. |
-| Checking the answers | Long chats and a second opinion | Long conversations outgrow what a model can read at once, and nobody can read every answer. | Summarise the history as it grows. Let a second model judge the answers (LLM-as-a-judge). | Long conversations keep their thread, and answer quality gets a score. |
+| Checking the answers | Long chats and a second opinion | Long conversations outgrow what a model can read at once, and nobody can read every answer. | Summarise the history as it grows. Let a second model judge the answers (LLM-as-a-judge). | Answer quality was evaluated this way during the project. |
 
 **Link.** Read how it worked, to `/work/ai-assistant`, if the page exists.
 
@@ -182,9 +184,9 @@ The years are the years of the role, the same as on the screen's bottom line.
 
 **Part.** The network switch on the front of the rack, and the cords that leave it.
 
-**What happens.** The camera moves to the rack's front. One letter enters the switch. A copy leaves on one cord to email, and another copy leaves on a second cord to notifications. The sender does it once. The orange pointer checks the switch.
+**What happens.** The camera moves to the rack's front. One event, drawn as a letter, enters the switch. A copy leaves on one cord to email, and another copy leaves on a second cord to notifications. The sender does it once. The orange pointer checks the switch.
 
-> *Senior Software Engineer (Backend), SDS Manager (Netpower), 2026*
+> *Senior Software Engineer (Backend), SDS Manager (Netpower), Apr to Jul 2026*
 > **Say it once, and every service hears it**
 > At a Norwegian software company that builds quality and safety systems.
 >
@@ -223,7 +225,7 @@ The years are the years of the role, the same as on the screen's bottom line.
 
 **Screen.** IS THIS INVOICE OK? Invoices, each OK or NO. 2026 INFINITIBIT. During the moves: PULLING OUT and PUSHING IN / THE DRIVES.
 
-**Pointers.** Reading, Finding the law, Writing the reason, Checking. Orange: Erfanul, then Checked.
+**Pointers.** Reading, Finding the law, Writing the reason, Giving the verdict. Orange: Erfanul, then Checked.
 
 **On the parts.** CUSTOMER 1 to 4 on the drives.
 
@@ -244,17 +246,17 @@ The years are the years of the role, the same as on the screen's bottom line.
 
 > *Project, live*
 > **CareerOps**
-> Tracks a job search from the first find to the offer.
+> Tracks a job search from the first find to the offer, scores each job and tailors the resume for it.
 >
 > Problem: Jobs, resumes and follow-ups live in different places.
 > What I did: Built all of it with .NET, PostgreSQL and React, plus an MCP server so AI agents can work in it.
 > Result: Live, with 1,100+ automated tests.
 >
-> Open CareerOps · Read how it works
+> Open CareerOps · Read how it works, if the page exists
 
 > *Project, live*
 > **Paceframe**
-> Goals and performance reviews for small organisations.
+> Goals, check-ins and performance reviews for small organisations.
 >
 > Problem: Goals, check-ins and reviews need one shared place.
 > What I did: Designed the system and built the .NET backend and the React frontend.
@@ -264,7 +266,7 @@ The years are the years of the role, the same as on the screen's bottom line.
 
 > *Project, Android and iOS*
 > **ExpenseXpert**
-> Splits trip costs and keeps personal wallets.
+> Splits trip costs, suggests who pays whom and keeps personal wallets.
 >
 > Problem: Splitting costs is hard when not everyone shares everything.
 > What I did: Rebuilt my university app for both phones from one Kotlin codebase.
@@ -274,7 +276,7 @@ The years are the years of the role, the same as on the screen's bottom line.
 
 > *Big Berlin Hack, November 2026*
 > **ReonSight AI**
-> Helps energy installers turn a home visit into a finished checklist.
+> Helps energy installers turn a home visit into a finished checklist, and flags what is risky or missing.
 >
 > Problem: A visit leaves photos, video and talk to sort out.
 > What I did: Built the backend for the copilot and its voice questions, in a team of three.
@@ -292,7 +294,7 @@ The years are the years of the role, the same as on the screen's bottom line.
 
 **Screen.** One question for each blade: WHICH JOB IS NEXT? ARE WE ON TRACK? WHO PAYS WHOM? WHERE DID WE SEE IT? The bottom line is the project's name. During the moves: PULLING OUT and PUSHING IN, with the project's name.
 
-**Pointers.** CareerOps: Tracking jobs, Scoring them, Writing resumes. Paceframe: Setting goals, Checking in, Reviewing. ExpenseXpert: Adding a cost, Splitting it, Settling up. ReonSight AI: Reading photos, Filling the list, Flagging risks. Orange at each blade: Erfanul, then Checked.
+**Pointers.** CareerOps: Tracking jobs, Scoring jobs, Tailoring resumes. Paceframe: Setting goals, Checking in, Reviewing. ExpenseXpert: Adding a cost, Splitting it, Settling up. ReonSight AI: Reading photos, Filling the checklist, Flagging risks. Orange at each blade: Erfanul, then Checked.
 
 **On the parts.** CAREEROPS, PACEFRAME, EXPENSEXPERT and REONSIGHT AI on the blades.
 
@@ -311,11 +313,11 @@ The years are the years of the role, the same as on the screen's bottom line.
 > RabbitMQ: Bid platform, messaging, invoice checks
 > PostgreSQL: AI assistant, invoice checks, CareerOps, Paceframe
 > AI agents, knowledge graphs: AI assistant, invoice checks
-> Azure, AWS: Single sign-on on Azure, bid platform on AWS
+> Azure, AWS: Azure for the dental platform, AWS for the bid platform
 
 **Screen.** WHAT I USE. Ports joined in pairs. TOOLS.
 
-**Pointers.** Plugging in, then the tool of the lit row.
+**Pointers.** One helper, named "Plugging in" and the tools of the lit row, such as "Plugging in RabbitMQ". Nothing is taken out here, so there is no check.
 
 **On the parts.** A label for each row on the panel's strip. Logos, if the owner picks them and the brand rules allow: .NET, Python, React, RabbitMQ, PostgreSQL.
 
@@ -368,13 +370,40 @@ Each line links to its proof. The 2026 line also links to the demo video.
 
 A panel, opened from the map or the screen. Newest first.
 
-The first entry says: In Berlin since November 2026, available now. Five roles follow with title, company, place and dates, and with the bullets of the published resume, unchanged. The sixth is Senior Software Engineer at Enosis Solutions, April to July 2024, with the three bullets of the current site:
+Seven entries. Each role has title, company, place and dates.
+
+1. In Berlin since November 2026, available now.
+2. Senior Backend Developer, InfinitiBit, Aug to Oct 2026.
+3. Senior Software Engineer (Backend), SDS Manager (Netpower), Apr to Jul 2026.
+4. Senior Backend Developer, InfinitiBit, Nov 2025 to Mar 2026.
+5. Backend Developer (.NET), InfinitiBit, Nov 2024 to Nov 2025.
+6. Senior Software Engineer, Enosis Solutions, Apr to Jul 2024.
+7. Software Engineer, Enosis Solutions, Jan 2022 to Mar 2024.
+
+Entries 2 to 5 and 7 carry the bullets of the published resume, unchanged. Entry 6 carries the three bullets of the current site:
 
 - Migrated a hiring platform from Node.js to .NET 8, restructuring it as a modular monolith that is easier to scale and extend.
 - Delivered task management and other major UI features for a leading Angular-based project management product.
 - Reviewed pull requests and mentored teammates.
 
-The Enosis role before it then ends in March 2024.
+## Links
+
+Email, GitHub, LinkedIn and the resume file are the ones of the current site. Each of the others is checked to open on the day it is added.
+
+| For | Address |
+|---|---|
+| CareerOps | `careerops.erfanul.com` |
+| Paceframe | `paceframe.erfanul.com` |
+| ExpenseXpert | `expensexpert.erfanul.com` |
+| ReonSight AI | `github.com/erfanul007/ReonSightAI` |
+| Rust AI Agent Hub | `github.com/erfanul007/rust-ai-agent-hub` |
+| Go Clean Template | `github.com/erfanul007/go-clean-template` |
+| CPorBit | `github.com/smhimran/CPorBit` |
+| Stackgini award | `lnkd.in/p/dWbW7q3q`, demo at `youtu.be/UBt5ZFu-RE4` |
+| Employee of the Month | `lnkd.in/p/dkmVfPed` |
+| 2021 contest | `toph.co/c/diu-intra-university-2021/standings` |
+| Codeforces | `codeforces.com/profile/erfanul007` |
+| Articles | The two LinkedIn articles named under Background |
 
 ## Detail pages
 
