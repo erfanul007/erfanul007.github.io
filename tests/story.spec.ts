@@ -223,11 +223,11 @@ for (const [width, height] of [[390, 844], [1440, 836]]) {
 }
 
 test('the helpers come out of the light, get their names at work and go home again', async ({ page }) => {
-  await page.goto('/#experience');
+  // No helper works at this stop.
+  await page.goto('/#contact');
   await page.waitForSelector('.running');
-  const goTo = (at: number) => page.evaluate((at) => scrollTo({ top: at * document.querySelector<HTMLElement>('#stage')!.offsetHeight, behavior: 'instant' }), at);
-  /** The steps of the first helper, without repeats: hidden, small on the way, or at work with a name. */
-  const watch = (until: string) => page.evaluate((until) => new Promise<string[]>((done) => {
+  /** The steps of the first helper after a scroll, without repeats: hidden, small on the way, or at work with a name. */
+  const watch = (at: number, until: string) => page.evaluate(({ at, until }) => new Promise<string[]>((done) => {
     const helper = document.querySelector<HTMLElement>('.pointer')!;
     const steps: string[] = [];
     const look = () => {
@@ -237,14 +237,12 @@ test('the helpers come out of the light, get their names at work and go home aga
       else requestAnimationFrame(look);
     };
     look();
-  }), until);
+    scrollTo({ top: at * document.querySelector<HTMLElement>('#stage')!.offsetHeight, behavior: 'instant' });
+  }), { at, until });
   const screws = startOf('experience') + 1.3;
-  await expect(page.locator('.pointer.arrived')).toHaveCount(0);
-  await goTo(screws);
-  expect(await watch('at work')).toEqual(['hidden', 'on the way', 'at work']);
+  expect(await watch(screws, 'at work')).toEqual(['hidden', 'on the way', 'at work']);
   await expect(page.locator('.pointer.arrived')).toHaveCount(4);
-  await goTo(screws + 0.9);
-  expect(await watch('hidden')).toEqual(['at work', 'on the way', 'hidden']);
+  expect(await watch(screws + 0.9, 'hidden')).toEqual(['at work', 'on the way', 'hidden']);
 });
 
 test('a window opens from a part, closes three ways and gives the focus back', async ({ page }) => {
