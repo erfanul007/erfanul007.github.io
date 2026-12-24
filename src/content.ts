@@ -93,14 +93,14 @@ export const stops: Stop[] = [
     rows: proof(
       'Moving every user to a new sign-in on the same day is risky.',
       'Built the single sign-on (SSO) with Microsoft Entra, behind feature flags.',
-      'It went live in stages, one practice group at a time.',
+      'An incremental rollout, one practice group at a time.',
     ),
     windows: [
       detail(
         'Patient records',
         'Deciding who sees which record',
         'Some users could open patient records they had no right to see.',
-        'Built one central access layer across the APIs (policy-based access control, PBAC).',
+        'Built central policy-based access control (PBAC) across the APIs.',
         'That closed the gap, and access is decided in one place.',
       ),
       detail(
@@ -121,7 +121,7 @@ export const stops: Stop[] = [
     lead: 'For a leading German energy company.',
     rows: proof(
       'Each bid comes with request, technical and pricing documents to analyse.',
-      "Connected the AI service and built the long-running jobs around it. I was the platform's largest contributor.",
+      "Integrated the AI service and built the background jobs around it. I was the platform's largest contributor.",
       'Each analysis shows its progress while it runs.',
     ),
     more: [
@@ -136,7 +136,7 @@ export const stops: Stop[] = [
         'Approval',
         'Getting a bid signed',
         'A bid has to be approved and signed.',
-        'Built workflow rules, locked document versions and e-signature with Adobe Acrobat Sign.',
+        'Built an approval workflow with document version locking, and e-signature with Adobe Acrobat Sign.',
         'Bids are approved and signed through the platform, with approval reports.',
       ),
     ],
@@ -147,17 +147,17 @@ export const stops: Stop[] = [
     parent: 'experience',
     label: 'AI assistant / InfinitiBit, 2025 to 2026',
     title: 'Faster answers from a private AI assistant',
-    lead: "It runs on the client's own servers.",
+    lead: "Self-hosted on the client's own GPU cluster.",
     rows: proof(
       'Answers were slow, mainly because the model kept rereading the same text.',
-      'Led six engineers across the assistant and a tax platform. Sent every step of a task to the same copy of the model, so it could reuse its cache.',
-      'The wait for an answer went from 10 minutes to under 2.',
+      'Led six engineers across the assistant and a tax platform. Added sticky-session routing, so each task stays on one model instance and reuses its cache.',
+      'Response time went from 10 minutes to under 2.',
     ),
     more: [
       {
         label: 'AI assistant / GraphRAG',
         title: 'How the assistant finds its facts',
-        lead: 'Documents become a graph of linked facts (GraphRAG). The assistant follows the links that fit the question.',
+        lead: 'Documents become a knowledge graph. The assistant follows the links that fit the question (GraphRAG).',
         link: {
           text: 'Read my article on local AI models',
           href: 'https://www.linkedin.com/pulse/local-llms-hard-part-starts-after-deployment-md-erfanul-islam-bhuiyan-s4wvc',
@@ -167,8 +167,8 @@ export const stops: Stop[] = [
     windows: [
       detail(
         'Answer quality',
-        'Checking the answers',
-        'Conversations grew too long for the model, and its answers needed checking.',
+        'Evaluating the answers',
+        "Conversations outgrew the model's context window, and its answers needed checking.",
         'Summarised the history as it grew, and had an AI model score the answers (LLM-as-a-judge).',
         'Long conversations stay within the limit, and answers get a quality score.',
       ),
@@ -176,7 +176,7 @@ export const stops: Stop[] = [
         'Documents',
         'Filling the knowledge graph',
         'The source material was 3 TB of PDFs, Office files and images.',
-        'Built a tool that turns them into text with metadata.',
+        'Built an ingestion pipeline that turns them into text with metadata.',
         'The text feeds the knowledge graph and model training.',
       ),
       {
@@ -184,7 +184,7 @@ export const stops: Stop[] = [
         title: 'The other product I worked on then',
         rows: [
           ['What it is', 'A platform for transfer-pricing tax.'],
-          ['What I did', 'Designed the backend, and built the sign-in, access rights, document storage and import of working papers.'],
+          ['What I did', 'Designed the backend, and built single sign-on, role-based access, document storage and working-paper ingestion.'],
         ],
       },
     ],
@@ -194,7 +194,7 @@ export const stops: Stop[] = [
     name: 'Safety software',
     parent: 'experience',
     label: 'Safety software / SDS Manager (Netpower), 2026',
-    title: 'One shared way to send events between services',
+    title: 'Event-driven messaging between services',
     lead: 'For a Norwegian company that builds quality and safety software.',
     rows: proof(
       'Several services had to tell each other when something happened.',
@@ -206,13 +206,13 @@ export const stops: Stop[] = [
         'Document intelligence',
         'Preparing documents for AI',
         'Long documents are hard for an AI model to work with.',
-        'Built a .NET 10 service that cuts them into sections and describes each one by its words and its meaning (sparse vectors and dense embeddings).',
-        'A section can be found by its exact words or by its meaning.',
+        'Built a .NET 10 service that splits them into chunks, with sparse vectors for the words and dense embeddings for the meaning.',
+        'A chunk can be found by its exact words or by its meaning.',
       ),
       detail(
         'Scheduled jobs',
         'One scheduler for several services',
-        'Several services needed background jobs that repeat on a calendar.',
+        'Several services needed recurring background jobs.',
         'Led the development of one shared job system, with tracing.',
         'Each service schedules its jobs through it.',
       ),
@@ -227,13 +227,13 @@ export const stops: Stop[] = [
     lead: 'An AI product for VAT.',
     rows: proof(
       'People need to see which law a verdict is based on.',
-      'Designed the Python backend, and turned the proof of concept into a first product (MVP) with sign-in, access rights and billing.',
-      'Every verdict names the exact law behind it.',
+      'Designed the Python backend, and took the proof of concept to a multi-tenant SaaS MVP with single sign-on, role-based access and billing.',
+      'Every verdict cites the exact law behind it.',
     ),
     more: [
       {
         label: 'Invoice checks / privacy',
-        title: "Each customer's data is kept apart",
+        title: 'Tenant isolation in the database itself',
         lead: "Each customer gets its own PostgreSQL schema and role, so the database itself blocks access to another customer's data.",
       },
     ],
@@ -242,19 +242,19 @@ export const stops: Stop[] = [
         'Law changes',
         'Keeping up with tax law',
         'Tax law changes, and a wrong rule would affect every check after it.',
-        "Built tools to update each customer's rules, with versions that can be rolled back.",
-        'A person approves every change before it goes live.',
+        "Built tools to update each customer's rules, with versioning and rollback.",
+        'Every change needs human approval before it goes live.',
       ),
       detail(
         'Restarts',
-        'Checks that survive a restart',
+        'Workflows that survive a restart',
         'One click may start thousands of checks, and a server can restart in the middle.',
-        'Led the adoption of Temporal to track every step, with a transactional outbox so no message is lost.',
+        'Led the adoption of Temporal for fault-tolerant workflows, with a transactional outbox so no message is lost.',
         'Checks carry on after a restart. The design target is 10,000 checks from one click.',
       ),
       detail(
         'Tracing and cost',
-        'Following each check and what it costs',
+        'Observability and AI cost control',
         'A check runs through several parts, and every AI call costs money.',
         'Added tracing with OpenTelemetry and Grafana. Set up an AI gateway (Bifrost) with the DevOps team.',
         'Failures can be traced in one place, and AI costs controlled for each app.',
@@ -338,7 +338,7 @@ export const stops: Stop[] = [
     lead: 'Splits trip costs and keeps personal wallets.',
     rows: proof(
       'Splitting costs is hard when not everyone shares everything.',
-      'Rebuilt my university app for Android and iOS in one Kotlin codebase.',
+      'Rebuilt my university app for Android and iOS with Kotlin Multiplatform.',
       'Shipped, with 650+ automated tests.',
     ),
     links: [{ text: 'Open ExpenseXpert', href: expensexpert }, allProjects],
@@ -347,7 +347,7 @@ export const stops: Stop[] = [
         'How it is built',
         'Designed by me, built with AI agents',
         'The app handles money, so every total has to be right to the cent.',
-        'I make the design decisions. Claude Code agents write each change from a written spec, tests first, and I approve every merge.',
+        'I make the design decisions. Claude Code agents work spec-driven and test-first, and I approve every merge.',
         'The automated tests run on every commit.',
       ),
     ],
