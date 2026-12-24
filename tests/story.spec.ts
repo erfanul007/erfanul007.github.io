@@ -169,6 +169,8 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [820, 1180], 
     expect(map.y).toBeGreaterThanOrEqual(0);
     expect(map.y + map.height).toBeLessThanOrEqual((await button.boundingBox())!.y);
     expect(await page.locator('#map').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
+    const rows = await page.locator('#map a').evaluateAll((links) => links.map((e) => e.getBoundingClientRect().height));
+    expect(Math.max(...rows) - Math.min(...rows), 'a name on two lines').toBeLessThan(1);
     await page.locator('#map').getByRole('link', { name: 'Contact' }).press('Enter');
     await expect(page.locator('#map')).toBeHidden();
     await expect(page).toHaveURL(/#contact$/, { timeout: 10_000 });
