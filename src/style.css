@@ -20,7 +20,7 @@
 }
 
 * { box-sizing: border-box; margin: 0 }
-body { background: var(--ground); color: var(--ink); font: 400 1rem/1.55 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100% }
+body { overflow-wrap: break-word; background: var(--ground); color: var(--ink); font: 400 1rem/1.55 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100% }
 a { color: inherit; text-underline-offset: .2em; text-decoration-color: var(--soft) }
 a:hover { text-decoration-color: var(--hot) }
 b { font-weight: 600 }
@@ -35,9 +35,9 @@ h2, h3 { font-size: 1.65rem; letter-spacing: -.02em }
 .lead { color: var(--soft); font-size: 1.0625rem; text-wrap: pretty }
 
 .bar { position: sticky; top: 0; z-index: 1; height: var(--bar); padding: 0 calc(max(0px, (100% - 72rem) / 2) + var(--pad)); display: flex; align-items: center; justify-content: space-between; background: var(--ground); border-bottom: 1px solid var(--line) }
-.bar a { padding: .5rem 0; text-decoration: none; font-weight: 500 }
-.bar a:last-child { font: 400 .75rem var(--mono); color: var(--soft) }
-.bar button { all: unset; margin-left: auto; margin-right: 1.25rem; padding: .5rem 0; font: 400 .75rem var(--mono); color: var(--soft); cursor: pointer }
+.bar a { padding: .75rem 0; text-decoration: none; font-weight: 500 }
+.bar a:last-child { padding: 1rem 0; font: 400 .75rem var(--mono); color: var(--soft) }
+.bar button { all: unset; margin-left: auto; margin-right: 1.25rem; padding: 1rem .25rem; font: 400 .75rem var(--mono); color: var(--soft); cursor: pointer }
 .bar button:focus-visible { outline: 2px solid var(--hot) }
 .bar :is(a, button):hover { color: var(--hot) }
 
@@ -48,13 +48,13 @@ h2, h3 { font-size: 1.65rem; letter-spacing: -.02em }
 .stop :is(h2, h3) { margin: .5rem 0 .625rem }
 .more { margin-top: 2.5rem }
 
-.rows { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.1rem }
+.rows { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: .5rem 1.1rem }
 .rows div { display: contents }
 .rows dt { font: 400 .75rem/2.0667 var(--mono); color: var(--hot) }
 .rows dd { margin: 0; text-wrap: pretty }
 
 .links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem }
-.links > * { font: inherit; font-size: .875rem; color: inherit; padding: .5rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); text-decoration: none; cursor: pointer }
+.links > * { font: inherit; font-size: .875rem; color: inherit; padding: .5rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); text-decoration: none; cursor: pointer; display: grid; align-items: center }
 .links > :hover { border-color: var(--soft) }
 #start .links > :first-child, #contact .links > :first-child { background: var(--ink); color: var(--ground); border-color: var(--ink) }
 
@@ -62,7 +62,7 @@ h2, h3 { font-size: 1.65rem; letter-spacing: -.02em }
 .fold { border: 1px solid var(--line); background: var(--surface) }
 .fold + .fold { border-top: 0 }
 .stop > .fold { margin-top: 1.5rem }
-summary { cursor: pointer; list-style: none }
+summary { cursor: pointer; list-style: none; max-width: 100% }
 summary::-webkit-details-marker { display: none }
 .fold > summary { display: grid; grid-template-columns: 10rem 1fr auto; gap: 0 1rem; align-items: baseline; padding: .75rem 1rem; font-size: .875rem }
 .fold > summary b { font-weight: 500 }
@@ -77,8 +77,10 @@ summary::-webkit-details-marker { display: none }
 .list > li:last-child { padding-bottom: 0 }
 .list .lead { font-size: 1rem }
 .job { margin-top: .375rem }
-.job summary { width: max-content; padding: .25rem 0; font-size: .875rem; text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: .2em }
-.job summary:hover { text-decoration-color: var(--hot) }
+.job summary { width: max-content; padding: .375rem 0; font-size: .875rem }
+.job summary::after { content: '+' / ''; margin-left: .5rem; font: 400 1rem/1 var(--mono); color: var(--hot) }
+.job[open] summary::after { content: '-' / '' }
+.job summary:hover { color: var(--hot) }
 .job ul { margin-top: .375rem; padding-left: 1.1rem; list-style: square }
 .job li { margin-bottom: .375rem; text-wrap: pretty }
 .job li::marker { color: var(--soft) }
@@ -91,7 +93,8 @@ summary::-webkit-details-marker { display: none }
 .lost { max-width: 35rem; padding: 4.5rem var(--pad) }
 .lost .lead { margin-top: .625rem }
 
-@media not ((min-width: 801px) and (min-aspect-ratio: 19/20)) {
+/* Phones and upright windows: one column, and the map folds into a button. */
+@media not ((min-width: 801px) and (min-height: 521px) and (orientation: landscape)) {
   h1 { font-size: 1.6875rem }
   h2, h3 { font-size: 1.3125rem }
   .lead { font-size: 1rem }
@@ -99,15 +102,29 @@ summary::-webkit-details-marker { display: none }
   .page { display: flex; flex-direction: column; gap: 0 }
   #start { padding: 2.5rem 0 }
   .stop { padding: 2.5rem 0 }
-  .in > .rows { grid-template-columns: 1fr; gap: 0 }
+  .in > .rows { grid-template-columns: minmax(0, 1fr); gap: 0 }
   .in > .rows dd { margin-bottom: .625rem }
-  .fold > summary { grid-template-columns: 1fr auto; min-height: 2.75rem }
+  .fold > summary { grid-template-columns: minmax(0, 1fr) auto; min-height: 2.75rem }
   .fold > summary span { grid-column: 1; grid-row: 2 }
   .fold > summary::after { grid-column: 2; grid-row: 1 }
   #map { inset: var(--bar) var(--pad) auto auto; width: 15rem; max-height: calc(100dvh - 4.5rem); padding: .625rem 1.125rem; background: var(--surface); border: 1px solid var(--line); border-radius: .625rem }
-  #map a { padding: .5rem 0 }
+  #map a { padding: .75rem 0 }
+  .links > *, .job summary { min-height: 2.75rem }
+  .job summary { display: flex; align-items: center }
+  /* A taller target for a thumb, without moving the lines apart. */
+  .rows a, .list a { padding: .75rem 0 }
 }
-@media (min-width: 801px) and (min-aspect-ratio: 19/20) {
+@media (max-height: 520px) and (orientation: landscape) {
+  h2, h3 { font-size: 1.1875rem }
+  .lead { font-size: .875rem }
+  .rows { font-size: .8125rem; gap: .125rem .9rem }
+  .links > * { font-size: .8125rem }
+  #start { padding: 1rem 0 2rem }
+  #start .role { margin-bottom: .5rem }
+  #start .rows { margin-top: .625rem; padding-top: .625rem }
+  #start .links { margin-top: .75rem }
+}
+@media (min-width: 801px) and (min-height: 521px) and (orientation: landscape) {
   .bar button { display: none }
   #map { display: block; position: sticky; inset: var(--bar) auto auto; align-self: start; width: auto; padding: 4.5rem 0 2rem }
 }

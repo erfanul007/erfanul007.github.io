@@ -23,7 +23,7 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
   <button slot="bar" type="button" popovertarget="map">{mapName}</button>
   <div class="page">
     <main>
-      <section id="start" aria-label={site.name}>
+      <section id="start">
         <h1>{site.name}</h1>
         <p class="role">{site.role}</p>
         <p class="lead">{start.lead}</p>
@@ -95,8 +95,10 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
       const text = button.textContent;
       button.hidden = false;
       button.addEventListener('click', async () => {
-        await navigator.clipboard.writeText(button.dataset.copy!);
-        button.textContent = button.dataset.done!;
+        // When the browser says no, the address itself appears, to be copied by hand.
+        const done = await navigator.clipboard.writeText(button.dataset.copy!).then(() => true, () => false);
+        button.textContent = done ? button.dataset.done! : button.dataset.copy!;
+        if (!done) return;
         setTimeout(() => (button.textContent = text), 2000);
       });
     }

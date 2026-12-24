@@ -15,13 +15,25 @@ const openAll = (page: Page) => page.evaluate(() => document.querySelectorAll('d
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('every word of the content file is in the page', async ({ page, request }) => {
-    const { site, notFound, copyButton, ...rest } = content;
+  test('every word of the content file is in the page, at its own stop', async ({ page, request }) => {
+    const { site, notFound, copyButton, mapName, start, stops, jobs, skills, projects } = content;
     const text = (html: string) => flat(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '\n').replace(/&#39;/g, "'").replace(/&#34;|&quot;/g, '"').replace(/&amp;/g, '&'));
     const home = await (await request.get('/')).text();
     const missing = (list: string[], html: string) => list.filter((w) => !text(html).includes(w));
-    expect(missing([...words(rest), site.name, site.role, site.shortName, copyButton.text], home)).toEqual([]);
     await page.goto('/');
+    const at = async (id: string, list: unknown[]) => expect(missing(words(list), await page.locator(`#${id}`).innerHTML()), id).toEqual([]);
+    expect(missing([site.shortName, mapName], home)).toEqual([]);
+    await at('start', [site.name, site.role, start]);
+    for (const { name, ...stop } of stops) {
+      await at(stop.id, [stop]);
+      await at('map', [name]);
+    }
+    await at('contact', [copyButton.text]);
+    await at('experience', [jobs]);
+    await at('skills', [skills]);
+    await at('projects', [projects]);
+    const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+    expect(person).toMatchObject({ '@type': 'Person', name: site.name, jobTitle: site.role, url: `${site.url}/`, address: { addressLocality: 'Berlin' }, sameAs: site.profiles });
     await expect(page).toHaveTitle(site.title);
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', site.description);
     const lost = await request.get('/no-such-page');
@@ -107,7 +119,7 @@ for (const [width, height] of [[1440, 836], [390, 844]]) {
       const now = await page.evaluate(() => {
         const e = document.activeElement as HTMLElement, r = e.getBoundingClientRect(), css = getComputedStyle(e);
         const bar = e.closest('.bar') ? 0 : document.querySelector('.bar')!.getBoundingClientRect().bottom;
-        return { n: e.dataset.n, clear: css.outlineStyle === 'solid' && r.bottom > bar && r.top < innerHeight, text: e.textContent };
+        return { n: e.dataset.n, clear: css.outlineStyle === 'solid' && css.outlineColor === 'rgb(255, 138, 76)' && parseFloat(css.outlineWidth) >= 2 && r.top >= bar && r.top < innerHeight, text: e.textContent };
       });
       if (now.n === undefined) continue;
       expect(now.clear, now.text ?? '').toBe(true);
@@ -116,6 +128,34 @@ for (const [width, height] of [[1440, 836], [390, 844]]) {
     expect(all.filter((n) => !seen.has(n))).toEqual([]);
   });
 }
+
+for (const [width, height] of [[390, 844], [844, 390]]) {
+  test(`every map entry can be reached at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/#awards');
+    await page.getByRole('button', { name: 'Map' }).click();
+    for (const stop of content.stops) {
+      const link = page.locator(`#map a[href="#${stop.id}"]`);
+      await link.scrollIntoViewIfNeeded();
+      await expect(link).toBeInViewport({ ratio: .95 });
+    }
+  });
+}
+
+test('enlarged text does not leave a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await openAll(page);
+  await page.addStyleTag({ content: ':root { font-size: 200% !important }' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('a refused copy shows the address', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } }));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Copy address' }).click();
+  await expect(page.getByRole('button', { name: content.site.email })).toBeVisible();
+});
 
 test('the phone map closes after a choice', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
