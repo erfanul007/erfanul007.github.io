@@ -3,6 +3,9 @@ import { LENGTH, stopTimes } from './timeline';
 
 type Entry = { link: HTMLAnchorElement; id: string; from: number; to: number; passed: string };
 
+/** The browser cuts the page to whole pixels, so the scroll ends up to a pixel before the story. In screens. */
+const END = LENGTH - 0.002;
+
 /** The map and its button. They show where the story is and how far it has come. */
 export class SiteMap {
   private readonly entries: Entry[];
@@ -18,14 +21,14 @@ export class SiteMap {
         link: document.querySelector<HTMLAnchorElement>(`#map a[href="#${id}"]`)!,
         id,
         from,
-        to: all[i + 1]?.from ?? LENGTH,
+        to: all[i + 1]?.from ?? END,
         passed: '',
       }));
   }
 
   /** Marks the place on the map and puts the stop into the address. */
   follow(position: number) {
-    this.ring.style.strokeDasharray = `${share(position / LENGTH)} 2`;
+    this.ring.style.strokeDasharray = `${share(position / END)} 2`;
     for (const entry of this.entries) {
       const passed = share((position - entry.from) / (entry.to - entry.from));
       if (passed !== entry.passed) entry.link.style.setProperty('--passed', (entry.passed = passed));

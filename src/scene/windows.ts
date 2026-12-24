@@ -41,7 +41,8 @@ export class Windows {
     const { fold } = this;
     if (!fold) return;
     fold.append(this.body.querySelector('.in')!);
-    fold.querySelector('summary')!.focus({ preventScroll: true });
+    // The reader may have moved on to another button already.
+    if (document.activeElement === document.body) fold.querySelector('summary')!.focus({ preventScroll: true });
     this.fold = null;
   }
 
