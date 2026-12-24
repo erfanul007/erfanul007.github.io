@@ -5,7 +5,7 @@ const { name, title, id } = Astro.props;
 ---
 <details class="fold" data-name={name}>
   <summary><b>{name}</b>{title && <> <span>{title}</span></>}</summary>
-  <div id={id} class="in" role={id && 'group'} aria-label={id && name}>
+  <div id={id} class="in" role={id ? 'group' : undefined} aria-label={id && name}>
     <slot />
   </div>
 </details>

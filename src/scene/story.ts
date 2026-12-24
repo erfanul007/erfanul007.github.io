@@ -151,8 +151,7 @@ export class Story {
     cancelAnimationFrame(this.frameId);
     this.listeners?.abort();
     this.windows.close();
-    this.texts.release();
-    return this.texts.current;
+    return this.texts.release();
   }
 
   finishOpening() {
@@ -219,6 +218,8 @@ export class Story {
   }
 
   private click(event: MouseEvent) {
+    // The reader asks for a new tab or window, which is the browser's job.
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     const target = event.target as Element;
     const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
     const fold = target.closest('summary')?.parentElement;

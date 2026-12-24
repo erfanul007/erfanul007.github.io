@@ -23,7 +23,7 @@ export class Texts {
   private readonly here: HTMLElement;
   private mapButton: Box = NOWHERE;
   /** Id of the stop the story is at. */
-  current = '';
+  private current = '';
 
   constructor(
     stage: HTMLElement,
@@ -149,14 +149,17 @@ export class Texts {
     return text.first ? 0 : mix(text.time[0], text.time[1], 0.4);
   }
 
-  /** Takes every style of the story off, for the plain page. */
+  /** Takes every style of the story off, for the plain page. Returns the stop the story was at. */
   release() {
+    const { current } = this;
     [...this.texts, ...this.buttons].forEach(({ element }) => {
       element.removeAttribute('style');
       element.classList.remove('on');
     });
     this.marks.forEach(({ link }) => link.removeAttribute('aria-current'));
     this.here.textContent = '';
+    this.current = '';
+    return current;
   }
 }
 

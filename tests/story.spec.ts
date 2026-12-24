@@ -310,9 +310,32 @@ test('the header button switches to the plain page and back, and the choice last
   await page.reload();
   await expect(page.locator('html')).not.toHaveClass(/story/);
   await expect(page.locator('#start img')).toBeAttached();
-  await page.locator('#dental').scrollIntoViewIfNeeded();
-  await page.getByRole('button', { name: words.name, exact: true }).click();
+  // Playwright's own click would scroll the page first.
+  await page.locator('#dental').evaluate((stop) => stop.scrollIntoView());
+  await page.getByRole('button', { name: words.name, exact: true }).dispatchEvent('click');
   await expect(page.locator('html')).toHaveClass(/running/);
+  await expect(page.locator('#here')).toHaveText('Dental platform');
+  // Back at the same stop, the map still knows where it is.
+  await page.getByRole('button', { name: words.plain }).click();
+  await page.getByRole('button', { name: words.name, exact: true }).dispatchEvent('click');
+  await expect(page.locator('#here')).toHaveText('Dental platform');
+  await expect(page.locator('#map a[href="#dental"]')).toHaveAttribute('aria-current', 'location');
+});
+
+test('a click that asks for a new tab does not move the story', async ({ page }) => {
+  await page.goto('/#careerops');
+  await page.waitForSelector('.running');
+  const before = await page.evaluate(() => scrollY);
+  const kept = await page.locator('#map a[href="#dental"]').evaluate((link) => {
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true, ctrlKey: true });
+    // The browser's own answer, a new tab, would only disturb the test.
+    let ours = false;
+    addEventListener('click', (event) => { ours = event.defaultPrevented; event.preventDefault(); }, { once: true });
+    link.dispatchEvent(click);
+    return !ours;
+  });
+  expect(kept).toBe(true);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
 });
 
 test('the terminal shows on every load for a second, and any key skips it', async ({ page }) => {
