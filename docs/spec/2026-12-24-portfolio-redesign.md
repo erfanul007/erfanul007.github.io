@@ -207,6 +207,7 @@ A small arrow with a name tag under its right side. It scales with the text.
 |---|---|---|
 | Scroll | Moves the story | Arrow keys, space, page keys, swipe |
 | Map | Shows where you are and jumps to any stop. Experience holds the five systems and Projects holds the three projects. On a laptop it is a column of thin marks that opens when pointed at or reached by keyboard | Tab and enter. On a phone it folds into one button |
+| Names on the open server | The four names at Experience are links. A click travels to the stop, as from the map, and the browser's back button returns to the open server. The name and its line turn orange when pointed at | Tab and enter, large enough for a thumb |
 | Detail button | A small round button on a part. Opens a window with problem, decision and result | Tab and enter, large enough for a thumb. Tab brings its stop into view first |
 | All my jobs | A button at Experience, and the screen itself. Opens the full job list | Tab and enter |
 | All skills, All projects | Buttons at Skills, at Projects and beside each project's own link. Open the full lists | Tab and enter |

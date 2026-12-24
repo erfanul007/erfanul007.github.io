@@ -50,10 +50,10 @@ export const SCREWS = [0, 1, 2, 3] as const;
 
 export const LABEL_SPAN = labels;
 
-/** The four systems inside the server. The label stands at a side, at a share of the window's height. */
-export const LABELS: { spot: SpotName; name: string; when: string; side: 'left' | 'right'; height: number }[] = [
-  { spot: 'card', name: 'Dental platform', when: 'Enosis, 2022 to 2024', side: 'left', height: 0.16 },
-  { spot: 'processor', name: 'Bid platform', when: 'InfinitiBit, 2024 to 2025', side: 'left', height: 0.58 },
-  { spot: 'graphicsCard', name: 'AI assistant', when: 'InfinitiBit, 2025 to 2026', side: 'right', height: 0.62 },
-  { spot: 'drives', name: 'Invoice checks', when: 'InfinitiBit, 2026', side: 'right', height: 0.85 },
+/** The four systems inside the server. The label is a link to the stop, and stands at a side, at a share of the window's height. */
+export const LABELS: { stop: string; spot: SpotName; name: string; when: string; side: 'left' | 'right'; height: number }[] = [
+  { stop: 'dental', spot: 'card', name: 'Dental platform', when: 'Enosis, 2022 to 2024', side: 'left', height: 0.16 },
+  { stop: 'bid', spot: 'processor', name: 'Bid platform', when: 'InfinitiBit, 2024 to 2025', side: 'left', height: 0.58 },
+  { stop: 'assistant', spot: 'graphicsCard', name: 'AI assistant', when: 'InfinitiBit, 2025 to 2026', side: 'right', height: 0.62 },
+  { stop: 'invoices', spot: 'drives', name: 'Invoice checks', when: 'InfinitiBit, 2026', side: 'right', height: 0.85 },
 ];

@@ -51,9 +51,14 @@
 
 #wires { z-index: 1 }
 #wires path { fill: none; stroke: var(--soft) }
+#wires .hot { stroke: var(--hot) }
 #wires .route { stroke: var(--hot); stroke-dasharray: 2 5 }
 #wires circle { fill: var(--hot) }
-.story .part-label { display: block; position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; pointer-events: none; text-shadow: 0 0 .5rem var(--ground), 0 0 .25rem var(--ground) }
+.story .part-label { display: block; position: absolute; left: 0; top: 0; z-index: 3; opacity: 0; pointer-events: none; text-decoration: none; text-shadow: 0 0 .5rem var(--ground), 0 0 .25rem var(--ground) }
+.story .part-label.on { pointer-events: auto }
+/* Room for a thumb around the words. */
+.part-label::after { content: ''; position: absolute; inset: -.625rem }
+.story .part-label:is(:hover, :focus-visible) { color: var(--hot); border-color: var(--hot) }
 .part-label b, .part-label span { display: block }
 .part-label.left { text-align: right }
 .part-label span { font: 400 .75rem/1.6 var(--mono); color: var(--soft) }

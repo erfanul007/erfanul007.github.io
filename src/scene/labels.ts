@@ -1,31 +1,41 @@
 import { nearestFree, type Box } from './boxes';
 import { LABELS, LABEL_SPAN } from './chapters/experience';
 import type { Layout } from './layout';
-import { bump, type Vec2 } from './math';
+import { bump, mix, type Vec2 } from './math';
 import type { SpotName } from './stage';
-import { timeIn } from './timeline';
+import { startOf, timeIn } from './timeline';
 
-/** The names on the open server, each with a line to its part. */
+/** Room for a thumb around a name, as in the style sheet. */
+const THUMB = 10;
+
+/** The names on the open server, each with a line to its part and a link to its stop. */
 export class Labels {
-  private readonly labels: { element: HTMLElement; data: (typeof LABELS)[number]; size: Vec2 }[];
+  private readonly labels: { element: HTMLAnchorElement; data: (typeof LABELS)[number]; size: Vec2 }[];
 
   constructor(
     stage: HTMLElement,
     private readonly wires: SVGSVGElement,
   ) {
+    const section = stage.querySelector('#experience')!;
     this.labels = LABELS.map((data) => {
-      const element = document.createElement('p');
+      const element = document.createElement('a');
       element.className = `part-label ${data.side}`;
-      element.ariaHidden = 'true';
+      element.href = `#${data.stop}`;
       const name = Object.assign(document.createElement('b'), { textContent: data.name });
       element.append(name, Object.assign(document.createElement('span'), { textContent: data.when }));
-      stage.append(element);
+      section.append(element);
       return { element, data, size: [0, 0] };
     });
   }
 
   measure() {
     for (const label of this.labels) label.size = [label.element.offsetWidth, label.element.offsetHeight];
+  }
+
+  /** Where to scroll so that a label can be read. */
+  positionOf(element: Element): number | null {
+    if (!this.labels.some((label) => label.element === element)) return null;
+    return startOf('experience') + mix(LABEL_SPAN[0], LABEL_SPAN[1], 0.5);
   }
 
   update(position: number, spotAt: (spot: SpotName) => Vec2, screen: Box, layout: Layout) {
@@ -36,13 +46,16 @@ export class Labels {
     this.labels.forEach(({ element, data, size }, i) => {
       const amount = bump(time, from + i * 0.05, from + 0.22 + i * 0.05, to - 0.15, to);
       element.style.opacity = amount.toFixed(3);
+      element.classList.toggle('on', amount > 0.5);
       if (!amount) return;
       const spot = spotAt(data.spot);
       if (layout.kind === 'upright') {
-        const box = nearestFree([spot[0] - size[0] / 2, spot[1] - size[1] / 2], size, layout.room, taken);
+        const thumb = THUMB * layout.em;
+        const area: Vec2 = [size[0] + thumb * 2, size[1] + thumb * 2];
+        const box = nearestFree([spot[0] - area[0] / 2, spot[1] - area[1] / 2], area, layout.room, taken);
         if (!box) return;
         taken.push(box);
-        element.style.transform = `translate(${box.left}px, ${box.top}px)`;
+        element.style.transform = `translate(${box.left + thumb}px, ${box.top + thumb}px)`;
         return;
       }
       wires.push(this.beside(element, data, size[0], spot, amount, layout));
@@ -61,7 +74,8 @@ export class Labels {
     const line = top + 12 * layout.em;
     const bend = side === 'left' ? Math.min(end + 40, x) : Math.max(end - 40, x);
     element.style.transform = `translate(${left}px, ${top}px)`;
-    return `<path pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - amount}" d="M${x} ${y}L${bend} ${line}H${end}"/><circle cx="${x}" cy="${y}" r="${2.5 * amount}"/>`;
+    const pointedAt = element.matches(':hover, :focus-visible') ? 'class="hot" ' : '';
+    return `<path ${pointedAt}pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - amount}" d="M${x} ${y}L${bend} ${line}H${end}"/><circle cx="${x}" cy="${y}" r="${2.5 * amount}"/>`;
   }
 
   /** The way the light will take, from part to part. */

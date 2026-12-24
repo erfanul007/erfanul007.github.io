@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { story as words } from '../src/content';
+import { LABELS } from '../src/scene/chapters/experience';
 import type { Story } from '../src/scene/story';
 import { landing, startOf, stopTimes } from '../src/scene/timeline';
 import { SIZES } from './sizes';
@@ -133,7 +134,7 @@ for (const [width, height] of [[1440, 836], [390, 844]]) {
     await page.addInitScript(() => sessionStorage.setItem('seen', '1'));
     await page.goto('/');
     await page.waitForSelector('.running');
-    const all = await page.locator('.bar :is(a, button), .links a, .fold > summary, #map a').evaluateAll((list) => list.filter((e) => e.checkVisibility()).map((e, i) => (e.setAttribute('data-n', `${i}`), i)));
+    const all = await page.locator('.bar :is(a, button), .links a, .part-label, .fold > summary, #map a').evaluateAll((list) => list.filter((e) => e.checkVisibility()).map((e, i) => (e.setAttribute('data-n', `${i}`), i)));
     const reached = new Set<number>();
     await page.keyboard.press('Shift');
     for (let i = 0; i < all.length + 10; i++) {
@@ -146,7 +147,7 @@ for (const [width, height] of [[1440, 836], [390, 844]]) {
         const element = document.activeElement!;
         const { outlineStyle, outlineColor } = getComputedStyle(element);
         const { top, bottom, left, right } = element.getBoundingClientRect();
-        const holder = element.closest<HTMLElement>('.text, .folds > .fold');
+        const holder = element.closest<HTMLElement>('.text, .part-label, .folds > .fold');
         return outlineStyle === 'solid' && outlineColor === 'rgb(255, 138, 76)' && top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth && (!holder || +holder.style.opacity > 0.9);
       }, null, { timeout: 8000 });
       reached.add(Number(n));
@@ -168,6 +169,32 @@ test('the address follows the story, and the back button leaves the site', async
   await page.goBack();
   expect(page.url()).toBe('about:blank');
 });
+
+for (const [width, height] of [[320, 568], [390, 844], [1440, 836]]) {
+  test(`a name on the open server leads to its stop, and back returns at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/#experience');
+    await page.waitForSelector('.running');
+    const open = startOf('experience') + 3.85;
+    for (const { name, stop } of LABELS) {
+      await page.evaluate((at) => scrollTo({ top: at * document.querySelector<HTMLElement>('#stage')!.offsetHeight, behavior: 'instant' }), open);
+      const label = page.locator('.part-label', { hasText: name });
+      await expect(label).toHaveCSS('opacity', '1');
+      const before = await page.evaluate(() => scrollY);
+      // A real click, so another name or window over this one fails the test. The parts never hang quite still.
+      const { x, y, width, height } = (await label.boundingBox())!;
+      await page.mouse.click(x + width / 2, y + height / 2);
+      await expect(page).toHaveURL(new RegExp(`#${stop}$`));
+      await expect(page.locator(`#${stop} .text`).first()).toHaveCSS('opacity', '1', { timeout: 10_000 });
+      await page.goBack();
+      await expect(label).toHaveCSS('opacity', '1', { timeout: 10_000 });
+      await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(20);
+      await expect(page).toHaveURL(/#experience$/);
+    }
+    await page.evaluate(() => (location.hash = '#dental'));
+    await expect(page.locator('#dental .text').first()).toHaveCSS('opacity', '1', { timeout: 10_000 });
+  });
+}
 
 test('a window opens from a part, closes three ways and gives the focus back', async ({ page }) => {
   await page.goto('/#dental');

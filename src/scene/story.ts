@@ -194,12 +194,18 @@ export class Story {
       if (this.settings.still) this.draw(null);
     }).observe(this.stage);
     addEventListener('pointermove', ({ clientX, clientY }) => (this.mouse = [(clientX / innerWidth) * 2 - 1, (clientY / innerHeight) * 2 - 1]), { signal });
-    addEventListener('hashchange', () => this.goTo(location.hash), { signal });
+    // The next frame writes its own stop into the address, so both events keep what the browser gave them.
+    let mark: unknown = null;
+    addEventListener('popstate', ({ state }) => (mark = state), { signal });
+    addEventListener('hashchange', ({ newURL }) => {
+      if (typeof mark === 'number') this.scrollTo(mark, 'smooth');
+      else this.goTo(new URL(newURL).hash);
+    }, { signal });
     document.addEventListener('click', (event) => this.click(event), { signal });
     this.stage.addEventListener('focusin', ({ target }) => {
       const element = target as Element;
       if (!element.matches(':focus-visible') || element.closest('.on')) return;
-      const position = this.texts.positionOf(element);
+      const position = this.labels.positionOf(element) ?? this.texts.positionOf(element);
       if (position !== null) this.scrollTo(position, 'instant');
     }, { signal });
   }
@@ -208,11 +214,18 @@ export class Story {
     const target = event.target as Element;
     const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
     const fold = target.closest('summary')?.parentElement;
+    if (link?.matches('.part-label')) this.leaveMark(link.hash);
     if (link) this.goTo(link.hash);
     else if (fold?.matches('.fold')) this.windows.open(fold as HTMLDetailsElement);
     else if (target.closest('#dock')) this.goTo('#all-jobs');
     else return;
     event.preventDefault();
+  }
+
+  /** Keeps this place in the browser's history, so the back button returns to it. */
+  private leaveMark(next: string) {
+    history.replaceState(this.scrolled, '');
+    history.pushState(null, '', next);
   }
 
   /** Follows a link inside the page: to a stop, or to a full list, which opens as a window. */
