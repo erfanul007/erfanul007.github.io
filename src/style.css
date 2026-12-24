@@ -112,8 +112,12 @@ summary::-webkit-details-marker { display: none }
   .fold > summary { grid-template-columns: minmax(0, 1fr) auto; min-height: 2.75rem }
   .fold > summary span { grid-column: 1; grid-row: 2 }
   .fold > summary::after { grid-column: 2; grid-row: 1 }
-  #map { inset: var(--bar) var(--pad) auto auto; width: 15rem; max-height: calc(100dvh - 4.5rem); padding: .625rem 1.125rem; background: var(--surface); border: 1px solid var(--line); border-radius: .625rem }
-  #map a { padding: .75rem 0 }
+  #map { inset: var(--bar) var(--pad) auto auto; width: 21rem; max-width: calc(100vw - 2 * var(--pad)); max-height: calc(100dvh - 4.5rem); padding: .625rem 1.125rem; background: var(--surface); border: 1px solid var(--line); border-radius: .625rem }
+  /* Two columns, so the map leaves most of a phone's screen free. */
+  #map > ol { columns: 2; column-gap: 1.25rem }
+  #map > ol > li:nth-child(3) { break-before: column }
+  /* Seven rows fit a phone on its side without scrolling. */
+  #map a { display: flex; align-items: center; min-height: min(2.75rem, (100dvh - 6.5rem) / 7); padding: 0 }
   .links > *, .job summary { min-height: 2.75rem }
   .job summary { display: flex; align-items: center }
   /* A taller target for a thumb, without moving the lines apart. */

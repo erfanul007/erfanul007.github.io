@@ -185,3 +185,14 @@ test('links to other sites and the resume open in a new tab, and no other link d
     .map((a) => a.href));
   expect(wrong).toEqual([]);
 });
+
+for (const [width, height] of [[390, 844], [320, 568], [844, 390]]) {
+  test(`the map leaves room for the page and needs no scrolling at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.locator('.open-map').click();
+    const map = await page.locator('#map').evaluate((e: HTMLElement) => ({ share: (e.offsetWidth * e.offsetHeight) / (innerWidth * innerHeight), hidden: e.scrollHeight - e.clientHeight }));
+    expect(map.share).toBeLessThan(0.6);
+    expect(map.hidden).toBeLessThanOrEqual(0);
+  });
+}

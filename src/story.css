@@ -1,6 +1,13 @@
 /* The story: the page's own texts over the scene. The class is on the root while it runs. */
 
-.story { --pad: max(clamp(1.25rem, 4.4vw, 4rem), (100vw - 110rem) / 2) }
+.story { --pad: max(clamp(1.25rem, 4.4vw, 4rem), (100vw - 110rem) / 2); --panel: var(--surface); --frost: none; --haze: none }
+/* Smoked glass, like the door of a rack. It darkens what is behind, so the words stay readable over a white label. */
+@supports (backdrop-filter: blur(1px)) {
+  .story { --panel: rgb(18 21 23 / .72); --frost: blur(1.125rem) brightness(.6); --haze: blur(.5rem) }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .story { --panel: var(--surface); --frost: none; --haze: none }
+}
 /* The scene places these, or the plain page has no use for them. */
 #scene, #wires, #lead, #dock, #terminal, .pointer, .part-label { display: none }
 .story #start img { display: none }
@@ -91,7 +98,9 @@
 
 .dialog { width: min(36rem, 100vw - 1.5rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: .375rem; background: var(--surface); color: var(--ink); overscroll-behavior: contain }
 .dialog[open] { display: flex; flex-direction: column; animation: slit .42s cubic-bezier(.6, 0, .15, 1) }
-.dialog::backdrop { background: rgb(0 0 0 / .6) }
+/* The scene goes out of focus, so its words do not compete with the ones in the window. */
+.dialog::backdrop { background: rgb(0 0 0 / .5); backdrop-filter: var(--haze); animation: haze .3s ease-out }
+@keyframes haze { from { background: transparent; backdrop-filter: blur(0) } }
 /* Its colours are read by the script: ground, lit dots and unlit dots. */
 .dialog canvas { flex: none; display: block; width: 100%; background: #090b0c; color: var(--ink); border-bottom: 1px solid #1b2023 }
 .window { overflow: auto; padding: 1.375rem 1.625rem 0 }
@@ -134,7 +143,7 @@
   .story #map .checked a::after { background: var(--up) }
   .story #map a[aria-current] { color: var(--ink) }
   .story #map a[aria-current=location]::after { height: .1875rem; background: var(--hot) }
-  .story #map:is(:hover, :focus-within) { width: 12.5rem; padding: .875rem 1rem; border-color: var(--line); background: var(--surface) }
+  .story #map:is(:hover, :focus-within) { width: 12.5rem; padding: .875rem 1rem; border-color: var(--line); background: var(--panel); backdrop-filter: var(--frost) }
   /* Closed, only the marks show. The names keep their place for a screen reader. */
   .story #map:not(:hover, :focus-within) a { font-size: 0; gap: 0 }
   .boot #map { visibility: hidden }
@@ -156,7 +165,7 @@
   .story #offer { bottom: 4.25rem }
   .open-map b { font-weight: 500; color: var(--ink) }
   .open-map b:empty + span { margin: auto }
-  .story #map { inset: auto .75rem 4.25rem; width: auto; max-height: calc(100dvh - 8.5rem) }
+  .story #map { inset: auto .75rem 4.25rem; width: auto; max-width: none; max-height: calc(100dvh - 8.5rem); background: var(--panel); backdrop-filter: var(--frost) }
   .story #map a[aria-current=location] { color: var(--hot) }
   .story #map .checked a::after { content: ''; display: inline-block; width: .5rem; height: .1875rem; margin-left: .625rem; vertical-align: middle; background: var(--up) }
   .boot .open-map { visibility: hidden }
@@ -182,7 +191,7 @@
   .story .part-label { padding: 0; border: 0; background: none }
   .story .part-label span { display: block }
   .story .open-map { left: auto; right: .75rem; bottom: .625rem; width: 12rem; height: 2.75rem; font-size: .875rem }
-  .story #map { left: auto; bottom: 3.75rem; width: 15rem; max-height: calc(100dvh - 5rem) }
+  .story #map { left: auto; bottom: 3.75rem; width: 21rem; max-height: calc(100dvh - 5rem) }
   #terminal { padding-top: 3.25rem; line-height: 1.35 }
   #terminal li { margin-bottom: .2rem }
   #terminal li:nth-child(2), #terminal .say { margin-bottom: .4rem }
