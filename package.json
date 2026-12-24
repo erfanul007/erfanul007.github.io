@@ -6,13 +6,14 @@
   "homepage": "https://erfanul.com/",
   "scripts": {
     "dev": "astro dev",
-    "build": "tsc && astro build",
+    "build": "astro check && astro build",
     "lint": "eslint .",
     "preview": "astro preview",
     "test": "playwright test --project=chromium --project=firefox --project=webkit",
     "test:links": "playwright test --project=links"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "eslint": "^10.17.0",
