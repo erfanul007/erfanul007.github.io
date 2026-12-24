@@ -3,7 +3,7 @@
 type Props = { name: string; title?: string; id?: string };
 const { name, title, id } = Astro.props;
 ---
-<details class="fold">
+<details class="fold" data-name={name}>
   <summary><b>{name}</b>{title && <> <span>{title}</span></>}</summary>
   <div id={id} class="in" role={id && 'group'} aria-label={id && name}>
     <slot />

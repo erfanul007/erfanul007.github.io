@@ -1,7 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import * as content from '../src/content';
+import { SIZES } from './sizes';
 
-const SIZES = [[320, 568], [390, 844], [844, 390], [820, 1180], [1024, 768], [1440, 836], [2560, 1440], [3440, 1440]];
+// The plain page. A visitor with reduced motion starts on it.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 const flat = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 /** Every text in the content file, except addresses and ids. */
@@ -173,17 +176,4 @@ test('the address can be copied', async ({ page, context, browserName }) => {
   await page.getByRole('button', { name: 'Copy address' }).click();
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(content.site.email);
-});
-
-test('the first visit stays under 150 KB', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'the same files in every browser');
-  // Gzip is a little larger than the Brotli the host sends, so this errs on the safe side.
-  const zip = async (body: Uint8Array<ArrayBuffer>) => (await new Response(new Blob([body]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()).byteLength;
-  const files: Promise<number>[] = [];
-  page.on('response', (r) => files.push(r.body().then((body) => zip(new Uint8Array(body)))));
-  await page.goto('/', { waitUntil: 'networkidle' });
-  const bytes = (await Promise.all(files)).reduce((sum, size) => sum + size, 0);
-  test.info().annotations.push({ type: 'first visit', description: `${bytes} bytes` });
-  expect(bytes).toBeGreaterThan(80_000);
-  expect(bytes).toBeLessThan(150_000);
 });

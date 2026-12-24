@@ -3,8 +3,10 @@ import Fold from '../components/Fold.astro';
 import Links from '../components/Links.astro';
 import Rows from '../components/Rows.astro';
 import Stop from '../components/Stop.astro';
-import { jobs, mapName, projects, site, skills, start, stops } from '../content';
+import Stage from '../components/Stage.astro';
+import { jobs, mapName, projects, site, skills, start, stops, story } from '../content';
 import Page from '../layouts/Page.astro';
+import { LENGTH } from '../scene/timeline';
 
 const person = {
   '@context': 'https://schema.org',
@@ -21,15 +23,30 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
 ---
 <Page title={site.title} description={site.description} path="/">
   <script type="application/ld+json" is:inline slot="head" set:html={JSON.stringify(person)} />
-  <button slot="bar" type="button" popovertarget="map">{mapName}</button>
-  <div class="page">
+  <script is:inline slot="head">
+    // Runs before the first paint, so neither way to read the site flashes up in the other.
+    try {
+      if (window.WebGL2RenderingContext && !sessionStorage.plain && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('story', ...(sessionStorage.seen || location.hash ? [] : ['boot']));
+      }
+    } catch {
+      // A browser that blocks storage gets the plain page.
+    }
+  </script>
+  <button slot="bar" id="mode" type="button" hidden>{story.name}</button>
+  <button slot="bar" class="open-map" type="button" popovertarget="map"><b id="here"></b><span>{mapName}</span></button>
+  <div id="track" style={`--screens: ${LENGTH}`}><div id="stage" class="page">
+    <Stage />
     <main>
       <section id="start">
-        <h1>{site.name}</h1>
-        <p class="role">{site.role} ({site.focus})</p>
-        <p class="lead">{start.lead}</p>
-        <Rows rows={start.rows} />
-        <Links links={start.links} />
+        <div class="text">
+          <h1>{site.name}</h1>
+          <p class="role">{site.role} ({site.focus})</p>
+          <p class="lead">{start.lead}</p>
+          <Rows rows={start.rows} />
+          <Links links={start.links} />
+        </div>
+        <img src="/rack.webp" width="1200" height="800" loading="lazy" alt={story.picture} />
       </section>
       {
         stops.map((stop) => (
@@ -84,8 +101,16 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
         ))}
       </ol>
     </nav>
-  </div>
+    <p id="offer" hidden>{story.slow} <button type="button">{story.plain}</button></p>
+  </div></div>
+  <dialog id="window" class="dialog">
+    <canvas aria-hidden="true"></canvas>
+    <div class="window"></div>
+    <button type="button" class="close">{story.close}</button>
+  </dialog>
   <script>
+    import '../story-mode';
+
     // On a phone the map is a popover, and following a link does not close one.
     const map = document.querySelector<HTMLElement>('#map')!;
     map.addEventListener('click', (e) => (e.target as Element).closest('a') && map.matches(':popover-open') && map.hidePopover());

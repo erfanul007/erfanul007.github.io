@@ -1,0 +1,256 @@
+import { expect, test, type Page } from '@playwright/test';
+import { story as words } from '../src/content';
+import type { Story } from '../src/scene/story';
+import { landing, startOf, stopTimes } from '../src/scene/timeline';
+import { SIZES } from './sizes';
+
+type StoryWindow = typeof globalThis & { story: Story };
+
+/** Opens the story with every loop and settling frozen. The test sets the position itself. */
+async function openStill(page: Page, width = 1440, height = 836) {
+  await page.setViewportSize({ width, height });
+  await page.goto('/?still');
+  await page.waitForFunction(() => 'story' in window);
+}
+const goTo = (page: Page, position: number) => page.evaluate((at) => void (globalThis as StoryWindow).story.inspect(at), position);
+
+test.describe('motion', () => {
+  test.skip(({ browserName }) => browserName !== 'chromium', 'one renderer is enough to test the timeline');
+  // The layout stays the same with fewer pixels, and thousands of pictures fit into memory.
+  test.use({ deviceScaleFactor: 0.25 });
+  test.setTimeout(120_000);
+
+  for (const [width, height] of [[1440, 836], [390, 844]]) {
+    test(`nothing jumps, and both directions look the same at ${width}x${height}`, async ({ page }) => {
+      await openStill(page, width, height);
+      const steps = Math.round(startOf('bid') * 100);
+      const { fast, different } = await page.evaluate(({ width, height, steps }) => {
+        const LIMIT = 0.03;
+        const { story } = globalThis as StoryWindow;
+        // A graphics chip gives a handful of other pixels when it draws the same picture twice.
+        const same = (a: Uint8Array, b: Uint8Array) => a.reduce((count, value, i) => count + (Math.abs(value - b[i]) > 24 ? 1 : 0), 0) < 30;
+        const visible = ([x, y]: number[]) => x > 0 && x < width && y > 0 && y < height;
+        const buttons = () => [...document.querySelectorAll<HTMLElement>('.folds > .fold.on')].map((fold) => {
+          const { left, top } = fold.getBoundingClientRect();
+          return { name: fold.dataset.name!, at: [left, top] };
+        });
+        const pictures: Uint8Array[] = [];
+        const fast: string[] = [];
+        let before = new Map<string, number[]>();
+        for (let i = 0; i <= steps; i++) {
+          const { parts, picture } = story.inspect(i / 100);
+          pictures.push(picture.pixels);
+          const now = new Map<string, number[]>([...parts, ...buttons()].map(({ name, at }) => [name, at]));
+          for (const [name, [x, y]] of now) {
+            const last = before.get(name);
+            if (!last || !visible(last) || !visible([x, y])) continue;
+            const moved = Math.hypot(x - last[0], y - last[1]) / height;
+            if (moved > LIMIT) fast.push(`${name} moves ${(moved * 100).toFixed(1)}% at ${i / 100}`);
+          }
+          before = now;
+        }
+        const different: number[] = [];
+        for (let i = steps; i >= 0; i--) if (!same(story.inspect(i / 100).picture.pixels, pictures[i])) different.push(i / 100);
+        return { fast, different };
+      }, { width, height, steps });
+      expect(fast).toEqual([]);
+      expect(different).toEqual([]);
+    });
+  }
+
+  test('each text stands still long enough to read', async ({ page }) => {
+    await openStill(page, 390, 844);
+    const short = await page.evaluate((stops) => {
+      const { story } = globalThis as StoryWindow;
+      return stops.flatMap(({ id, texts }) => [...document.querySelectorAll<HTMLElement>(`#${id} .text`)].flatMap((text, i) => {
+        const [from, to] = texts[i];
+        const still = [];
+        for (let at = Math.max(0, from - 0.5); at < to + 0.5; at += 0.02) {
+          story.inspect(at);
+          if (text.style.opacity === '1') still.push(text.style.transform);
+        }
+        const long = still.length * 0.02;
+        const needed = text.querySelector('.rows') ? 0.6 : 0.4;
+        return long >= needed && new Set(still).size === 1 ? [] : [`${id} ${i}: ${long}`];
+      }));
+    }, stopTimes);
+    expect(short).toEqual([]);
+  });
+});
+
+for (const [width, height] of SIZES) {
+  test(`nothing covers a text at any stop at ${width}x${height}`, async ({ page }) => {
+    await openStill(page, width, height);
+    const moments = stopTimes.flatMap((stop) => [landing(stop), ...stop.texts.flatMap(([from, to]) => [Math.max(0, from), (Math.max(0, from) + to) / 2, to])]);
+    const hits: string[] = [];
+    for (const position of [...moments, 5.2]) {
+      await goTo(page, position);
+      hits.push(...(await page.evaluate((position) => {
+        const seen = (element: Element) => {
+          const { opacity, visibility, display } = getComputedStyle(element);
+          return +opacity > 0.05 && visibility !== 'hidden' && display !== 'none' && element.getClientRects().length > 0;
+        };
+        const boxes: { name: string; box: DOMRect; words: boolean }[] = [];
+        const add = (selector: string, words = false) => {
+          for (const element of document.querySelectorAll(selector)) {
+            if (seen(element)) boxes.push({ name: `${selector} ${element.textContent!.trim().slice(0, 24)}`, box: element.getBoundingClientRect(), words });
+          }
+        };
+        document.querySelectorAll('.text').forEach((text) => {
+          if (!seen(text)) return;
+          text.querySelectorAll(':is(h1, h2, h3, p, dt, dd, .links > *, summary)').forEach((element) => {
+            if (!element.closest('.in') && element.getClientRects().length) boxes.push({ name: element.textContent!.trim().slice(0, 24), box: element.getBoundingClientRect(), words: true });
+          });
+        });
+        add('.bar a', true);
+        add('.bar button', true);
+        add('#dock');
+        add('.folds > .fold');
+        add('.part-label', true);
+        document.querySelectorAll('.pointer').forEach((pointer) => {
+          const tag = pointer.querySelector('span')!;
+          if (seen(pointer) && seen(tag)) boxes.push({ name: `pointer ${tag.textContent}`, box: tag.getBoundingClientRect(), words: true });
+        });
+        if (getComputedStyle(document.querySelector('.open-map')!).display === 'none') add('#map', true);
+        const out = boxes.filter(({ box, words }) => words && (box.left < 0 || box.right > innerWidth + 0.5 || box.top < 0 || box.bottom > innerHeight + 0.5)).map(({ name }) => `${position} outside: ${name}`);
+        boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => {
+          const x = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
+          const y = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
+          if (x > 1 && y > 1) out.push(`${position}: ${a.name} / ${b.name}`);
+        }));
+        return out;
+      }, position)));
+    }
+    expect(hits).toEqual([]);
+  });
+}
+
+for (const [width, height] of [[1440, 836], [390, 844]]) {
+  test(`the keyboard reaches everything in the story at ${width}x${height}`, async ({ page, browserName }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => sessionStorage.setItem('seen', '1'));
+    await page.goto('/');
+    await page.waitForSelector('.running');
+    const all = await page.locator('.bar :is(a, button), .links a, .fold > summary, #map a').evaluateAll((list) => list.filter((e) => e.checkVisibility()).map((e, i) => (e.setAttribute('data-n', `${i}`), i)));
+    const reached = new Set<number>();
+    await page.keyboard.press('Shift');
+    for (let i = 0; i < all.length + 10; i++) {
+      // Safari needs Option for links unless the reader turned them on.
+      await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+      const n = await page.evaluate(() => (document.activeElement as HTMLElement).dataset.n);
+      if (n === undefined) continue;
+      // The story scrolls to the stop first, and then the text appears.
+      await page.waitForFunction(() => {
+        const element = document.activeElement!;
+        const { outlineStyle, outlineColor } = getComputedStyle(element);
+        const { top, bottom, left, right } = element.getBoundingClientRect();
+        const holder = element.closest<HTMLElement>('.text, .folds > .fold');
+        return outlineStyle === 'solid' && outlineColor === 'rgb(255, 138, 76)' && top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth && (!holder || +holder.style.opacity > 0.9);
+      }, null, { timeout: 8000 });
+      reached.add(Number(n));
+    }
+    expect(all.filter((n) => !reached.has(n))).toEqual([]);
+  });
+}
+
+test('the address follows the story, and the back button leaves the site', async ({ page }) => {
+  await page.goto('about:blank');
+  await page.goto('/#experience');
+  await page.waitForSelector('.running');
+  await page.locator('#map a[href="#dental"]').dispatchEvent('click');
+  await expect(page).toHaveURL(/#dental$/);
+  await expect(page.getByRole('heading', { name: 'One sign-in for 100,000+ users' })).toBeInViewport();
+  await expect(page.locator('#map a[href="#dental"]')).toHaveAttribute('aria-current', 'location');
+  await page.locator('#map a[href="#contact"]').dispatchEvent('click');
+  await expect(page).toHaveURL(/#contact$/, { timeout: 10_000 });
+  await page.goBack();
+  expect(page.url()).toBe('about:blank');
+});
+
+test('a window opens from a part, closes three ways and gives the focus back', async ({ page }) => {
+  await page.goto('/#dental');
+  await page.waitForSelector('.running');
+  const button = page.locator('summary', { hasText: 'Migration' });
+  const dialog = page.getByRole('dialog', { name: 'Migration' });
+  const closes = [
+    () => dialog.getByRole('button', { name: words.close }).click(),
+    () => page.keyboard.press('Escape'),
+    () => page.mouse.click(5, 400),
+  ];
+  for (const close of closes) {
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByText('The move prepared the platform for Azure.')).toBeVisible();
+    await close();
+    await expect(dialog).toBeHidden();
+    await expect(button).toBeFocused();
+  }
+  await expect(page.locator('#dental .folds .in')).toHaveCount(2);
+});
+
+test('the full job list opens from its button and from the screen', async ({ page }) => {
+  await page.goto('/#experience');
+  await page.waitForSelector('.running');
+  const dialog = page.getByRole('dialog', { name: 'All my jobs' });
+  for (const button of ['#experience summary >> nth=0', '#dock']) {
+    // The screen never hangs quite still, so the test clicks it without waiting for that.
+    await page.locator(button).click({ force: true });
+    await expect(dialog.getByText('Senior Software Engineer (Backend)')).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('the header button switches to the plain page and back, and the choice lasts', async ({ page }) => {
+  await page.goto('/#dental');
+  await page.waitForSelector('.running');
+  await page.getByRole('button', { name: words.plain }).click();
+  await expect(page.getByRole('heading', { name: 'One sign-in for 100,000+ users' })).toBeInViewport();
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveClass(/story/);
+  await expect(page.locator('#start img')).toBeAttached();
+  await page.locator('#dental').scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: words.name, exact: true }).click();
+  await expect(page.locator('html')).toHaveClass(/running/);
+});
+
+test('the terminal shows once, and any key skips it', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/boot/);
+  await page.keyboard.press('a');
+  await expect(page.locator('html')).toHaveClass(/running/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveClass(/boot/);
+});
+
+test('when the scene does not load, the plain page appears after six seconds at the latest', async ({ page }) => {
+  await page.route('**/story.*.js', () => {});
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('html')).not.toHaveClass(/story/, { timeout: 7000 });
+  await expect(page.getByRole('link', { name: 'Email me' }).first()).toBeInViewport();
+});
+
+test('a browser without WebGL gets the plain page', async ({ page }) => {
+  await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveClass(/story/);
+  await expect(page.locator('#mode')).toBeHidden();
+});
+
+test('the first visit stays under 200 KB, and its code and styles under 65 KB', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'the same files in every browser');
+  // Gzip is a little larger than the Brotli the host sends, so this errs on the safe side.
+  const zip = async (body: Uint8Array<ArrayBuffer>) => (await new Response(new Blob([body]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()).byteLength;
+  const files: Promise<{ url: string; size: number }>[] = [];
+  page.on('response', (r) => files.push(r.body().then(async (body) => ({ url: r.url(), size: await zip(new Uint8Array(body)) }))));
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.running');
+  const sum = (list: { size: number }[]) => list.reduce((total, { size }) => total + size, 0);
+  const loaded = await Promise.all(files);
+  const [bytes, code] = [sum(loaded), sum(loaded.filter(({ url }) => /\.(js|css)$/.test(url)))];
+  test.info().annotations.push({ type: 'first visit', description: `${bytes} bytes, code and styles ${code}` });
+  expect(bytes).toBeGreaterThan(80_000);
+  expect(bytes).toBeLessThan(200_000);
+  expect(code).toBeLessThan(65_000);
+});

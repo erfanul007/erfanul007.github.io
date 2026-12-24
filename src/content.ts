@@ -419,6 +419,18 @@ export const stops: Stop[] = [
   },
 ];
 
+/** The words around the story itself. */
+export const story = {
+  /** Names of the two ways to read the site, on the button in the header. */
+  name: 'Story',
+  plain: 'Plain page',
+  command: 'start erfanul.com',
+  skip: 'Tap or press any key to skip',
+  invitation: 'Scroll to open',
+  close: 'Close',
+  slow: 'Is this running slowly on your device?',
+  picture: 'Drawing of a server rack with a dot screen, a patch panel and four servers',
+};
 export const mapName = 'Map';
 export const copyButton = { text: 'Copy address', done: 'Copied' };
 

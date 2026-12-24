@@ -9,14 +9,17 @@ const { id, parent, label, title, lead, rows, more = [], links, windows = [] } =
 const Heading = parent ? 'h3' : 'h2';
 ---
 <section id={id} class:list={['stop', { sub: parent }]}>
-  <p class="label">{label}</p>
-  <Heading>{title}</Heading>
-  {lead && <p class="lead">{lead}</p>}
-  {rows && <Rows rows={rows} />}
-  {links && <Links links={links} copy={id === 'contact'} />}
+  <div class="text">
+    <p class="label">{label}</p>
+    <Heading>{title}</Heading>
+    {lead && <p class="lead">{lead}</p>}
+    {rows && <Rows rows={rows} />}
+    {links && <Links links={links} copy={id === 'contact'} />}
+    <slot />
+  </div>
   {
     more.map((block) => (
-      <div class="more">
+      <div class="text more">
         <p class="label">{block.label}</p>
         <Heading>{block.title}</Heading>
         <p class="lead">{block.lead}</p>
@@ -29,5 +32,4 @@ const Heading = parent ? 'h3' : 'h2';
       {windows.map((w) => <Fold name={w.name} title={w.title}><Rows rows={w.rows} /></Fold>)}
     </div>
   )}
-  <slot />
 </section>

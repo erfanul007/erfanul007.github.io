@@ -1,0 +1,142 @@
+import type { Layout } from './layout';
+import { bump, clamp, mix, ramp, type Vec2, type Vec3 } from './math';
+import { startOf, timeIn } from './timeline';
+import { CLOSING } from './chapters/closing';
+
+/** A spring that pulls a value to its target. */
+class Spring {
+  value = 0;
+  private speed = 0;
+  constructor(
+    private readonly stiffness: number,
+    private readonly damping: number,
+  ) {}
+  follow(target: number, dt: number) {
+    this.speed += ((target - this.value) * this.stiffness - this.speed * this.damping) * dt;
+    this.value += this.speed * dt;
+  }
+  rest(target = 0) {
+    this.value = target;
+    this.speed = 0;
+  }
+}
+
+const TOP = { wide: 69, upright: 59, lying: 58 };
+const WIDTH = { wide: 256, upright: 192, lying: 192, small: 120 };
+const LEAVES_SEAT: Vec2 = [1, 1.65];
+
+export type Hold = { at: Vec2; heavy: boolean; name: string };
+
+/** The dot screen on its lead. It hangs in the corner, swings with the scroll and leans against a weight. */
+export class HangingScreen {
+  private readonly x = new Spring(50, 8);
+  private readonly y = new Spring(60, 7);
+  private readonly tip = new Spring(50, 6);
+  private readonly sagX = new Spring(60, 7);
+  private readonly sagY = new Spring(60, 7);
+  private pull = 0;
+  /** What the gripper holds, and how far it still is from it after a change. */
+  private held: { name: string; behind: Vec2 } | null = null;
+  private end: Vec2 | null = null;
+  private readonly svg: SVGSVGElement;
+
+  constructor(svg: SVGSVGElement) {
+    this.svg = svg;
+  }
+
+  /** 0 in its seat in the rack, 1 in the corner of the window. */
+  static away(position: number) {
+    return ramp(position, ...LEAVES_SEAT) * (1 - ramp(timeIn('closing', position), ...CLOSING.screenHome));
+  }
+
+  /** Middle and half size on the page, in CSS pixels. */
+  dock(position: number, { kind, small, width, margin, em }: Layout, startHeight: number): [number, number, number, number] {
+    const w = (small ? WIDTH.small : WIDTH[kind]) * em;
+    const top = TOP[kind] * em;
+    const right = kind === 'upright' ? 13 * em : margin + 1;
+    // In an upright window the start text is at the top, so the screen waits below it.
+    const below = kind === 'upright' ? Math.max(0, startHeight + 14 - top) * (1 - ramp(position, 0.5, 1.2)) : 0;
+    return [width - right - w / 2 + this.x.value, top + below + w / 4 + this.y.value, w / 2, w / 4];
+  }
+
+  tilt(mouse: Vec2): Vec3 {
+    return [this.tip.value + mouse[1] * 0.1, 0.24 + mouse[0] * 0.14 + this.pull * 0.12, -0.012 + this.tip.value * 0.08 - this.pull * 0.035];
+  }
+
+  swing(speed: number, seconds: number, dt: number) {
+    const push = Math.tanh(speed * 2.2);
+    this.y.follow(-push * 20 + Math.sin(seconds * 1.1) * 3.5, dt);
+    this.tip.follow(push * 0.42, dt);
+  }
+
+  /** Takes every swing out, for a still picture. */
+  still() {
+    [this.x, this.y, this.tip].forEach((spring) => spring.rest());
+    this.pull = 0;
+    this.end = this.held = null;
+  }
+
+  /** Draws the lead from the screen to what it holds. `dt` null means at once. */
+  drawLead(position: number, dock: number[], hold: Hold | null, layout: Layout, dt: number | null) {
+    const letsGo = startOf('closing') + CLOSING.push[1];
+    const shown = hold ? bump(position, 1.4, 1.65, letsGo - 0.1, letsGo + 0.2) : 0;
+    this.svg.style.opacity = shown.toFixed(3);
+    const heavy = hold?.heavy ? 1 : 0;
+    this.pull = dt === null ? heavy : this.pull + (heavy - this.pull) * (1 - Math.exp(-dt * 6));
+    if (!hold || !shown) {
+      this.end = this.held = null;
+      if (dt !== null) this.x.follow(0, dt);
+      return;
+    }
+    const end = this.reachFor(hold, dt);
+    const from = leadStart(dock, end);
+    const lean = ((from[0] - end[0]) / (Math.hypot(from[0] - end[0], from[1] - end[1]) || 1)) * (layout.kind === 'upright' ? 0 : 26) * this.pull;
+    const middle = this.sag(from, end, dt);
+    if (dt === null) this.x.rest(0);
+    else this.x.follow(lean, dt);
+
+    const point = ([x, y]: Vec2) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    const line = `M${point(end)}Q${point(middle)} ${point(from)}`;
+    this.svg.querySelectorAll('path').forEach((path) => path.setAttribute('d', line));
+    const gripper = this.svg.querySelector('g')!;
+    const angle = (Math.atan2(end[1] - middle[1], end[0] - middle[0]) * 180) / Math.PI - 90;
+    const size = (layout.kind === 'upright' ? 0.5 + 0.6 * this.pull : 0.6 + 0.9 * this.pull) * layout.em;
+    gripper.classList.toggle('closed', hold.heavy);
+    gripper.setAttribute('transform', `translate(${point(end)}) rotate(${angle.toFixed(1)}) scale(${size.toFixed(2)})`);
+  }
+
+  /** The gripper lets go of one thing and swings over to the next. */
+  private reachFor({ at, name }: Hold, dt: number | null): Vec2 {
+    if (this.held?.name !== name) {
+      const behind: Vec2 = this.end && dt !== null ? [this.end[0] - at[0], this.end[1] - at[1]] : [0, 0];
+      this.held = { name, behind };
+    }
+    const left = dt === null ? 0 : Math.exp(-dt * 6);
+    const behind = this.held.behind.map((v) => v * left) as Vec2;
+    this.held = { name, behind };
+    return (this.end = [at[0] + behind[0], at[1] + behind[1]]);
+  }
+
+  /** The lowest point of the lead. It hangs slack at rest and goes tight under load. */
+  private sag(from: Vec2, end: Vec2, dt: number | null): Vec2 {
+    const drop = Math.min(190, 60 + Math.abs(from[0] - end[0]) * 0.16) * (1 - 0.8 * this.pull);
+    const x = (from[0] + end[0]) / 2;
+    const y = mix(Math.max(from[1], end[1]), (from[1] + end[1]) / 2, this.pull) + drop * 0.5;
+    const fresh = this.sagX.value === 0 && this.sagY.value === 0;
+    if (dt === null || fresh) {
+      this.sagX.rest(x);
+      this.sagY.rest(y);
+    } else {
+      this.sagX.follow(x, dt);
+      this.sagY.follow(y, dt);
+    }
+    return [this.sagX.value, this.sagY.value];
+  }
+}
+
+/** Where the lead leaves the screen: from its lower or left edge, towards the part. */
+function leadStart([x, y, w, h]: number[], end: Vec2): Vec2 {
+  const down = clamp((end[1] - y) / h, -1, 1);
+  const across = Math.abs(down);
+  return [x - w * (1 - 0.3 * across) - 8 * (1 - across), y + (h + 8) * down];
+}

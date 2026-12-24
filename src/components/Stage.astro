@@ -1,0 +1,23 @@
+---
+import { jobs, site, story } from '../content';
+// The scene and everything drawn over it. All of it is decoration, and every fact in it is in the page text.
+---
+<canvas id="scene" aria-hidden="true"></canvas>
+<svg id="wires" aria-hidden="true"></svg>
+<svg id="lead" aria-hidden="true">
+  <path /><path /><path />
+  <g>
+    <rect x="-3.5" y="-9" width="7" height="8" rx="1.5" />
+    <rect x="-11" y="-2" width="22" height="5" rx="1.5" />
+    <rect class="left" x="-11" y="2" width="4" height="8" rx="1" />
+    <rect class="right" x="7" y="2" width="4" height="8" rx="1" />
+  </g>
+</svg>
+<div id="dock" aria-hidden="true" hidden><span>{jobs.name}</span></div>
+<div id="terminal" aria-hidden="true">
+  <ol>
+    <li class="say">{story.command}</li>
+    <li>{site.name}, {site.role} ({site.focus})</li>
+  </ol>
+  <p><span>{story.skip}</span><output>0%</output></p>
+</div>

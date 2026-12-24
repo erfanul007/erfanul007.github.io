@@ -11,6 +11,8 @@
   --soft: #9aa3a6;
   --line: #2a3033;
   --hot: #ff8a4c;
+  --up: #5fd39a;
+  --bad: #ff5a5f;
   --mono: 'B612 Mono', monospace;
   --pad: clamp(1.25rem, 4.4vw, 4rem);
   --bar: 3.25rem;
@@ -31,18 +33,21 @@ ol, ul { list-style: none; padding: 0 }
 h1, h2, h3 { font-weight: 600; line-height: 1.2; text-wrap: balance }
 h1 { font-size: 2.2rem; letter-spacing: -.025em }
 h2, h3 { font-size: 1.65rem; letter-spacing: -.02em }
-.label { font: 400 .75rem/1.5 var(--mono); color: var(--soft) }
+.label { font: 400 .75rem/1.5 var(--mono); color: var(--soft); text-wrap: balance }
 .lead { color: var(--soft); font-size: 1.0625rem; text-wrap: pretty }
 
 .bar { position: sticky; top: 0; z-index: 1; height: var(--bar); padding: 0 calc(max(0px, (100% - 72rem) / 2) + var(--pad)); display: flex; align-items: center; justify-content: space-between; background: var(--ground); border-bottom: 1px solid var(--line) }
 .bar a { padding: .75rem 0; text-decoration: none; font-weight: 500 }
+.bar > * { flex: none }
+.bar a:first-child { flex: 0 1 auto; min-width: 0; margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .bar a:last-child { padding: 1rem 0; font: 400 .75rem var(--mono); color: var(--soft) }
-.bar button { all: unset; margin-left: auto; margin-right: 1.25rem; padding: 1rem .25rem; font: 400 .75rem var(--mono); color: var(--soft); cursor: pointer }
+.bar button { all: unset; margin-right: 1.25rem; padding: 1rem .25rem; font: 400 .75rem var(--mono); color: var(--soft); cursor: pointer }
 .bar button:focus-visible { outline: 2px solid var(--hot) }
 .bar :is(a, button):hover { color: var(--hot) }
 
 .page { display: grid; grid-template-columns: minmax(0, 44rem) 11rem; justify-content: space-between; gap: 4rem; max-width: 72rem; margin: auto; padding: 0 var(--pad) }
 #start { padding: 4.5rem 0 4rem }
+#start img { display: block; width: 100%; height: auto; margin-top: 2.5rem; border: 1px solid var(--line); border-radius: .4375rem }
 .role { font-size: 1.0625rem; margin: .375rem 0 1.1rem }
 .stop { padding: 3.5rem 0; border-top: 1px solid var(--line) }
 .stop :is(h2, h3) { margin: .5rem 0 .625rem }
@@ -125,6 +130,6 @@ summary::-webkit-details-marker { display: none }
   #start .links { margin-top: .75rem }
 }
 @media (min-width: 801px) and (min-height: 521px) and (orientation: landscape) {
-  .bar button { display: none }
+  .bar .open-map { display: none }
   #map { display: block; position: sticky; inset: var(--bar) auto auto; align-self: start; width: auto; padding: 4.5rem 0 2rem }
 }

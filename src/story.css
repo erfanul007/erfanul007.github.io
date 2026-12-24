@@ -1,0 +1,167 @@
+/* The story: the page's own texts over the scene. The class is on the root while it runs. */
+
+.story { --pad: max(clamp(1.25rem, 4.4vw, 4rem), (100vw - 110rem) / 2) }
+/* The scene places these, or the plain page has no use for them. */
+#scene, #wires, #lead, #dock, #terminal, .pointer, .part-label { display: none }
+.story #start img { display: none }
+
+.story .bar { position: fixed; inset: 0 0 auto; z-index: 10; padding: 0 var(--pad); background: none; border: 0 }
+.story #track { height: calc(var(--screens) * 100svh + 100lvh) }
+/* A phone hides its address bar while scrolling. The layout keeps the small height, and only the picture goes on below it. */
+.story #stage { display: block; position: sticky; top: 0; height: 100svh; max-width: none; margin: 0; padding: 0; overflow-x: clip }
+.story :is(#scene, #lead, #wires) { display: block; position: absolute; inset: 0 auto auto 0; width: 100%; height: 100lvh; pointer-events: none }
+
+.story :is(#start, .stop) { padding: 0; border: 0 }
+.story .text { position: absolute; left: var(--pad); top: 50%; z-index: 2; width: min(28.75rem, 36vw); margin: 0; opacity: 0; pointer-events: none }
+.story .text.on { pointer-events: auto }
+/* A soft dark ground behind the words, so a bright part never runs into them. */
+.story .text::before { content: ''; position: absolute; z-index: -1; inset: -3rem -3rem -3rem calc(var(--pad) * -1); background: linear-gradient(90deg, var(--ground) 70%, transparent); opacity: .82; mask: linear-gradient(transparent, #000 3rem calc(100% - 3rem), transparent) }
+/* Until the scene is ready the words stand there alone. */
+.story:not(.running) #start .text, .story:not(.running) section:target > .text:first-child { opacity: 1; transform: translateY(-50%) }
+.story:not(.running):has(section:target) #start .text { opacity: 0 }
+
+/* The full lists are buttons in the text, and the windows are buttons on the parts. */
+.story .fold { border: 0; background: none }
+.story .text > .fold { margin-top: .75rem }
+.story .fold > summary { display: flex; align-items: center; width: max-content; min-height: 2.75rem; padding: .5rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface) }
+.story .fold > summary:hover { border-color: var(--soft) }
+.story .fold > summary:is(:hover, :focus-visible) b { color: inherit }
+.story .fold > summary:focus-visible { outline-offset: .1875rem }
+.story .fold > summary::after, .story .fold > summary span { display: none }
+.story .folds { margin: 0 }
+.story .folds > .fold { position: absolute; left: 0; top: 0; z-index: 3; margin: 0; opacity: 0; pointer-events: none }
+.story .folds > .fold.on { pointer-events: auto }
+.story .folds > .fold > summary { gap: .5625rem; min-height: 2.25rem; padding: 0 .75rem 0 .625rem; border-radius: 1.25rem; font-size: .75rem; line-height: 1 }
+.story .folds > .fold > summary::before { content: ''; width: .4375rem; height: .4375rem; margin: 0 .1875rem; border-radius: 50%; background: var(--hot); outline: 1px solid var(--hot); outline-offset: .1875rem; transition: outline-offset .2s }
+.story .folds > .fold > summary:hover { border-color: var(--hot) }
+.story .folds > .fold > summary:hover::before { outline-offset: .3125rem }
+
+#lead path { fill: none; stroke: #000; stroke-width: 5; stroke-linecap: round }
+#lead path + path { stroke: #4b5458; stroke-width: 3 }
+#lead path + path + path { stroke: var(--hot); stroke-width: 1.4; stroke-dasharray: 3 22; animation: feed .7s linear infinite }
+#lead rect { fill: #59646a; stroke: #000 }
+#lead .left, #lead .right { transition: translate .2s }
+#lead .closed .left { translate: 3px }
+#lead .closed .right { translate: -3px }
+@keyframes feed { to { stroke-dashoffset: -25 } }
+
+#wires { z-index: 1 }
+#wires path { fill: none; stroke: var(--soft) }
+#wires .route { stroke: var(--hot); stroke-dasharray: 2 5 }
+#wires circle { fill: var(--hot) }
+.story .part-label { display: block; position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; pointer-events: none; text-shadow: 0 0 .5rem var(--ground), 0 0 .25rem var(--ground) }
+.part-label b, .part-label span { display: block }
+.part-label.left { text-align: right }
+.part-label span { font: 400 .75rem/1.6 var(--mono); color: var(--soft) }
+
+.story #dock:not([hidden]) { display: block; position: absolute; left: 0; top: 0; z-index: 3; border-radius: .4375rem; cursor: pointer }
+#dock:hover { outline: 1px solid var(--hot); outline-offset: .625rem }
+#dock span { position: absolute; right: 0; top: 100%; padding-top: .875rem; font: 400 .75rem var(--mono); color: var(--soft) }
+
+.story .pointer { --color: var(--ink); display: block; position: absolute; left: 0; top: 0; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .25s }
+.pointer svg { display: block; width: .9375rem; height: 1.125rem; fill: var(--color); stroke: var(--ground); stroke-width: 1.2; stroke-linejoin: round; transform-origin: 0 0; transition: scale .12s, fill .2s }
+.pointer span { position: absolute; left: 0; top: 0; padding: .0625rem .4375rem .125rem; border-radius: .1875rem .5rem .5rem; background: var(--color); color: var(--ground); font: 500 .75rem/1.4 Barlow, sans-serif; white-space: nowrap; transition: background .2s }
+.pointer.erfanul { --color: var(--hot) }
+.pointer.checked { --color: var(--up) }
+.pointer.failed { --color: var(--bad) }
+.pointer.pressed svg { scale: .78 }
+
+#offer { position: fixed; left: 50%; bottom: 1rem; z-index: 6; translate: -50%; width: max-content; max-width: calc(100% - 1.5rem); padding: .625rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); font-size: .875rem }
+#offer button { all: unset; cursor: pointer; padding: .5rem; color: var(--hot); text-decoration: underline }
+#offer button:focus-visible { outline: 2px solid var(--hot) }
+
+.dialog { width: min(36rem, 100vw - 1.5rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: .375rem; background: var(--surface); color: var(--ink); overscroll-behavior: contain }
+.dialog[open] { display: flex; flex-direction: column; animation: slit .42s cubic-bezier(.6, 0, .15, 1) }
+.dialog::backdrop { background: rgb(0 0 0 / .6) }
+/* Its colours are read by the script: ground, lit dots and unlit dots. */
+.dialog canvas { flex: none; display: block; width: 100%; background: #090b0c; color: var(--ink); border-bottom: 1px solid #1b2023 }
+.window { overflow: auto; padding: 1.375rem 1.625rem 0 }
+.window h2 { margin-bottom: 1rem; font-size: 1.3125rem }
+.window .in { padding: 0 }
+.window .in > .rows { padding: 0; border: 0 }
+.window .list > li:first-child { padding-top: 0; border: 0 }
+.dialog .close { all: unset; flex: none; align-self: start; margin: 1.25rem 1.625rem 1.5rem; padding: .5rem .875rem; min-height: 1.5rem; border: 1px solid var(--line); border-radius: .4375rem; font-size: .875rem; cursor: pointer }
+.dialog .close:hover { border-color: var(--soft) }
+.dialog .close:focus-visible { outline: 2px solid var(--hot); outline-offset: .1875rem }
+@keyframes slit { 0% { clip-path: inset(49.8% 50%) } 45% { clip-path: inset(49.6% 0) } 100% { clip-path: inset(0) } }
+
+#terminal { position: absolute; inset: 0; z-index: 9; height: 100lvh; padding: 5.25rem var(--pad) 4rem; background: var(--ground); font: 400 .8125rem/1.6 var(--mono); color: var(--soft); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .75s .15s, visibility 0s .9s }
+.story #terminal { display: block }
+.boot #terminal { opacity: 1; visibility: visible; transition: none }
+#terminal > * { transition: opacity .2s; opacity: 0 }
+.boot #terminal > * { opacity: 1 }
+#terminal li { display: flex; gap: 1.5rem; margin-bottom: .5rem }
+#terminal li span:first-child { width: 14rem }
+#terminal li.ok { color: var(--ink) }
+#terminal li.ok span:last-child { color: var(--up) }
+#terminal .say { display: block; margin: 0 0 1rem; color: var(--ink) }
+#terminal .say:not(:first-child) { margin-top: 1rem }
+#terminal .say::before { content: '$ '; color: var(--hot) }
+#terminal .say:last-child::after { content: ''; display: inline-block; width: .5rem; height: 1rem; margin-left: .4rem; vertical-align: -.15rem; background: var(--hot); animation: blink 1s steps(2, jump-none) infinite }
+@keyframes blink { to { opacity: 0 } }
+#terminal li:nth-child(2) { margin-bottom: 1.5rem }
+#terminal > p { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(100lvh - 100svh + 1.5rem); display: flex; justify-content: space-between; padding-top: .75rem; border-top: 1px solid var(--line) }
+#terminal > p::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--hot); transform-origin: 0; transform: scaleX(var(--done, 0)); transition: transform .12s linear }
+
+.story #map { z-index: 6 }
+/* Laptop: the map is a column of thin marks that opens when pointed at or reached by keyboard. */
+@media (min-width: 801px) and (min-height: 521px) and (orientation: landscape) {
+  .story #map { position: absolute; inset: 50% var(--pad) auto auto; translate: 0 -50%; width: 1.5rem; padding: .875rem 0; overflow: hidden; border: 1px solid transparent; border-radius: .625rem }
+  .story #map > ol { float: right; width: 10.5rem }
+  .story #map ol { padding: 0; border: 0; text-align: right }
+  .story #map a { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; min-height: 1.5rem; padding: 0 }
+  .story #map a::after { content: ''; width: .9rem; height: 1px; background: currentColor }
+  .story #map ol ol a::after { width: .5rem }
+  .story #map .checked a::after { background: var(--up) }
+  .story #map a[aria-current] { color: var(--ink) }
+  .story #map a[aria-current=location]::after { height: .1875rem; background: var(--hot) }
+  .story #map:is(:hover, :focus-within) { width: 12.5rem; padding: .875rem 1rem; border-color: var(--line); background: var(--surface) }
+  /* Closed, only the marks show. The names keep their place for a screen reader. */
+  .story #map:not(:hover, :focus-within) a { font-size: 0; gap: 0 }
+  .boot #map { visibility: hidden }
+}
+
+/* Phones and upright windows: the text is below the part, and the map is one button at the bottom. */
+@media not ((min-width: 801px) and (min-height: 521px) and (orientation: landscape)) {
+  .story { --pad: 1.25rem }
+  .story .text { top: auto; bottom: 4.625rem; right: var(--pad); width: auto; max-width: 30rem }
+  .story #start .text { top: 4.25rem; bottom: auto }
+  .story:not(.running) #start .text, .story:not(.running) section:target > .text:first-child { transform: none }
+  .story .text::before { inset: -2.5rem auto -5rem calc(var(--pad) * -1); width: 100vw; background: var(--ground) }
+  .story #start .text::before { inset: -5rem auto -2rem calc(var(--pad) * -1) }
+  .story .rows { margin-top: .8rem; padding-top: .8rem }
+  .story .part-label { padding: .1875rem .5rem; border: 1px solid var(--line); border-radius: .375rem; background: var(--surface); font-size: .75rem; line-height: 1.4; white-space: nowrap }
+  .story .part-label span, #dock span { display: none }
+  .story .folds > .fold > summary { min-height: 2.75rem }
+  .story .open-map { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 5; display: flex; justify-content: space-between; box-sizing: border-box; height: 2.875rem; margin: 0; padding: .75rem 1.125rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); font: 400 .9375rem Barlow, sans-serif }
+  .open-map b { font-weight: 500; color: var(--ink) }
+  .story #map { inset: auto .75rem 4.25rem; width: auto; max-height: calc(100dvh - 8.5rem) }
+  .story #map a[aria-current=location] { color: var(--hot) }
+  .story #map .checked a::after { content: ''; display: inline-block; width: .5rem; height: .1875rem; margin-left: .625rem; vertical-align: middle; background: var(--up) }
+  .boot .open-map { visibility: hidden }
+}
+/* A small phone has no room for the lead where proof rows follow it. */
+@media (max-height: 639px) and (orientation: portrait) {
+  .story .lead:has(+ .rows) { display: none }
+  .story .folds > .fold > summary { min-height: 2.5rem }
+  .story .rows { font-size: .8125rem }
+}
+/* The whole list of skills does not fit here. It is in the window. */
+@media (max-height: 520px) and (orientation: landscape), (max-height: 639px) and (orientation: portrait) {
+  .story #skills .rows { display: none }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .story { --pad: clamp(1.25rem, 4.4vw, 4rem) }
+  .story .text, .story #start .text { top: 54%; bottom: auto; right: auto; width: 42% }
+  .story #start .text { width: 44% }
+  .story:not(.running) #start .text, .story:not(.running) section:target > .text:first-child { transform: translateY(-50%) }
+  .story .text::before, .story #start .text::before { inset: -1rem -2rem -1rem calc(var(--pad) * -1); width: auto; background: linear-gradient(90deg, var(--ground) 70%, transparent) }
+  .story .rows { margin-top: .5rem; padding-top: .5rem }
+  .story .part-label { padding: 0; border: 0; background: none }
+  .story .part-label span { display: block }
+  .story .open-map { left: auto; right: .75rem; bottom: .625rem; width: 12rem; height: 2.75rem; font-size: .875rem }
+  .story #map { left: auto; bottom: 3.75rem; width: 15rem; max-height: calc(100dvh - 5rem) }
+  #terminal { padding-top: 3.25rem; line-height: 1.35 }
+  #terminal li { margin-bottom: .2rem }
+  #terminal li:nth-child(2), #terminal .say { margin-bottom: .4rem }
+}

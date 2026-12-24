@@ -1,0 +1,425 @@
+import { DOT_SCREEN, DRAWN_LINE, materialColors, materialShine, type PageColors } from './look';
+import { distance, mix3, type Matrix, type Vec2, type Vec3 } from './math';
+import { FACE_FLOATS, LINE_FLOATS, type Mesh } from './mesh';
+import { SCREEN_SEAT } from './parts/screen-unit';
+import { SHADERS } from './shaders';
+
+type Axis = 'x' | 'y' | 'z';
+type Value = number | ArrayLike<number>;
+type Program = { handle: WebGLProgram; set: (values: Record<string, Value>) => void };
+
+/** A part on the graphics chip. */
+export type Model = {
+  faces?: WebGLVertexArrayObject;
+  lines?: WebGLVertexArrayObject;
+  lights?: WebGLVertexArrayObject;
+  buffers: WebGLBuffer[];
+  faceVertices: number;
+  /** Gap of each line, widest first, so the ones too fine to see can be left out. */
+  gaps: number[];
+  lightCount: number;
+  radius: number;
+  /** Middle of its box. */
+  middle: Vec3;
+};
+
+/** One model placed in the scene. */
+export type Item = {
+  model: Model;
+  /** Name for the motion test. */
+  name: string;
+  at: Vec3;
+  spin?: [Axis, number];
+  scale?: number;
+  /** 0 is sharp and lit, 1 has faded into the room. */
+  dim?: number;
+  glow?: number;
+  /** Turns the part's small lights from orange to green. */
+  checked?: number;
+};
+
+export type View = { matrix: Matrix; eye: Vec3; zoom: number };
+export type RoomView = { rect: [number, number, number, number]; focus: number };
+export type HangingScreen = { away: number; dock: [number, number, number, number]; tilt: Vec3; at: Vec3; dim: number };
+export type Spark = { at: Vec3; size: number; dim: number };
+export type Picture = {
+  view: View;
+  room: RoomView;
+  items: Item[];
+  screen: HangingScreen;
+  /** The orange light with its tail. The first one lights the parts around it. */
+  sparks: Spark[];
+  /** Everything left of this share of the window is hidden behind the neighbour racks. */
+  hiddenLeft: number;
+  seconds: number;
+};
+
+export const DOTS = { width: 128, height: 64 };
+const LAMP_POWER = 2.3;
+/** Lines closer together than this many pixels are invisible, so they are not drawn. */
+const FINEST_GAP = 1.6;
+const COARSE_GAP = 5;
+/** A part's edge can be a little nearer than its middle suggests. */
+const NEAR_MARGIN = 1.15;
+
+export class Renderer {
+  readonly models = new Map<string, Model>();
+  /** Set on slow devices: far lines and small lights are left out. */
+  coarse = false;
+  private programs!: Record<keyof typeof SHADERS, Program>;
+  /** One point at the origin. */
+  private readonly spark: WebGLVertexArrayObject;
+  private readonly glass: WebGLVertexArrayObject;
+  private readonly dotTexture: WebGLTexture;
+  private pixelRatio = 1;
+  private page: Vec2 = [1, 1];
+
+  constructor(
+    private readonly gl: WebGL2RenderingContext,
+    private readonly colors: PageColors,
+  ) {
+    this.spark = this.vertexArray(this.buffer([0, 0, 0, -1]), [4]);
+    this.glass = this.vertexArray(this.buffer(SCREEN_SEAT.corners), [4]);
+    this.dotTexture = this.texture(gl.TEXTURE0);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.polygonOffset(1, 1);
+    gl.depthFunc(gl.LEQUAL);
+  }
+
+  static readonly programCount = Object.keys(SHADERS).length;
+
+  /** Compiles every shader side by side where the browser can, and reports each one that is ready. */
+  async compile(nextFrame: () => Promise<unknown>, ready: () => void) {
+    const { gl } = this;
+    const waiting = Object.entries(SHADERS).map(([name, source]) => [name, link(gl, source)] as const);
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    const done = (program: WebGLProgram) => gl.getProgramParameter(program, parallel!.COMPLETION_STATUS_KHR);
+    while (parallel && !gl.isContextLost() && !waiting.every(([, program]) => done(program))) await nextFrame();
+    this.programs = Object.fromEntries(
+      waiting.map(([name, program]) => {
+        const checked = describe(gl, program);
+        ready();
+        return [name, checked];
+      }),
+    ) as Record<keyof typeof SHADERS, Program>;
+  }
+
+  resize(width: number, height: number, pixelRatio: number) {
+    const { canvas } = this.gl;
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    this.pixelRatio = pixelRatio;
+    this.page = [width, height];
+  }
+
+  upload(mesh: Pick<Mesh, 'faces' | 'lines' | 'lights'>): Model {
+    const { lines, gaps } = widestFirst(mesh.lines);
+    const model: Model = {
+      buffers: [],
+      faceVertices: mesh.faces.length / FACE_FLOATS,
+      gaps,
+      lightCount: mesh.lights.length / 4,
+      ...extent(mesh),
+    };
+    const store = (data: number[], sizes: number[], perLine = false) => {
+      if (!data.length) return undefined;
+      const buffer = this.buffer(data);
+      model.buffers.push(buffer);
+      return this.vertexArray(buffer, sizes, perLine);
+    };
+    model.faces = store(mesh.faces, [3, 3, 2]);
+    model.lines = store(lines, [3, 3, 3, 4], true);
+    model.lights = store(mesh.lights, [4]);
+    return model;
+  }
+
+  free(model: Model) {
+    [model.faces, model.lines, model.lights].forEach((array) => array && this.gl.deleteVertexArray(array));
+    model.buffers.forEach((buffer) => this.gl.deleteBuffer(buffer));
+  }
+
+  setRoom(soft: TexImageSource, clear: TexImageSource) {
+    const { gl } = this;
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    ([[gl.TEXTURE1, soft], [gl.TEXTURE2, clear]] as const).forEach(([unit, image]) => {
+      this.texture(unit);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    });
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  }
+
+  setDots(dots: Uint8Array) {
+    const { gl } = this;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.dotTexture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, DOTS.width, DOTS.height, 0, gl.RG, gl.UNSIGNED_BYTE, dots);
+  }
+
+  draw(picture: Picture) {
+    const { gl } = this;
+    const { width, height } = gl.canvas;
+    const { ground } = this.colors;
+    gl.viewport(0, 0, width, height);
+    gl.clearColor(...ground, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.BLEND);
+
+    gl.disable(gl.DEPTH_TEST);
+    this.use(picture, 'room');
+    gl.bindVertexArray(null);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.DEPTH_TEST);
+
+    if (picture.hiddenLeft > 0) {
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(Math.round(picture.hiddenLeft * width), 0, width, height);
+    }
+    this.drawScreen(picture);
+    const visible = picture.items.filter(({ dim = 0 }) => dim < 1);
+    const solid = visible.filter(({ dim = 0 }) => dim === 0);
+    const fading = visible.filter(({ dim = 0 }) => dim > 0);
+    this.drawFaces(picture, solid);
+    gl.enable(gl.BLEND);
+    this.drawLines(picture, solid);
+    this.drawLights(picture, solid);
+    // Their depth goes first, so a fading part shows what is behind it but never its own inside.
+    gl.colorMask(false, false, false, false);
+    this.drawFaces(picture, fading);
+    gl.colorMask(true, true, true, true);
+    this.drawFaces(picture, fading);
+    this.drawLines(picture, fading);
+    this.drawLights(picture, fading);
+    this.drawSparks(picture);
+    gl.disable(gl.SCISSOR_TEST);
+  }
+
+  /** The pixels of the last picture. Has to run in the same task as `draw`. */
+  read() {
+    const { gl } = this;
+    const { width, height } = gl.canvas;
+    const pixels = new Uint8Array(width * height * 4);
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    return { width, height, pixels };
+  }
+
+  private drawScreen({ screen, ...picture }: Picture) {
+    const { gl } = this;
+    const { away, dock, tilt, at, dim } = screen;
+    const { glass, unlit } = DOT_SCREEN;
+    const program = this.use(picture, 'screen');
+    program.set({ dots: 0, away, dock, tilt, dim, glass, unlit, lit: this.colors.ink, page: this.page, seatZ: SCREEN_SEAT.z, place: placement({ at }) });
+    gl.bindVertexArray(this.glass);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  private drawFaces(picture: Picture, items: Item[]) {
+    const { gl } = this;
+    const [head] = picture.sparks;
+    const program = this.use(picture, 'faces');
+    program.set({ materials: materialColors, shines: materialShine, lamp: head ? [...head.at, LAMP_POWER] : [0, 0, 0, 0] });
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    for (const item of items) {
+      if (!item.model.faces) continue;
+      program.set({ place: placement(item), dim: item.dim ?? 0, glow: item.glow ?? 0 });
+      gl.bindVertexArray(item.model.faces);
+      gl.drawArrays(gl.TRIANGLES, 0, item.model.faceVertices);
+    }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+  }
+
+  private drawLines(picture: Picture, items: Item[]) {
+    const { gl } = this;
+    const program = this.use(picture, 'lines');
+    program.set({ ink: DRAWN_LINE, pixelRatio: this.pixelRatio });
+    gl.depthMask(false);
+    for (const item of items) {
+      const count = this.visibleLines(item, picture.view);
+      if (!item.model.lines || !count) continue;
+      program.set({ place: placement(item), dim: item.dim ?? 0 });
+      gl.bindVertexArray(item.model.lines);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+    }
+    gl.depthMask(true);
+  }
+
+  private drawLights(picture: Picture, items: Item[]) {
+    if (this.coarse) return;
+    const { gl } = this;
+    const { hot, up } = this.colors;
+    const program = this.use(picture, 'lights');
+    program.set({ pixelRatio: this.pixelRatio, size: 1 });
+    gl.depthMask(false);
+    for (const item of items) {
+      if (!item.model.lights) continue;
+      program.set({ place: placement(item), dim: item.dim ?? 0, hot: mix3(hot, up, item.checked ?? 0) });
+      gl.bindVertexArray(item.model.lights);
+      gl.drawArrays(gl.POINTS, 0, item.model.lightCount);
+    }
+    gl.depthMask(true);
+  }
+
+  /** The orange light is never hidden behind a part. */
+  private drawSparks(picture: Picture) {
+    const { gl } = this;
+    const program = this.use(picture, 'lights');
+    program.set({ pixelRatio: this.pixelRatio });
+    gl.disable(gl.DEPTH_TEST);
+    gl.bindVertexArray(this.spark);
+    for (const { at, size, dim } of picture.sparks) {
+      program.set({ place: placement({ at }), size, dim });
+      gl.drawArrays(gl.POINTS, 0, 1);
+    }
+    gl.enable(gl.DEPTH_TEST);
+  }
+
+  private visibleLines({ model, at, scale = 1 }: Item, { eye, zoom }: View) {
+    const nearest = Math.max(1, distance(at, eye) - model.radius * scale) / NEAR_MARGIN;
+    const finest = ((this.coarse ? COARSE_GAP : FINEST_GAP) * nearest) / (zoom * scale);
+    let [low, high] = [0, model.gaps.length];
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (model.gaps[middle] > finest) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  }
+
+  private use({ view, room, seconds }: Pick<Picture, 'view' | 'room' | 'seconds'>, name: keyof typeof SHADERS) {
+    const { gl } = this;
+    const program = this.programs[name];
+    gl.useProgram(program.handle);
+    program.set({
+      view: view.matrix,
+      eye: view.eye,
+      zoom: view.zoom,
+      hot: this.colors.hot,
+      canvas: [gl.canvas.width, gl.canvas.height],
+      seconds,
+      roomSoft: 1,
+      roomClear: 2,
+      roomView: room.rect,
+      roomFocus: room.focus,
+    });
+    return program;
+  }
+
+  private buffer(data: number[]) {
+    const { gl } = this;
+    const buffer = gl.createBuffer()!;
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    return buffer;
+  }
+
+  private vertexArray(buffer: WebGLBuffer, sizes: number[], perInstance = false) {
+    const { gl } = this;
+    const array = gl.createVertexArray()!;
+    const stride = sizes.reduce((a, b) => a + b, 0) * Float32Array.BYTES_PER_ELEMENT;
+    gl.bindVertexArray(array);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    let offset = 0;
+    sizes.forEach((size, i) => {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, size, gl.FLOAT, false, stride, offset);
+      if (perInstance) gl.vertexAttribDivisor(i, 1);
+      offset += size * Float32Array.BYTES_PER_ELEMENT;
+    });
+    gl.bindVertexArray(null);
+    return array;
+  }
+
+  private texture(unit: number) {
+    const { gl } = this;
+    const texture = gl.createTexture()!;
+    gl.activeTexture(unit);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return texture;
+  }
+}
+
+function link(gl: WebGL2RenderingContext, { vertex, fragment }: { vertex: string; fragment: string }) {
+  const program = gl.createProgram()!;
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  return program;
+}
+
+/** Checks a linked program and finds out how to set each of its values. */
+function describe(gl: WebGL2RenderingContext, handle: WebGLProgram): Program {
+  if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) {
+    const reasons = (gl.getAttachedShaders(handle) ?? []).map((shader) => gl.getShaderInfoLog(shader));
+    throw new Error(`The scene cannot be drawn here. ${reasons.join(' ')}`);
+  }
+  const setters = new Map<string, (value: Value) => void>();
+  const count: number = gl.getProgramParameter(handle, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < count; i++) {
+    const { name, type } = gl.getActiveUniform(handle, i)!;
+    const at = gl.getUniformLocation(handle, name);
+    setters.set(name.replace('[0]', ''), setterFor(gl, type, at));
+  }
+  return { handle, set: (values) => Object.entries(values).forEach(([name, value]) => setters.get(name)?.(value)) };
+}
+
+function setterFor(gl: WebGL2RenderingContext, type: number, at: WebGLUniformLocation | null): (value: Value) => void {
+  const list = (value: Value) => value as Float32List;
+  switch (type) {
+    case gl.FLOAT_MAT4: return (value) => gl.uniformMatrix4fv(at, false, list(value));
+    case gl.FLOAT_VEC2: return (value) => gl.uniform2fv(at, list(value));
+    case gl.FLOAT_VEC3: return (value) => gl.uniform3fv(at, list(value));
+    case gl.FLOAT_VEC4: return (value) => gl.uniform4fv(at, list(value));
+    case gl.SAMPLER_2D: return (value) => gl.uniform1i(at, value as number);
+    default: return (value) => (typeof value === 'number' ? gl.uniform1f(at, value) : gl.uniform1fv(at, list(value)));
+  }
+}
+
+function placement({ at: [x, y, z], spin, scale: s = 1 }: Pick<Item, 'at' | 'spin' | 'scale'>) {
+  const c = Math.cos(spin?.[1] ?? 0) * s;
+  const k = Math.sin(spin?.[1] ?? 0) * s;
+  switch (spin?.[0]) {
+    case 'x': return [s, 0, 0, 0, 0, c, k, 0, 0, -k, c, 0, x, y, z, 1];
+    case 'y': return [c, 0, -k, 0, 0, s, 0, 0, k, 0, c, 0, x, y, z, 1];
+    case 'z': return [c, k, 0, 0, -k, c, 0, 0, 0, 0, s, 0, x, y, z, 1];
+    default: return [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, x, y, z, 1];
+  }
+}
+
+const GAP_AT = 9;
+
+function widestFirst(lines: number[]) {
+  const starts = Array.from({ length: lines.length / LINE_FLOATS }, (_, i) => i * LINE_FLOATS);
+  starts.sort((a, b) => lines[b + GAP_AT] - lines[a + GAP_AT]);
+  return { lines: starts.flatMap((start) => lines.slice(start, start + LINE_FLOATS)), gaps: starts.map((start) => lines[start + GAP_AT]) };
+}
+
+/** The middle of a part, and the distance from its origin to the farthest point. */
+function extent({ faces }: Pick<Mesh, 'faces'>): Pick<Model, 'radius' | 'middle'> {
+  const [low, high]: Vec3[] = [[0, 0, 0], [0, 0, 0]].map((_, i) => Array(3).fill(i ? -Infinity : Infinity) as Vec3);
+  let radius = 0;
+  for (let i = 0; i < faces.length; i += FACE_FLOATS) {
+    const point = faces.slice(i, i + 3);
+    radius = Math.max(radius, Math.hypot(...point));
+    point.forEach((value, k) => {
+      low[k] = Math.min(low[k], value);
+      high[k] = Math.max(high[k], value);
+    });
+  }
+  return { radius, middle: faces.length ? mix3(low, high, 0.5) : [0, 0, 0] };
+}
+
+/** Where the middle of a placed part is in the scene. */
+export function middleOf(item: Item): Vec3 {
+  const m = placement(item);
+  const [x, y, z] = item.model.middle;
+  return [0, 1, 2].map((i) => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i]) as Vec3;
+}

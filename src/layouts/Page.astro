@@ -1,6 +1,7 @@
 ---
 import { site } from '../content';
 import '../style.css';
+import '../story.css';
 type Props = { title: string; description: string; path?: string };
 const { title, description, path } = Astro.props;
 const url = path && new URL(path, site.url).href;
