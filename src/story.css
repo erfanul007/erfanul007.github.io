@@ -29,7 +29,8 @@
 .story .fold > summary:focus-visible { outline-offset: .1875rem }
 .story .fold > summary::after, .story .fold > summary span { display: none }
 .story .folds { margin: 0 }
-.story .folds > .fold { position: absolute; left: 0; top: 0; z-index: 3; margin: 0; opacity: 0; pointer-events: none }
+/* Above the pointers, so no arrow covers a name. */
+.story .folds > .fold { position: absolute; left: 0; top: 0; z-index: 5; margin: 0; opacity: 0; pointer-events: none }
 .story .folds > .fold.on { pointer-events: auto }
 .story .folds > .fold > summary { gap: .5625rem; min-height: 2.25rem; padding: 0 .75rem 0 .625rem; border-radius: 1.25rem; font-size: .75rem; line-height: 1 }
 .story .folds > .fold > summary::before { content: ''; width: .4375rem; height: .4375rem; margin: 0 .1875rem; border-radius: 50%; background: var(--hot); outline: 1px solid var(--hot); outline-offset: .1875rem; transition: outline-offset .2s }
@@ -139,6 +140,7 @@
   .story .open-map { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 5; display: flex; justify-content: space-between; box-sizing: border-box; height: 2.875rem; margin: 0; padding: .75rem 1.125rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); font: 400 .9375rem Barlow, sans-serif }
   .story #offer { bottom: 4.25rem }
   .open-map b { font-weight: 500; color: var(--ink) }
+  .open-map b:empty + span { margin: auto }
   .story #map { inset: auto .75rem 4.25rem; width: auto; max-height: calc(100dvh - 8.5rem) }
   .story #map a[aria-current=location] { color: var(--hot) }
   .story #map .checked a::after { content: ''; display: inline-block; width: .5rem; height: .1875rem; margin-left: .625rem; vertical-align: middle; background: var(--up) }

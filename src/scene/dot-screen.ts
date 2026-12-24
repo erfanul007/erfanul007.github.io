@@ -15,7 +15,7 @@ export class DotScreen {
   /** Brightness and orange for each dot, 0 to 1. */
   private readonly wanted = new Float32Array(COUNT * 2);
   private readonly shown = new Float32Array(COUNT * 2);
-  private readonly pace = Float32Array.from({ length: COUNT }, () => 0.06 + Math.random() * 0.2);
+  private readonly pace = Float32Array.from({ length: COUNT }, () => 0.15 + Math.random() * 0.3);
   readonly bytes = new Uint8Array(COUNT * 2);
 
   clear() {

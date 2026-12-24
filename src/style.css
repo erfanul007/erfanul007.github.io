@@ -66,7 +66,7 @@ h2, h3 { font-size: 1.65rem; letter-spacing: -.02em }
 .folds { margin-top: 1.5rem }
 .fold { border: 1px solid var(--line); background: var(--surface) }
 .fold + .fold { border-top: 0 }
-.stop > .fold { margin-top: 1.5rem }
+.text > .fold { margin-top: 1.5rem }
 summary { cursor: pointer; list-style: none; max-width: 100% }
 summary::-webkit-details-marker { display: none }
 .fold > summary { display: grid; grid-template-columns: 10rem 1fr auto; gap: 0 1rem; align-items: baseline; padding: .75rem 1rem; font-size: .875rem }

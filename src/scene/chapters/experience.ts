@@ -8,23 +8,23 @@ export const EXPERIENCE = {
   unscrew: 1.3,
   lid: [1.75, 2.85],
   apart: [2.7, 3.45],
-  labels: [3.3, 3.95],
-  together: [4.0, 4.65],
+  labels: [3.3, 4.35],
+  together: [4.4, 5.05],
 } as const;
 const { pull, unscrew, lid, labels } = EXPERIENCE;
 
 export const experience: Chapter = {
   id: 'experience',
-  length: 4.6,
+  length: 5,
   texts: [[1.05, 2.6]],
   camera: [
     [0.7, 0, 6, 18, -0.52, 0.3, 43, 0.1, 1.7, 0.1],
     [1.5, 0, 3, 2, -0.58, 0.5, 39, 0.1, 1.7, 0.1],
     [2.5, 0, 5, 0, -0.45, 0.66, 41, 0.08, 1.65, 0.1],
     [3.35, 0, 5, 2, -0.24, 0.87, 43, -0.03, 1.62, 0.02],
-    [4, 0, 5, 2, -0.18, 0.88, 43, -0.03, 1.62, 0.02],
+    [4.4, 0, 5, 2, -0.18, 0.88, 43, -0.03, 1.62, 0.02],
   ],
-  light: [[0, 'port'], [0.6, 'power'], [2, 'power'], [2.9, [14, 9.4, 8]], [4.3, [4, 5, -10]]],
+  light: [[0, 'port'], [0.6, 'power'], [2, 'power'], [2.9, [14, 9.4, 8]], [4.7, [4, 5, -10]]],
   jobs: [
     { time: [pull[0], pull[1]], holds: 'handle', says: ['PULLING OUT', 'THE SERVER'] },
     { time: [lid[0], lid[1]], holds: 'latch', says: ['LIFTING OFF', 'THE LID'] },

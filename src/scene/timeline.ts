@@ -4,7 +4,7 @@ import { dental } from './chapters/dental';
 import { experience } from './chapters/experience';
 import { start } from './chapters/start';
 import { waiting } from './chapters/waiting';
-import type { Vec3 } from './math';
+import { mix, type Vec3 } from './math';
 import type { SpotName } from './stage';
 
 const CHAPTERS: Chapter[] = [
@@ -73,5 +73,5 @@ export const stopTimes: StopTimes[] = placed
     points: Object.fromEntries(Object.entries(points).map(([name, point]) => [name, { ...point, time: during(point.time, from) }])),
   }));
 
-/** Where a jump to a stop lands: early in its first text, so there is time to read. */
-export const landing = ({ id, texts: [[from, to]] }: StopTimes) => (id === 'start' ? 0 : from + Math.min(0.3, (to - from) / 3));
+/** Where a jump to a stop lands: in its first text, when the buttons on the part are there too. */
+export const landing = ({ id, texts: [[from, to]] }: StopTimes) => (id === 'start' ? 0 : mix(from, to, 0.4));
