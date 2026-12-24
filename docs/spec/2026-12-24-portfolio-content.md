@@ -61,7 +61,7 @@ While a system or a project is on, its heading on the map is lit too. A system's
 
 **Terminal.** start erfanul.com. The name and role. Then one line for each step with its count: fonts, light and materials, server room and evening window, server parts, desk parts, screens and project pictures. Last: send the question. At the bottom: Tap or press any key to skip, and the share that is done.
 
-**Screen.** ERFANUL / SOFTWARE ENGINEER, the career line, AVAILABLE NOW. When the visitor starts to scroll: A QUESTION COMES IN, WHO IS ASKING?
+**Screen.** ERFANUL / SOFTWARE ENGINEER, AVAILABLE NOW. When the visitor starts to scroll: WHAT HAVE YOU BUILT? / YOUR QUESTION.
 
 **Pointers.** Orange: Scroll to open.
 
@@ -75,7 +75,7 @@ While a system or a project is on, its heading on the map is lit too. A system's
 
 **Labels on the open server.** Dental platform, Enosis, 2022 to 2024. Bid platform, InfinitiBit, 2024 to 2025. AI assistant, InfinitiBit, 2025 to 2026. Invoice checks, InfinitiBit, 2026. Safety software has no label, because its part is outside the server.
 
-**Screen.** FOLLOW THE LIGHT, five boxes with the numbers 1 to 5, 2022 TO 2026. During the moves: PULLING OUT / THE SERVER, LIFTING OFF / THE LID.
+**Screen.** MY WORK IN 5 SYSTEMS, five boxes with the numbers 1 to 5, FOLLOW THE LIGHT. During the moves: PULLING OUT / THE SERVER, LIFTING OFF / THE LID.
 
 **Pointers.** Undoing screw 1 to 4.
 
@@ -87,7 +87,7 @@ While a system or a project is on, its heading on the map is lit too. A system's
 
 **What happens.** The lead picks up the network card and lifts off its small cooler. Eight groups of users stand at the card's ports. Four helpers take turns and move them across the sign-in chip, one group after another. The orange pointer checks the card. The cooler and the card go back.
 
-**Screen.** WHO ARE YOU? Groups passing a gate. 2022-24 ENOSIS. During the moves: PICKING UP / THE NETWORK CARD, LIFTING OFF / ITS COOLER, and the way back.
+**Screen.** WHO MAY COME IN? Groups passing a gate. 1 OF 5 - DENTAL. While the card and its cooler come out: 1 OF 5 - DENTAL / TAKING OUT ITS PART. While they go back: 1 OF 5 - DONE / PUTTING IT BACK. Each has one progress bar.
 
 **Pointers.** Moving group 1 to 8. Orange: Erfanul, then Checked.
 

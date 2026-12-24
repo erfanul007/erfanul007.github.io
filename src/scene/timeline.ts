@@ -54,6 +54,25 @@ const during = ([from, to]: Span, by: number): Span => [from + by, to + by];
 const jobs: Job[] = placed.flatMap(({ jobs = [], from }) => jobs.map((job) => ({ ...job, time: during(job.time, from) })));
 export const jobAt = (position: number) => jobs.find(({ time }) => position >= time[0] && position < time[1]);
 
+/** A message stays over a gap this short, in screens, so no other picture flashes between two moves. */
+const SHORT_GAP = 0.5;
+const messages = jobs.reduce<Job[]>((list, job) => {
+  const before = list.at(-1);
+  if (before?.says === job.says && before.time[1] === job.time[0]) before.time = [before.time[0], job.time[1]];
+  else list.push({ ...job });
+  return list;
+}, []);
+
+/** What the screen says during the moves, and how much of that is done. */
+export const messageAt = (position: number) => {
+  const i = messages.findLastIndex(({ time }) => position >= time[0]);
+  if (i < 0) return undefined;
+  const { says, time: [from, to] } = messages[i];
+  const next = messages[i + 1]?.time[0] ?? Infinity;
+  if (position >= to && next - to > SHORT_GAP) return undefined;
+  return { says, done: Math.min((position - from) / (to - from), 1) };
+};
+
 export const chapterAt = (position: number) => placed.findLast(({ from }) => position >= from) ?? placed[0];
 export const pointersAt = (position: number): Pointer[] => {
   const chapter = chapterAt(position);

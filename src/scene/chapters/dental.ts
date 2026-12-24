@@ -1,5 +1,5 @@
 import { clamp, ease, mix, range } from '../math';
-import type { Chapter, Pointer } from './chapter';
+import type { Chapter, Job, Pointer } from './chapter';
 import { check } from './check';
 
 const GROUPS = 8;
@@ -15,6 +15,9 @@ export const DENTAL = {
   checked: 2.88,
 } as const;
 const { lift, coolerOff, groups, coolerOn, back, checked } = DENTAL;
+
+const TAKING_OUT: Job['says'] = ['1 OF 5 - DENTAL', 'TAKING OUT ITS PART'];
+const PUTTING_BACK: Job['says'] = ['1 OF 5 - DONE', 'PUTTING IT BACK'];
 
 /** How far a group of users has moved to the new sign-in, 0 to 1. */
 export const groupMoved = (i: number, time: number) => ease(clamp((time - groups.from - i * groups.every) / groups.takes));
@@ -32,10 +35,10 @@ export const dental: Chapter = {
   ],
   light: [[0.15, 'cardLight'], [3.85, 'cardLight'], [4.15, [6, 4, -14]]],
   jobs: [
-    { time: [lift[0], lift[1]], holds: 'card', says: ['PICKING UP', 'THE NETWORK CARD'] },
-    { time: [coolerOff[0], coolerOff[1]], holds: 'cardCooler', says: ['LIFTING OFF', 'ITS COOLER'] },
-    { time: [coolerOn[0], coolerOn[1]], holds: 'cardCooler', says: ['PUTTING BACK', 'THE COOLER'] },
-    { time: [back[0], back[1]], holds: 'card', says: ['PUTTING BACK', 'THE NETWORK CARD'] },
+    { time: [lift[0], lift[1]], holds: 'card', says: TAKING_OUT },
+    { time: [coolerOff[0], coolerOff[1]], holds: 'cardCooler', says: TAKING_OUT },
+    { time: [coolerOn[0], coolerOn[1]], holds: 'cardCooler', says: PUTTING_BACK },
+    { time: [back[0], back[1]], holds: 'card', says: PUTTING_BACK },
   ],
   checkedAt: checked,
   points: {
@@ -43,7 +46,7 @@ export const dental: Chapter = {
     Migration: { spot: 'cardEdge', time: [1.2, 3] },
   },
   screen(screen, time) {
-    screen.stage('WHO ARE YOU?', 0, '2022-24 ENOSIS');
+    screen.stage('WHO MAY COME IN?', 0, '1 OF 5 - DENTAL');
     for (const x of [63, 66]) for (const y of [12, 32]) screen.fill(x, y, 1, 9);
     range(GROUPS).forEach((i) => {
       const moved = groupMoved(i, time);

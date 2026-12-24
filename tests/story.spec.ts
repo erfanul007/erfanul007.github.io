@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { story as words } from '../src/content';
 import { LABELS } from '../src/scene/chapters/experience';
 import type { Story } from '../src/scene/story';
-import { landing, startOf, stopTimes } from '../src/scene/timeline';
+import { landing, messageAt, startOf, stopTimes } from '../src/scene/timeline';
 import { SIZES } from './sizes';
 
 type StoryWindow = typeof globalThis & { story: Story };
@@ -375,4 +375,17 @@ test('the plain page takes over when the graphics chip drops the scene', async (
   await expect(page.locator('html')).not.toHaveClass(/story/);
   await expect(page.getByRole('heading', { name: 'One sign-in for 100,000+ users' })).toBeInViewport();
   await expect(page.getByRole('button', { name: words.name, exact: true })).toBeHidden();
+});
+
+test('the screen fills one bar for each message and never blinks between two moves', () => {
+  const steps = (from: number, to: number) => Array.from({ length: Math.round((to - from) * 100) }, (_, i) => messageAt(from + i / 100));
+  const dental = startOf('dental');
+  // The card and its cooler come out under one message.
+  const out = steps(dental + 0.06, dental + 1.34);
+  expect(new Set(out.map((message) => message?.says[1]))).toEqual(new Set(['TAKING OUT ITS PART']));
+  out.forEach((message, i) => i && expect(message!.done).toBeGreaterThan(out[i - 1]!.done));
+  expect(messageAt(dental + 2)).toBeUndefined();
+  for (const [from, to] of [[startOf('experience') + 0.06, startOf('experience') + 2.84], [startOf('closing') - 0.5, startOf('closing') + 2.89]]) {
+    expect(steps(from, to)).not.toContain(undefined);
+  }
 });

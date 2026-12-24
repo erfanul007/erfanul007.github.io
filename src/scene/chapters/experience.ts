@@ -30,16 +30,15 @@ export const experience: Chapter = {
     { time: [lid[0], lid[1]], holds: 'latch', says: ['LIFTING OFF', 'THE LID'] },
   ],
   screen(screen, _time, seconds) {
-    screen.say('FOLLOW THE LIGHT', 3, { hot: true });
+    screen.say('MY WORK IN 5 SYSTEMS', 5, { hot: true });
     range(5).forEach((i) => {
       const x = 6 + i * 24;
-      screen.fill(x, 17, 18, 14, { level: 0.35 });
-      screen.say(`${i + 1}`, 21, { x: x + 7 });
-      if (i < 4) screen.dotted(24, x + 19, x + 25, 2);
+      screen.fill(x, 24, 18, 14, { level: 0.35 });
+      screen.say(`${i + 1}`, 28, { x: x + 7 });
+      if (i < 4) screen.dotted(31, x + 19, x + 25, 2);
     });
-    screen.fill(8 + ((seconds * 26) % 112), 23, 3, 3, { hot: true });
-    screen.career(47);
-    screen.say('2022 TO 2026', 55, { level: 0.75 });
+    screen.fill(8 + ((seconds * 26) % 112), 30, 3, 3, { hot: true });
+    screen.say('FOLLOW THE LIGHT', 55, { level: 0.75 });
   },
   pointers: (time) =>
     time > unscrew - 0.25 && time < unscrew + 0.5 ? screwdrivers('Undoing', (i) => (time - unscrew - i * 0.08) / 0.35) : [],

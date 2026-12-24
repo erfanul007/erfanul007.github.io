@@ -21,8 +21,8 @@ export type CameraKey = [
   uprightLift: number,
 ];
 
-/** A heavy move. The lead holds the spot, and the screen says what it does. */
-export type Job = { time: Span; holds: SpotName; says: [verb: string, thing: string] };
+/** A heavy move. The lead holds the spot, and the screen says it in two lines. Moves in a row that share their words fill one bar. */
+export type Job = { time: Span; holds: SpotName; says: [string, string] };
 
 /** What a helper does, and how far it is, 0 to 1. */
 export type Task = { kind: 'screw' | 'guide'; done: number };

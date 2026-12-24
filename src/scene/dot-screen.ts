@@ -6,8 +6,6 @@ type Paint = { level?: number; hot?: boolean };
 
 const LEFT = 6;
 const COUNT = DOTS.width * DOTS.height;
-/** Months of each job, counted from January 2022. */
-const CAREER = [[0, 27], [27, 31], [34, 46], [46, 51], [51, 55], [55, 58]];
 const SYSTEMS = 5;
 
 /** The picture on the dot screen. Dots change one by one, so a new picture settles and never flashes. */
@@ -43,16 +41,11 @@ export class DotScreen {
     for (let x = from; x < to; x += step) this.dot(x, y, { level: 0.45 });
   }
 
-  /** The bars of the career, one for each job. */
-  career(y: number) {
-    CAREER.forEach(([from, to]) => this.fill(LEFT + from * 2, y, (to - from) * 2 - 1, 4));
-  }
-
-  /** The screen of a system: its question, how many systems are done, and the years with the company. */
-  stage(question: string, current: number, when: string) {
+  /** The screen of a system: its question, how many systems are done, and which one this is. */
+  stage(question: string, current: number, name: string) {
     this.say(question, 3, { hot: true });
     range(SYSTEMS).forEach((i) => this.fill(LEFT + i * 24, 49, 20, 2, { level: i > current ? 0.3 : 1, hot: i === current }));
-    this.say(when, 55, { level: 0.75 });
+    this.say(name, 55, { level: 0.75 });
   }
 
   /** What the lead is doing right now, and how far it is. */
@@ -68,8 +61,7 @@ export class DotScreen {
 
   nameplate() {
     this.say('ERFANUL', 5, { x: 3, size: 3 });
-    this.say('SOFTWARE ENGINEER', 33, { x: 13, hot: true });
-    this.career(46);
+    this.say('SOFTWARE ENGINEER', 36, { x: 13, hot: true });
     this.say('AVAILABLE NOW', 55, { level: 0.75 });
   }
 

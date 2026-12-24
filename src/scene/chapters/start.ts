@@ -13,10 +13,9 @@ export const start: Chapter = {
   light: [[0, 'port'], [1.5, 'port']],
   screen(screen, time, seconds) {
     if (time < QUESTION_FROM) return screen.nameplate();
-    screen.say('A QUESTION COMES IN', 8, { hot: true });
-    screen.dotted(28, 6, 122, 3);
-    screen.fill(122 - ((seconds * 60) % 116), 26, 6, 5, { hot: true });
-    screen.career(47);
-    screen.say('WHO IS ASKING?', 55, { level: 0.75 });
+    screen.say('WHAT HAVE YOU BUILT?', 8, { hot: true });
+    screen.dotted(32, 6, 122, 3);
+    screen.fill(122 - ((seconds * 60) % 116), 30, 6, 5, { hot: true });
+    screen.say('YOUR QUESTION', 55, { level: 0.75 });
   },
 };

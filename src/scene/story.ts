@@ -1,6 +1,6 @@
 import { boxAt, NOWHERE } from './boxes';
 import { toWindow, viewOf } from './camera';
-import { chapterAt, jobAt, landing, LENGTH, pointersAt, stopTimes, timeIn } from './timeline';
+import { chapterAt, jobAt, messageAt, landing, LENGTH, pointersAt, stopTimes, timeIn } from './timeline';
 import { DotScreen } from './dot-screen';
 import { frame } from './framing';
 import { HANGS, HangingScreen } from './hanging-screen';
@@ -327,11 +327,12 @@ export class Story {
     this.screenAge += dt ?? SCREEN_EVERY;
     if (this.screenAge < SCREEN_EVERY) return;
     this.screenAge = 0;
-    const { dots, position, job } = this;
+    const { dots, position } = this;
+    const message = this.jumping ? undefined : messageAt(position);
     const chapter = chapterAt(position);
     dots.clear();
     if (!this.allBuilt) dots.progress(['GETTING THE', 'PARTS READY'], this.terminal.share);
-    else if (job) dots.progress(job.says, (position - job.time[0]) / (job.time[1] - job.time[0]));
+    else if (message) dots.progress(message.says, message.done);
     else if (chapter.screen) chapter.screen(dots, timeIn(chapter.id, position), this.seconds);
     else dots.nameplate();
     dots.settle(dt === null);
