@@ -85,7 +85,7 @@ While a system or a project is on, its heading on the map is lit too. A system's
 
 **Part.** The network card, where everything from outside enters the server.
 
-**What happens.** The lead picks up the network card and lifts off its small cooler. Eight groups of users stand at the card's ports. Two helpers take turns and move them across the sign-in chip, one group after another. The orange pointer checks the card. The cooler and the card go back.
+**What happens.** The lead picks up the network card and lifts off its small cooler. Eight groups of users stand at the card's ports. Four helpers take turns and move them across the sign-in chip, one group after another. The orange pointer checks the card. The cooler and the card go back.
 
 **Screen.** WHO ARE YOU? Groups passing a gate. 2022-24 ENOSIS. During the moves: PICKING UP / THE NETWORK CARD, LIFTING OFF / ITS COOLER, and the way back.
 
