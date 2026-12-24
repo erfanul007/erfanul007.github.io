@@ -7,6 +7,7 @@ Status: the owner approved this spec on 2026-12-24. The words of the site are in
 - For a reader who does not write software. The everyday word comes first, and the technical name follows where a hiring manager looks for it.
 - A system has a label with the name of its business, the company and the years, a title, one lead sentence and three proof rows: Problem, What I did, Result.
 - A window has the rows Problem, Solution, Result, unless other rows fit its content better.
+- The start is a short bio, and the numbers stand at their stop. A fact is on the page once, apart from the job bullets.
 - Titles say what the block is about. The story is told by the scene, the screen and the pointers.
 - A result without a measurement says what changed.
 - One name for one thing. The map, the text, the screen and the pointers use the same words. The pointers are "helpers". Software that acts for a user is an "AI agent".
@@ -34,7 +35,7 @@ What a hiring manager or recruiter looks for, and the clicks it takes on a lapto
 | Own products and code | Projects. All projects | 1 or 2 |
 | Awards | Awards | 1 |
 | Degree, grade, contests, teaching | Education | 1 |
-| Languages, permit | Contact | 1 |
+| Languages | Contact | 1 |
 
 ## The map
 
@@ -60,7 +61,7 @@ While a system or a project is on, its heading on the map is lit too. A system's
 
 **Terminal.** start erfanul.com. The name and role. Then one line for each step with its count: fonts, light and materials, server room and evening window, server parts, desk parts, screens and project pictures. Last: send the question. At the bottom: Tap or press any key to skip, and the share that is done.
 
-**Screen.** ERFANUL / BACKEND & AI ENGINEER, the career line, AVAILABLE NOW. When the visitor starts to scroll: A QUESTION COMES IN, WHO IS ASKING?
+**Screen.** ERFANUL / SOFTWARE ENGINEER, the career line, AVAILABLE NOW. When the visitor starts to scroll: A QUESTION COMES IN, WHO IS ASKING?
 
 **Pointers.** Orange: Scroll to open.
 
@@ -222,7 +223,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 **What happens.** The camera steps back to the whole desk. The laptop shows the terminal of the start again and types "say hello". The orange pointer waits at the email button.
 
-**Laptop.** say hello. Backend & AI Engineer. Berlin, available now.
+**Laptop.** say hello. Software Engineer. Berlin, available now.
 
 ## Small words
 

@@ -48,22 +48,22 @@ export const site = {
   url: 'https://erfanul.com',
   name: 'Md Erfanul Islam Bhuiyan',
   shortName: 'Erfanul Islam',
-  role: 'Backend & AI Engineer',
-  title: 'Md Erfanul Islam Bhuiyan, Backend & AI Engineer',
+  role: 'Software Engineer',
+  title: 'Md Erfanul Islam Bhuiyan, Software Engineer in Berlin',
   description:
-    'Backend & AI Engineer in Berlin with around 5 years of experience, mostly enterprise SaaS, in .NET and Python.',
+    'Software engineer in Berlin with around 5 years of experience. Works on the whole product, mainly backend development and AI, in .NET and Python.',
   email,
   resume,
   profiles: [github.href, linkedin.href, 'https://leetcode.com/u/erfanul007', 'https://x.com/erfanul007'],
 };
 
 export const start = {
-  lead: "I build backends for business software, and AI that shows where its answers come from. I moved 100,000+ users to single sign-on, and cut an AI assistant's answer time from 10 minutes to under 2.",
+  lead: "I like to work on the whole product, from the first talk with a client to the release. Backend development is what I know best, and for the last two years much of it has been about putting AI into business software. I've worked on products for dentists, an energy company and tax teams, and I build a few of my own.",
   rows: [
     ['Based in', 'Berlin, Germany'],
     ['Available', 'Immediately, anywhere in Germany'],
     ['Permit', 'Opportunity Card (Chancenkarte)'],
-    ['Experience', 'Around 5 years, mostly enterprise SaaS, in .NET and Python'],
+    ['Experience', 'Around 5 years, mainly .NET and Python'],
   ] as Row[],
   links: [emailMe, resume, github, linkedin],
 };
@@ -120,7 +120,7 @@ export const stops: Stop[] = [
     lead: 'For a leading German energy company.',
     rows: proof(
       'Each bid comes with request, technical and pricing documents to analyse.',
-      "Connected the AI service and built the long-running jobs around it. I was the platform's largest contributor, with 150+ merged pull requests.",
+      "Connected the AI service and built the long-running jobs around it. I was the platform's largest contributor.",
       'Each analysis shows its progress while it runs.',
     ),
     more: [
@@ -145,12 +145,12 @@ export const stops: Stop[] = [
     name: 'AI assistant',
     parent: 'experience',
     label: 'AI assistant / InfinitiBit, 2025 to 2026',
-    title: 'An answer in under 2 minutes, down from 10',
-    lead: "A private AI assistant that runs on the client's own servers.",
+    title: 'Faster answers from a private AI assistant',
+    lead: "It runs on the client's own servers.",
     rows: proof(
       'Answers were slow, mainly because the model kept rereading the same text.',
       'Led six engineers across the assistant and a tax platform. Sent every step of a task to the same copy of the model, so it could reuse its cache.',
-      'Answers came back in under 2 minutes.',
+      'The wait for an answer went from 10 minutes to under 2.',
     ),
     more: [
       {
@@ -280,7 +280,7 @@ export const stops: Stop[] = [
     name: 'Projects',
     label: 'Projects',
     title: 'My own projects',
-    lead: 'Some I built alone, and some with a team.',
+    lead: 'Here I also decide what to build. Some of these I made with a team.',
   },
   {
     id: 'careerops',
@@ -411,12 +411,9 @@ export const stops: Stop[] = [
     id: 'contact',
     name: 'Contact',
     label: 'Contact',
-    title: 'Hiring for a backend or AI role?',
-    lead: 'I live in Berlin and can join immediately, anywhere in Germany.',
-    rows: [
-      ['Speaks', 'English C1 (IELTS 7), German A1 to A2, still learning'],
-      ['Permit', 'Opportunity Card (Chancenkarte)'],
-    ],
+    title: 'Get in touch',
+    lead: "If you're hiring, or want to ask about something you read here, send me an email.",
+    rows: [['Speaks', 'English C1 (IELTS 7), German A1 to A2, still learning']],
     links: [emailMe, resume, github, linkedin],
   },
 ];
