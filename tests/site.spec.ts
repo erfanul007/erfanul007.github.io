@@ -132,19 +132,6 @@ for (const [width, height] of [[1440, 836], [390, 844]]) {
   });
 }
 
-for (const [width, height] of [[390, 844], [844, 390]]) {
-  test(`every map entry can be reached at ${width}x${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.goto('/#awards');
-    await page.getByRole('button', { name: 'Map' }).click();
-    for (const stop of content.stops) {
-      const link = page.locator(`#map a[href="#${stop.id}"]`);
-      await link.scrollIntoViewIfNeeded();
-      await expect(link).toBeInViewport({ ratio: .95 });
-    }
-  });
-}
-
 test('enlarged text does not leave a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
@@ -187,12 +174,12 @@ test('links to other sites and the resume open in a new tab, and no other link d
 });
 
 for (const [width, height] of [[390, 844], [320, 568], [844, 390]]) {
-  test(`the map leaves room for the page and needs no scrolling at ${width}x${height}`, async ({ page }) => {
+  test(`the open map shows every entry and leaves room for the page at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto('/');
-    await page.locator('.open-map').click();
-    const map = await page.locator('#map').evaluate((e: HTMLElement) => ({ share: (e.offsetWidth * e.offsetHeight) / (innerWidth * innerHeight), hidden: e.scrollHeight - e.clientHeight }));
-    expect(map.share).toBeLessThan(0.6);
-    expect(map.hidden).toBeLessThanOrEqual(0);
+    await page.goto('/#awards');
+    await page.getByRole('button', { name: 'Map' }).click();
+    for (const { id } of content.stops) await expect(page.locator(`#map a[href="#${id}"]`)).toBeInViewport({ ratio: 0.95 });
+    const share = await page.locator('#map').evaluate((e: HTMLElement) => (e.offsetWidth * e.offsetHeight) / (innerWidth * innerHeight));
+    expect(share).toBeLessThan(0.6);
   });
 }
