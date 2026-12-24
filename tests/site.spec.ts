@@ -177,3 +177,11 @@ test('the address can be copied', async ({ page, context, browserName }) => {
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(content.site.email);
 });
+
+test('links to other sites and the resume open in a new tab, and no other link does', async ({ page }) => {
+  await page.goto('/');
+  const wrong = await page.locator('a').evaluateAll((all) => (all as HTMLAnchorElement[])
+    .filter((a) => (a.protocol.startsWith('http') && a.origin !== location.origin || a.pathname.endsWith('.pdf')) !== (a.target === '_blank'))
+    .map((a) => a.href));
+  expect(wrong).toEqual([]);
+});

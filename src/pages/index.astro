@@ -1,4 +1,5 @@
 ---
+import Link from '../components/Link.astro';
 import Fold from '../components/Fold.astro';
 import Links from '../components/Links.astro';
 import Rows from '../components/Rows.astro';
@@ -78,7 +79,7 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
                   {projects.items.map((project) => (
                     <li>
                       <p class="label">{project.state}</p>
-                      <p>{project.href ? <a href={project.href}><b>{project.name}</b></a> : <b>{project.name}</b>}</p>
+                      <p>{project.href ? <Link href={project.href}><b>{project.name}</b></Link> : <b>{project.name}</b>}</p>
                       <p class="lead">{project.about}</p>
                     </li>
                   ))}

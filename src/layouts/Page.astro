@@ -1,4 +1,5 @@
 ---
+import Link from '../components/Link.astro';
 import { site } from '../content';
 import '../style.css';
 import '../story.css';
@@ -38,7 +39,7 @@ const url = path && new URL(path, site.url).href;
     <header class="bar">
       <a href="/">{site.shortName}</a>
       <slot name="bar" />
-      <a href={site.resume.href}>{site.resume.text}</a>
+      <Link href={site.resume.href}>{site.resume.text}</Link>
     </header>
     <slot />
   </body>

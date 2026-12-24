@@ -1,11 +1,12 @@
 ---
-import { copyButton, site, type Link } from '../content';
-type Props = { links: Link[]; copy?: boolean };
+import Link from './Link.astro';
+import { copyButton, site, type Link as LinkText } from '../content';
+type Props = { links: LinkText[]; copy?: boolean };
 const { links, copy } = Astro.props;
 const [first, ...rest] = links;
 ---
 <div class="links">
-  <a href={first.href}>{first.text}</a>
+  <Link href={first.href}>{first.text}</Link>
   {copy && <button type="button" data-copy={site.email} data-done={copyButton.done} aria-live="polite" hidden>{copyButton.text}</button>}
-  {rest.map((link) => <a href={link.href}>{link.text}</a>)}
+  {rest.map((link) => <Link href={link.href}>{link.text}</Link>)}
 </div>

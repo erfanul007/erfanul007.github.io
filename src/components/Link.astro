@@ -1,0 +1,7 @@
+---
+type Props = { href: string };
+const { href } = Astro.props;
+// Another site or the resume opens beside the story, so the reader keeps their place.
+const leaves = href.startsWith('http') || href.endsWith('.pdf');
+---
+<a href={href} target={leaves ? '_blank' : undefined}><slot /></a>

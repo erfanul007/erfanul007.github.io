@@ -211,7 +211,8 @@ A small arrow with a name tag under its right side. It scales with the text.
 | Detail button | A small round button on a part. Opens a window with problem, decision and result | Tab and enter, large enough for a thumb. Tab brings its stop into view first |
 | All my jobs | A button at Experience, and the screen itself. Opens the full job list | Tab and enter |
 | All skills, All projects | Buttons at Skills, at Projects and beside each project's own link. Open the full lists | Tab and enter |
-| Resume | Opens the PDF from any stop | In the header |
+| Resume | Opens the PDF from any stop, in a new tab | In the header |
+| Link to another site | Opens in a new tab, so the reader keeps their place | Tab and enter |
 | Plain page | Turns the motion off and shows everything as a document | In the header |
 
 Every window looks and works the same, on the rack and at the desk. Its name is written in dots across the top, and a name over 17 letters gets smaller dots. The full lists carry the name of their button. It opens like a slit of light, closes with the button, escape or a click outside, and returns the focus.
