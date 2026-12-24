@@ -3,7 +3,7 @@ import type { Reading } from './framing';
 import type { Layout } from './layout';
 import { bump, clamp, ease, mix, type Vec2 } from './math';
 import type { SpotName } from './stage';
-import { landing, stopTimes, type StopTimes } from './timeline';
+import { landing, LENGTH, stopTimes, type StopTimes } from './timeline';
 import type { Span } from './chapters/chapter';
 
 const FADE = { in: 0.25, out: 0.22 };
@@ -18,7 +18,8 @@ type Button = { element: HTMLElement; spot: SpotName; time: Span; size: Vec2; sh
 export class Texts {
   private readonly texts: Text[];
   private readonly buttons: Button[];
-  private readonly marks: { link: HTMLAnchorElement; stop: StopTimes }[];
+  private readonly marks: { link: HTMLAnchorElement; stop: StopTimes; to: number; passed: string }[];
+  private readonly ring: SVGRectElement;
   private readonly here: HTMLElement;
   private mapButton: Box = NOWHERE;
   /** Id of the stop the story is at. */
@@ -45,8 +46,9 @@ export class Texts {
     });
     this.marks = stopTimes
       .filter(({ id }) => id !== 'start')
-      .map((stop) => ({ link: map.querySelector<HTMLAnchorElement>(`a[href="#${stop.id}"]`)!, stop }));
+      .map((stop, i, all) => ({ link: map.querySelector<HTMLAnchorElement>(`a[href="#${stop.id}"]`)!, stop, to: all[i + 1]?.from ?? LENGTH, passed: '' }));
     this.here = document.querySelector<HTMLElement>('#here')!;
+    this.ring = document.querySelector<SVGRectElement>('.ring rect')!;
   }
 
   /** Reads every size once, so that no frame has to ask the page for its layout. */
@@ -119,7 +121,11 @@ export class Texts {
 
   /** Lights the map where the story is, and puts the stop into the address. */
   follow(position: number) {
-    for (const { link, stop } of this.marks) link.parentElement!.classList.toggle('checked', stop.checkedAt !== undefined && position > stop.checkedAt);
+    this.ring.style.strokeDasharray = `${share(position / LENGTH)} 2`;
+    for (const mark of this.marks) {
+      const passed = share((position - mark.stop.from) / (mark.to - mark.stop.from));
+      if (passed !== mark.passed) mark.link.style.setProperty('--passed', (mark.passed = passed));
+    }
     const stop = stopTimes.findLast(({ from }) => position >= from - 0.001) ?? stopTimes[0];
     if (stop.id === this.current) return;
     this.current = stop.id;
@@ -153,6 +159,9 @@ export class Texts {
     this.here.textContent = '';
   }
 }
+
+/** Rounded, so the page is only touched when a line really grows, and the eased scroll reaches the end. */
+const share = (part: number) => clamp(part).toFixed(3);
 
 /** Finds a free place for every button, or none at all. */
 function placeAll(buttons: Button[], wanted: Vec2[], room: Box, taken: Box[]): Box[] | undefined {

@@ -35,7 +35,7 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
     }
   </script>
   <button slot="bar" id="mode" type="button" hidden>{story.name}</button>
-  <button slot="bar" class="open-map" type="button" popovertarget="map"><b id="here"></b><span>{mapName}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12" /><path d="M2 8h12" /><path d="M2 12h12" /></svg></button>
+  <button slot="bar" class="open-map" type="button" popovertarget="map"><b id="here"></b><span>{mapName}</span><svg class="ring" aria-hidden="true"><rect width="100%" height="100%" pathLength="1" /></svg><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12" /><path d="M2 8h12" /><path d="M2 12h12" /></svg></button>
   <div id="track" style={`--screens: ${LENGTH}`}><div id="stage" class="page">
     <Stage />
     <main>

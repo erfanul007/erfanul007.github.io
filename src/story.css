@@ -146,25 +146,32 @@
 
 /* One button on every screen: where you are, and the way to everywhere else. Its width stays, so it never jumps with the name. */
 .story .open-map { position: fixed; right: var(--pad); bottom: 1.5rem; z-index: 5; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 10rem; height: 2.5rem; margin: 0; padding: 0 .875rem; border: 1px solid var(--line); border-radius: 1.25rem; font: 500 .8125rem Barlow, sans-serif; color: var(--ink) }
+/* Clear of the progress line, which has the same colour. */
+.story .open-map:focus-visible { outline-offset: .3125rem }
 .story .open-map:hover { border-color: var(--soft); color: var(--ink) }
 /* Room for a thumb around the button. */
+/* How far the story is. It starts at the top left and closes at the end. */
+.story .open-map .ring { display: block; position: absolute; inset: -.5px; width: calc(100% + 1px); height: calc(100% + 1px); overflow: visible; pointer-events: none }
+.ring rect { rx: 1.25rem; fill: none; stroke: var(--hot); stroke-width: 2; stroke-dasharray: 0 2 }
 .story .open-map::after { content: ''; position: absolute; inset: -.25rem }
 /* The name replaces the word on the button, not in what a screen reader says. */
 .open-map b { font-weight: inherit }
 .open-map b:empty { display: none }
 .open-map b:not(:empty) + span { position: absolute; clip-path: inset(50%) }
-.story .open-map svg { display: block; width: 1rem; height: 1rem; fill: none; stroke: var(--hot); stroke-width: 1.5; stroke-linecap: round }
+.story .open-map .icon { display: block; width: 1rem; height: 1rem; fill: none; stroke: var(--hot); stroke-width: 1.5; stroke-linecap: round }
 .open-map path { transform-origin: center; transition: transform .2s, opacity .2s }
 .story:has(#map:popover-open) .open-map path:nth-child(1) { transform: translateY(4px) rotate(45deg) }
 .story:has(#map:popover-open) .open-map path:nth-child(2) { opacity: 0 }
 .story:has(#map:popover-open) .open-map path:nth-child(3) { transform: translateY(-4px) rotate(-45deg) }
 .boot .open-map { visibility: hidden }
-.story #map { inset: auto var(--pad) 4.5rem auto; max-height: calc(100dvh - 5rem) }
-/* Orange words would be hard to read where the orange light shines through, so the mark is a bar on the line beside them. */
-.story #map a { position: relative }
+.story #map { width: 17.5rem; inset: auto var(--pad) 4.5rem auto; max-height: calc(100dvh - 5rem) }
+/* The same line, rolled out beside the names: orange as far as the story is, grey ahead. */
+.story #map a { position: relative; padding-left: .75rem }
+.story #map ol ol { padding: 0; border: 0 }
+.story #map ol ol a { padding-left: 1.25rem }
+.story #map a::before { content: ''; position: absolute; inset: 0 auto 0 0; width: .125rem; background: linear-gradient(var(--hot), var(--hot)) no-repeat 0 0 / 100% calc(var(--passed, 0) * 100%) var(--line) }
+/* White, because orange words would be hard to read where the orange light shines through. */
 .story #map a[aria-current=location] { color: var(--ink); font-weight: 500 }
-.story #map :is(.checked a, a[aria-current=location])::before { content: ''; position: absolute; left: calc(-.75rem - 1px); width: .125rem; height: 1rem; background: var(--up) }
-.story #map a[aria-current=location]::before { background: var(--hot) }
 
 /* Phones and upright windows: the text is below the part, and the map is one button at the bottom. */
 @media not ((min-width: 801px) and (min-height: 521px) and (orientation: landscape)) {

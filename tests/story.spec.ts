@@ -389,3 +389,24 @@ test('the screen fills one bar for each message and never blinks between two mov
     expect(steps(from, to)).not.toContain(undefined);
   }
 });
+
+test('the line around the map button grows with the story, and the open map shows the same', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.waitForSelector('.running');
+  const goTo = (share: number) => page.evaluate((share) => scrollTo({ top: share * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' }), share);
+  const ring = () => page.locator('.ring rect').evaluate((e: SVGRectElement) => parseFloat(e.style.strokeDasharray));
+  const passed = () => page.locator('#map a').evaluateAll((links) => links.map((link) => Number((link as HTMLElement).style.getPropertyValue('--passed'))));
+  await expect.poll(ring).toBe(0);
+  await goTo(0.5);
+  await expect.poll(ring).toBeCloseTo(0.5, 2);
+  // Full up to the stop of now, empty after it.
+  const half = await passed();
+  const now = half.findIndex((part) => part < 1);
+  expect(now).toBeGreaterThan(0);
+  expect(half.slice(now + 1).every((part) => part === 0)).toBe(true);
+  await expect(page.locator('#map a').nth(now)).toHaveAttribute('aria-current', 'location');
+  await goTo(1);
+  await expect.poll(ring).toBe(1);
+  expect(new Set(await passed())).toEqual(new Set([1]));
+});

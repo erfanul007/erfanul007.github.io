@@ -80,15 +80,14 @@ export const pointersAt = (position: number): Pointer[] => {
 };
 
 /** What the page needs to know about each stop on the map. */
-export type StopTimes = { id: string; from: number; texts: Span[]; checkedAt?: number; points: Record<string, { spot: SpotName; time: Span }> };
+export type StopTimes = { id: string; from: number; texts: Span[]; points: Record<string, { spot: SpotName; time: Span }> };
 
 export const stopTimes: StopTimes[] = placed
   .filter(({ texts }) => texts.length > 0)
-  .map(({ id, from, texts, checkedAt, points = {} }) => ({
+  .map(({ id, from, texts, points = {} }) => ({
     id,
     from,
     texts: texts.map((text) => during(text, from)),
-    checkedAt: checkedAt && checkedAt + from,
     points: Object.fromEntries(Object.entries(points).map(([name, point]) => [name, { ...point, time: during(point.time, from) }])),
   }));
 

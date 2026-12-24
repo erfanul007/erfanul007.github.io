@@ -51,7 +51,7 @@ What a hiring manager or recruiter looks for, and the clicks it takes on a lapto
 | Education | `#education` |
 | Contact | `#contact` |
 
-While a system or a project is on, its heading on the map is lit too. A system's mark turns green once it is checked.
+While a system or a project is on, its heading on the map is lit too. A line beside the names is orange as far as the story is, and grey ahead.
 
 ## Start
 

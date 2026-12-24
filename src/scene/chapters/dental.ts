@@ -40,7 +40,6 @@ export const dental: Chapter = {
     { time: [coolerOn[0], coolerOn[1]], holds: 'cardCooler', says: PUTTING_BACK },
     { time: [back[0], back[1]], holds: 'card', says: PUTTING_BACK },
   ],
-  checkedAt: checked,
   points: {
     'Patient records': { spot: 'cardPorts', time: [1.2, 3] },
     Migration: { spot: 'cardEdge', time: [1.2, 3] },

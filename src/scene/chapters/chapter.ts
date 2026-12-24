@@ -51,8 +51,6 @@ export type Chapter = {
   /** Places the orange light passes. */
   light?: [time: number, at: SpotName | Vec3][];
   jobs?: Job[];
-  /** From here on the stop counts as checked. */
-  checkedAt?: number;
   points?: Record<string, Point>;
   /** Draws the dot screen while no heavy move is going on. */
   screen?: (screen: DotScreen, time: number, seconds: number) => void;
