@@ -23,7 +23,7 @@ test.describe('without JavaScript', () => {
     await page.goto('/');
     const at = async (id: string, list: unknown[]) => expect(missing(words(list), await page.locator(`#${id}`).innerHTML()), id).toEqual([]);
     expect(missing([site.shortName, mapName], home)).toEqual([]);
-    await at('start', [site.name, site.role, start]);
+    await at('start', [site.name, `${site.role} (${site.focus})`, start]);
     for (const { name, ...stop } of stops) {
       await at(stop.id, [stop]);
       await at('map', [name]);

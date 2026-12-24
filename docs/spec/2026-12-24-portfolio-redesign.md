@@ -126,7 +126,7 @@ The base size is `clamp(100%, .375rem + .35vw + .65vh, 200%)`. It grows with the
 
 No page text is smaller than .75rem. A title takes two lines at most, three on a small phone.
 
-A text block has four pieces. The label is the small mono line on top. The title follows. The lead is the one or two grey sentences under it. At the start it is a bio of three. The proof rows are Problem, What I did and Result. The facts on Start are set like proof rows. At Awards and Education the rows are named after what they hold.
+A text block has four pieces. The label is the small mono line on top. The title follows. The lead is the one or two grey sentences under it. At the start it is a bio of two. The proof rows are Problem, What I did and Result. The facts on Start are set like proof rows. At Awards and Education the rows are named after what they hold.
 
 ## Real parts
 

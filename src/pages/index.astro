@@ -26,7 +26,7 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
     <main>
       <section id="start">
         <h1>{site.name}</h1>
-        <p class="role">{site.role}</p>
+        <p class="role">{site.role} ({site.focus})</p>
         <p class="lead">{start.lead}</p>
         <Rows rows={start.rows} />
         <Links links={start.links} />

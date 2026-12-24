@@ -49,6 +49,7 @@ export const site = {
   name: 'Md Erfanul Islam Bhuiyan',
   shortName: 'Erfanul Islam',
   role: 'Software Engineer',
+  focus: 'Backend & AI Products',
   title: 'Md Erfanul Islam Bhuiyan, Software Engineer in Berlin',
   description:
     'Software engineer in Berlin with around 5 years of experience. Works on the whole product, mainly backend development and AI, in .NET and Python.',
@@ -58,7 +59,7 @@ export const site = {
 };
 
 export const start = {
-  lead: "I like to work on the whole product, from the first talk with a client to the release. Backend development is what I know best, and for the last two years much of it has been about putting AI into business software. I've worked on products for dentists, an energy company and tax teams, and I build a few of my own.",
+  lead: "I love taking a product from the first client call to the release. Backend is where I'm strongest, and for the last two years I've been building AI into the software I work on.",
   rows: [
     ['Based in', 'Berlin, Germany'],
     ['Available', 'Immediately, anywhere in Germany'],
