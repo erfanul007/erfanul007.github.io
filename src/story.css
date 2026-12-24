@@ -131,28 +131,29 @@
 #terminal > p { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(100lvh - 100svh + 1.5rem); display: flex; justify-content: space-between; padding-top: .75rem; border-top: 1px solid var(--line) }
 #terminal > p::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--hot); transform-origin: 0; transform: scaleX(var(--done, 0)); transition: transform .12s linear }
 
-.story #map { z-index: 6 }
-/* Laptop: the map is a column of thin marks that opens when pointed at or reached by keyboard. */
-@media (min-width: 801px) and (min-height: 521px) and (orientation: landscape) {
-  .story #map { position: absolute; inset: 50% var(--pad) auto auto; translate: 0 -50%; width: 1.5rem; padding: .875rem 0; overflow: hidden; border: 1px solid transparent; border-radius: .625rem }
-  .story #map > ol { float: right; width: 10.5rem }
-  .story #map ol { padding: 0; border: 0; text-align: right }
-  .story #map a { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; min-height: 1.5rem; padding: 0 }
-  .story #map a::after { content: ''; width: .9rem; height: 1px; background: currentColor }
-  .story #map ol ol a::after { width: .5rem }
-  .story #map .checked a::after { background: var(--up) }
-  .story #map a[aria-current] { color: var(--ink) }
-  .story #map a[aria-current=location]::after { height: .1875rem; background: var(--hot) }
-  .story #map:is(:hover, :focus-within) { width: 12.5rem; padding: .875rem 1rem; border-color: var(--line); background: var(--panel); backdrop-filter: var(--frost) }
-  /* Closed, only the marks show. The names keep their place for a screen reader. */
-  .story #map:not(:hover, :focus-within) a { font-size: 0; gap: 0 }
-  .boot #map { visibility: hidden }
-}
+/* One button on every screen: where you are, and the way to everywhere else. Its width stays, so it never jumps with the name. */
+.story .open-map { position: fixed; right: var(--pad); bottom: 1.5rem; z-index: 5; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 10rem; height: 2.5rem; margin: 0; padding: 0 .875rem; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--surface); font: 500 .8125rem Barlow, sans-serif; color: var(--ink) }
+.story .open-map:hover { border-color: var(--soft); color: var(--ink) }
+/* Room for a thumb around the button. */
+.story .open-map::after { content: ''; position: absolute; inset: -.25rem }
+/* The name replaces the word on the button, not in what a screen reader says. */
+.open-map b { font-weight: inherit }
+.open-map b:empty { display: none }
+.open-map b:not(:empty) + span { position: absolute; clip-path: inset(50%) }
+.story .open-map svg { display: block; width: 1rem; height: 1rem; fill: none; stroke: var(--hot); stroke-width: 1.5; stroke-linecap: round }
+.open-map path { transform-origin: center; transition: transform .2s, opacity .2s }
+.story:has(#map:popover-open) .open-map path:nth-child(1) { transform: translateY(4px) rotate(45deg) }
+.story:has(#map:popover-open) .open-map path:nth-child(2) { opacity: 0 }
+.story:has(#map:popover-open) .open-map path:nth-child(3) { transform: translateY(-4px) rotate(-45deg) }
+.boot .open-map { visibility: hidden }
+.story #map { inset: auto var(--pad) 4.5rem auto; max-height: calc(100dvh - 5rem); background: var(--panel); backdrop-filter: var(--frost) }
+.story #map a[aria-current=location] { color: var(--hot) }
+.story #map .checked a::after { content: ''; width: .5rem; height: .1875rem; margin-left: .5rem; background: var(--up) }
 
 /* Phones and upright windows: the text is below the part, and the map is one button at the bottom. */
 @media not ((min-width: 801px) and (min-height: 521px) and (orientation: landscape)) {
   .story { --pad: 1.25rem }
-  .story .text { top: auto; bottom: 4.625rem; right: var(--pad); width: auto; max-width: 30rem }
+  .story .text { top: auto; bottom: 4rem; right: var(--pad); width: auto; max-width: 30rem }
   .story #start .text { top: 4.25rem; bottom: auto }
   .story:not(.running) #start .text, .story:not(.running) section:target > .text:first-child { transform: none }
   .story .text::before { inset: -2.5rem auto -5rem calc(var(--pad) * -1); width: 100vw; background: var(--ground) }
@@ -161,14 +162,9 @@
   .story .part-label { padding: .1875rem .5rem; border: 1px solid var(--line); border-radius: .375rem; background: var(--surface); font-size: .75rem; line-height: 1.4; white-space: nowrap }
   .story .part-label span, #dock span { display: none }
   .story .folds > .fold > summary { min-height: 2.75rem }
-  .story .open-map { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 5; display: flex; justify-content: space-between; box-sizing: border-box; height: 2.875rem; margin: 0; padding: .75rem 1.125rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); font: 400 .9375rem Barlow, sans-serif }
-  .story #offer { bottom: 4.25rem }
-  .open-map b { font-weight: 500; color: var(--ink) }
-  .open-map b:empty + span { margin: auto }
-  .story #map { inset: auto .75rem 4.25rem; width: auto; max-width: none; max-height: calc(100dvh - 8.5rem); background: var(--panel); backdrop-filter: var(--frost) }
-  .story #map a[aria-current=location] { color: var(--hot) }
-  .story #map .checked a::after { content: ''; display: inline-block; width: .5rem; height: .1875rem; margin-left: .625rem; vertical-align: middle; background: var(--up) }
-  .boot .open-map { visibility: hidden }
+  .story .open-map { right: .75rem; bottom: .75rem }
+  .story #map { right: .75rem; bottom: 3.75rem }
+  .story #offer { bottom: 3.75rem }
 }
 /* A small phone has no room for the lead where proof rows follow it. */
 @media (max-height: 639px) and (orientation: portrait) {
@@ -190,8 +186,6 @@
   .story .text > .fold > summary { font-size: .8125rem }
   .story .part-label { padding: 0; border: 0; background: none }
   .story .part-label span { display: block }
-  .story .open-map { left: auto; right: .75rem; bottom: .625rem; width: 12rem; height: 2.75rem; font-size: .875rem }
-  .story #map { left: auto; bottom: 3.75rem; width: 21rem; max-height: calc(100dvh - 5rem) }
   #terminal { padding-top: 3.25rem; line-height: 1.35 }
   #terminal li { margin-bottom: .2rem }
   #terminal li:nth-child(2), #terminal .say { margin-bottom: .4rem }

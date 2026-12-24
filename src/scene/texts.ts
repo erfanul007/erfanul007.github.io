@@ -20,14 +20,13 @@ export class Texts {
   private readonly buttons: Button[];
   private readonly marks: { link: HTMLAnchorElement; stop: StopTimes }[];
   private readonly here: HTMLElement;
-  /** Boxes of the map and its button. */
-  private fixed: Box[] = [];
+  private mapButton: Box = NOWHERE;
   /** Id of the stop the story is at. */
   current = '';
 
   constructor(
     stage: HTMLElement,
-    private readonly map: HTMLElement,
+    map: HTMLElement,
   ) {
     const section = (id: string) => stage.querySelector<HTMLElement>(`#${id}`)!;
     this.texts = stopTimes.flatMap(({ id, texts }) => {
@@ -59,7 +58,7 @@ export class Texts {
       text.box = boxAt(offsetLeft, kind === 'upright' ? offsetTop : offsetTop - offsetHeight / 2, offsetWidth, offsetHeight);
     }
     for (const button of this.buttons) button.size = [button.element.offsetWidth, button.element.offsetHeight];
-    this.fixed = [this.map, this.here.parentElement!].map((element) => element.getBoundingClientRect());
+    this.mapButton = this.here.parentElement!.getBoundingClientRect();
   }
 
   /** Bottom of the start text in an upright window, in CSS pixels. */
@@ -112,10 +111,10 @@ export class Texts {
     return boxes;
   }
 
-  /** Boxes of the texts around this moment, and of the map. */
+  /** Boxes of the texts around this moment, and of the map button. */
   textBoxes(position: number): Box[] {
     const near = this.texts.filter(({ time: [from, to] }) => position > from - 0.4 && position < to + 0.4);
-    return [...near.map(({ box }) => box), ...this.fixed];
+    return [...near.map(({ box }) => box), this.mapButton];
   }
 
   /** Lights the map where the story is, and puts the stop into the address. */

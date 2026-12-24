@@ -129,7 +129,7 @@ Detail follows the lens. A part that fills the window has its screws, contacts, 
 
 | Window | Is | Text | Part | Map | Screen |
 |---|---|---|---|---|---|
-| Laptop and up | Everything else | About a third of the width, left at the rack and right at the desk | Beside the text | Right edge, as thin marks | Top right |
+| Laptop and up | Everything else | About a third of the width, left at the rack and right at the desk | Beside the text | Button, bottom right | Top right |
 | Upright | Not sideways, and at most 800 px wide or taller than wide | Bottom. On Start the text is at the top and the rack below it | Above the text | One button at the bottom | Top right, smaller |
 | Small phone | Upright and under 640 px tall | Bottom. The lead sentence is hidden where proof rows follow it. At Skills only the lit row shows. Until S4 lights the rows, here and on a sideways phone the title and the All skills button stand alone | Above | One button | Top right, smallest |
 | Sideways phone | At most 520 px tall and wider than tall. Checked first | Left, a bit over a third | Right | One button | Top right, smaller |
@@ -209,7 +209,7 @@ A small arrow with a name tag under its right side. It scales with the text.
 | Thing | Does | Keyboard and touch |
 |---|---|---|
 | Scroll | Moves the story | Arrow keys, space, page keys, swipe |
-| Map | Shows where you are and jumps to any stop. Experience holds the five systems and Projects holds the three projects. On a laptop it is a column of thin marks that opens when pointed at or reached by keyboard | Tab and enter. On a phone it folds into one button, and opens in two columns so the scene stays visible |
+| Map | Shows where you are and jumps to any stop. Experience holds the five systems and Projects holds the three projects. One small button at the bottom right names the stop and opens a panel in two columns, the same on every screen | Tab and enter, large enough for a thumb |
 | Names on the open server | The four names at Experience are links. A click travels to the stop, as from the map, and the browser's back button returns to the open server. The name and its line turn orange when pointed at | Tab and enter, large enough for a thumb |
 | Detail button | A small round button on a part. Opens a window with problem, decision and result | Tab and enter, large enough for a thumb. Tab brings its stop into view first |
 | All my jobs | A button at Experience, and the screen itself. Opens the full job list | Tab and enter |
@@ -239,6 +239,7 @@ The story is one page. The address ends in the current stop's name in small lett
 | Setting | A rack for company work and a desk for the person, joined by one cable | The options were the rack alone, a full room and one desk. The owner saw all three. The rack alone had no place for a person, and the room had too many things | 90% | | Two places to build |
 | Naming | A system is named after its business | "Single sign-on" and "Messaging" are techniques, and a client's name is never published | 90% | | The technique, such as single sign-on, is named in the stop's text and in All skills |
 | Theme | One dark theme | The prototype first had two. The light, the screens and the lamp only glow in the dark, and every colour and picture was checked twice | 85% | The test with three people | A visitor who prefers light pages gets a dark one |
+| Map button | One labelled button on every screen | Thin marks on a laptop were quiet, but nothing said that they are a menu, and they opened by hover, which a touch screen lacks. In the header the button crowds a small phone and the panel covers the dot screen | 80% | The test with three people | A laptop needs a click to see the whole list |
 | Glass | Dark smoked glass on the open map, and the scene goes out of focus behind an open window | Bright glass made the links hard to read. Glass on the window itself looked the same as a solid one. The bottom bar, names and buttons stay solid, because they are always there or always moving. A visitor who asks for less transparency gets solid panels | 80% | Smooth frames on a phone | The effect is quiet, because the scene is dark |
 | Loading | A full-screen terminal with real steps | The other option was a small line above the name while the rack waits. The owner wanted every part ready before the story starts. On a Pixel 8a the terminal is gone after 1.6 seconds. Lighthouse mobile gave 100 in seven of eight runs and 78 in one | 85% | The test with three people | The name is readable, but the facts wait behind the terminal |
 | Featured projects | CareerOps, ReonSight AI and ExpenseXpert | Paceframe has the same stack as CareerOps and moves to All projects | 85% | The test with three people | Paceframe needs a click |

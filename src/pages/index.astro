@@ -35,7 +35,7 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
     }
   </script>
   <button slot="bar" id="mode" type="button" hidden>{story.name}</button>
-  <button slot="bar" class="open-map" type="button" popovertarget="map"><b id="here"></b><span>{mapName}</span></button>
+  <button slot="bar" class="open-map" type="button" popovertarget="map"><b id="here"></b><span>{mapName}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12" /><path d="M2 8h12" /><path d="M2 12h12" /></svg></button>
   <div id="track" style={`--screens: ${LENGTH}`}><div id="stage" class="page">
     <Stage />
     <main>
@@ -112,7 +112,7 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
   <script>
     import '../story-mode';
 
-    // On a phone the map is a popover, and following a link does not close one.
+    // Following a link does not close a popover.
     const map = document.querySelector<HTMLElement>('#map')!;
     map.addEventListener('click', (e) => (e.target as Element).closest('a') && map.matches(':popover-open') && map.hidePopover());
 

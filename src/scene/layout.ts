@@ -6,7 +6,7 @@ const LYING = '(max-height: 520px) and (orientation: landscape)';
 const WIDE = '(min-width: 801px) and (min-height: 521px) and (orientation: landscape)';
 const SMALL_PHONE = 640;
 const HEADER = 52;
-const MAP_BUTTON = 62;
+const MAP_BUTTON = 56;
 
 export type Layout = Viewport & {
   kind: 'wide' | 'upright' | 'lying';

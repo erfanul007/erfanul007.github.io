@@ -90,10 +90,15 @@ summary::-webkit-details-marker { display: none }
 .job li { margin-bottom: .375rem; text-wrap: pretty }
 .job li::marker { color: var(--soft) }
 
-#map { font-size: .875rem; color: inherit; background: none; border: 0; margin: 0 }
-#map a { display: block; padding: .25rem 0; color: var(--soft); text-decoration: none }
-#map a:hover { color: var(--ink) }
-#map ol ol { padding-left: .875rem; border-left: 1px solid var(--line); font-size: .8125rem }
+/* The map is a small panel that a button opens. Its seven rows fit a phone on its side. */
+#map { inset: var(--bar) var(--pad) auto auto; width: 17rem; max-width: calc(100vw - 2 * var(--pad)); max-height: calc(100dvh - 4.5rem); margin: 0; padding: .5rem 1rem; font-size: .8125rem; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: .625rem }
+#map > ol { columns: 2; column-gap: 1rem }
+#map > ol > li:nth-child(3) { break-before: column }
+#map a { display: flex; align-items: center; min-height: min(2.25rem, (100dvh - 6.5rem) / 7); color: var(--soft); text-decoration: none }
+#map > ol > li > a { color: var(--ink) }
+#map a:hover { color: var(--hot) }
+#map ol ol { padding-left: .75rem; border-left: 1px solid var(--line) }
+.open-map svg { display: none }
 
 .lost { max-width: 35rem; padding: 4.5rem var(--pad) }
 .lost .lead { margin-top: .625rem }
@@ -112,12 +117,6 @@ summary::-webkit-details-marker { display: none }
   .fold > summary { grid-template-columns: minmax(0, 1fr) auto; min-height: 2.75rem }
   .fold > summary span { grid-column: 1; grid-row: 2 }
   .fold > summary::after { grid-column: 2; grid-row: 1 }
-  #map { inset: var(--bar) var(--pad) auto auto; width: 21rem; max-width: calc(100vw - 2 * var(--pad)); max-height: calc(100dvh - 4.5rem); padding: .625rem 1.125rem; background: var(--surface); border: 1px solid var(--line); border-radius: .625rem }
-  /* Two columns, so the map leaves most of a phone's screen free. */
-  #map > ol { columns: 2; column-gap: 1.25rem }
-  #map > ol > li:nth-child(3) { break-before: column }
-  /* Seven rows fit a phone on its side without scrolling. */
-  #map a { display: flex; align-items: center; min-height: min(2.75rem, (100dvh - 6.5rem) / 7); padding: 0 }
   .links > *, .job summary { min-height: 2.75rem }
   .job summary { display: flex; align-items: center }
   /* A taller target for a thumb, without moving the lines apart. */
@@ -134,6 +133,9 @@ summary::-webkit-details-marker { display: none }
   #start .links { margin-top: .75rem }
 }
 @media (min-width: 801px) and (min-height: 521px) and (orientation: landscape) {
-  .bar .open-map { display: none }
-  #map { display: block; position: sticky; inset: var(--bar) auto auto; align-self: start; width: auto; padding: 4.5rem 0 2rem }
+/* The plain page has room to show the map all the time. */
+  :root:not(.story) .open-map { display: none }
+  :root:not(.story) #map { display: block; position: sticky; inset: var(--bar) auto auto; align-self: start; width: auto; max-height: none; padding: 4.5rem 0 2rem; background: none; border: 0; font-size: .875rem }
+  :root:not(.story) #map > ol { columns: auto }
+  :root:not(.story) #map a { min-height: 1.75rem }
 }

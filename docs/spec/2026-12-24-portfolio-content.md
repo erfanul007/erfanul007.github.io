@@ -16,7 +16,7 @@ Status: the owner approved this spec on 2026-12-24. The words of the site are in
 
 ## Where to find what
 
-What a hiring manager or recruiter looks for, and the clicks it takes on a laptop. On a phone the map button adds one.
+What a hiring manager or recruiter looks for, and the clicks it takes on a laptop. The map button adds one.
 
 | Looking for | Where | Clicks |
 |---|---|---|

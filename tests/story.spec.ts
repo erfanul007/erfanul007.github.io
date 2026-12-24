@@ -105,7 +105,7 @@ for (const [width, height] of SIZES) {
           });
         });
         add('.bar a', true);
-        add('.bar button', true);
+        add('.bar button:not(.open-map)', true);
         add('#dock');
         add('.folds > .fold');
         add('.part-label', true);
@@ -113,7 +113,7 @@ for (const [width, height] of SIZES) {
           const tag = pointer.querySelector('span')!;
           if (seen(pointer) && seen(tag)) boxes.push({ name: `pointer ${tag.textContent}`, box: tag.getBoundingClientRect(), words: true });
         });
-        if (getComputedStyle(document.querySelector('.open-map')!).display === 'none') add('#map', true);
+        add('.open-map', true);
         const out = boxes.filter(({ box, words }) => words && (box.left < 0 || box.right > innerWidth + 0.5 || box.top < 0 || box.bottom > innerHeight + 0.5)).map(({ name }) => `${position} outside: ${name}`);
         boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => {
           const x = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
@@ -152,6 +152,26 @@ for (const [width, height] of [[1440, 836], [390, 844]]) {
       reached.add(Number(n));
     }
     expect(all.filter((n) => !reached.has(n))).toEqual([]);
+  });
+}
+
+for (const [width, height] of [[320, 568], [390, 844], [844, 390], [820, 1180], [1180, 820], [1440, 836]]) {
+  test(`the map is a small panel over its button at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/#dental');
+    await page.waitForSelector('.running');
+    const button = page.getByRole('button', { name: 'Map' });
+    await expect(button).toHaveText(/Dental platform/);
+    await button.focus();
+    await page.keyboard.press('Enter');
+    const map = (await page.locator('#map').boundingBox())!;
+    expect((map.width * map.height) / (width * height)).toBeLessThan(0.45);
+    expect(map.y).toBeGreaterThanOrEqual(0);
+    expect(map.y + map.height).toBeLessThanOrEqual((await button.boundingBox())!.y);
+    expect(await page.locator('#map').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
+    await page.locator('#map').getByRole('link', { name: 'Contact' }).press('Enter');
+    await expect(page.locator('#map')).toBeHidden();
+    await expect(page).toHaveURL(/#contact$/, { timeout: 10_000 });
   });
 }
 
