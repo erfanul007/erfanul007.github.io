@@ -68,7 +68,7 @@ Applies to site copy, docs, comments, commits and PRs. Everything here is public
 
 ## Experience rules
 
-- Experience first: a short branded opening, then the 3D scene. The opening shows name and role, plays once per visit, can be skipped by click or key, and gives way to the page as soon as the scene is ready, after 6 seconds at the latest.
+- Experience first: a short branded opening, then the 3D scene. The opening shows name and role, plays on every load for at least 1 second, can be skipped by click or key, and gives way to the page as soon as the scene is ready, after 6 seconds at the latest.
 - All text is in the served HTML, readable without JavaScript, so crawlers and AI search never depend on the scene.
 - Motion targets 60 fps. Weak devices get a lighter scene, and `prefers-reduced-motion` gets a still one.
 - Lighthouse mobile performance never drops below 70. Accessibility and SEO stay at 95 or more.
