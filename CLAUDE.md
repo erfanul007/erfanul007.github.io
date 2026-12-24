@@ -66,6 +66,13 @@ Applies to site copy, docs, comments, commits and PRs. Everything here is public
 - Commits are conventional (`feat:`, `fix:`, `docs:`), small, and say what changed and why.
 - No tool attribution anywhere: no `Co-Authored-By` for an AI, no "Generated with".
 
+## Code
+
+- Write a value once and read it from there, also between shaders, styles and scripts.
+- One word has one meaning. Use the words the code already has before adding a new one.
+- A file does one job. Split it when it gets a second job, not when it gets long.
+- A clean-up changes nothing a visitor sees. Compare pictures from before and after to prove it.
+
 ## Experience rules
 
 - Experience first: a short branded opening, then the 3D scene. The opening shows name and role, plays on every load for at least 1 second, can be skipped by click or key, and gives way to the page as soon as the scene is ready, after 6 seconds at the latest.
