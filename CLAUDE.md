@@ -68,13 +68,13 @@ Applies to site copy, docs, comments, commits and PRs. Everything here is public
 
 ## Experience rules
 
-- Experience first: a short branded opening, then the 3D scene. The opening shows name and role, plays once per visit, can be skipped by click or key, and gives way to the page after about 2 seconds even if the scene is not ready.
+- Experience first: a short branded opening, then the 3D scene. The opening shows name and role, plays once per visit, can be skipped by click or key, and gives way to the page as soon as the scene is ready, after 6 seconds at the latest.
 - All text is in the served HTML, readable without JavaScript, so crawlers and AI search never depend on the scene.
 - Motion targets 60 fps. Weak devices get a lighter scene, and `prefers-reduced-motion` gets a still one.
 - Lighthouse mobile performance never drops below 70. Accessibility and SEO stay at 95 or more.
 - Everything works by keyboard and touch.
 
-The chosen look and the prototype rules are in [`ui-ux/`](ui-ux/README.md).
+The chosen look is in [`docs/spec/`](docs/spec), and the prototype rules are in [`ui-ux/`](ui-ux/README.md).
 
 ## Checks
 
@@ -90,7 +90,7 @@ The live site fails some of these today, and the redesign fixes that. Until then
 - Hosting moves to Cloudflare Pages. The current site stays live until the new one passes on a preview link and `erfanul007.github.io` links are shown to still redirect.
 - Cloudflare Web Analytics replaces Google Tag Manager.
 - Content moves out of the section components into one file.
-- Four featured projects (CareerOps, Paceframe, ExpenseXpert, ReonSight AI), then a compact list.
+- Three featured projects (CareerOps, ReonSight AI, ExpenseXpert), then a full list.
 
 ## The current site
 

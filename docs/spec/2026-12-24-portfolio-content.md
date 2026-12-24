@@ -1,6 +1,6 @@
 # Portfolio redesign: the stops
 
-Status: the owner approved the story and the map in the prototype on 2026-12-24. Site text is everything in a quoted block, every window and the three full lists. Every line of it needs the owner's approval before it ships. The words on the screen, the pointers and the parts are part of the drawing. The rules these stops follow are in [the master spec](2026-12-24-portfolio-redesign.md). Once S0 is built, the site's content file owns the words and this file keeps only what happens.
+Status: the owner approved this spec on 2026-12-24. Site text is everything in a quoted block, every window and the three full lists. Every line of it needs the owner's approval before it ships. The words on the screen, the pointers and the parts are part of the drawing. The rules these stops follow are in [the master spec](2026-12-24-portfolio-redesign.md). Once S0 is built, the site's content file owns the words and this file keeps only what happens.
 
 ## How it is written
 
