@@ -1,0 +1,12 @@
+---
+import Links from '../components/Links.astro';
+import { notFound } from '../content';
+import Page from '../layouts/Page.astro';
+---
+<Page title={notFound.title} description={notFound.lead}>
+  <main class="lost">
+    <h1>{notFound.title}</h1>
+    <p class="lead">{notFound.lead}</p>
+    <Links links={[notFound.link]} />
+  </main>
+</Page>

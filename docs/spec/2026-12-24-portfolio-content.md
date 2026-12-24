@@ -485,7 +485,10 @@ Text that belongs to no stop.
 |---|---|
 | Home page title | Md Erfanul Islam Bhuiyan, Backend & AI Engineer |
 | Home page description | Backend & AI Engineer in Berlin with around 5 years of experience, mostly enterprise SaaS, in .NET and Python. |
-| Header buttons | Resume. Plain page, or Story when the plain page is on |
+| Header buttons | Map, on a phone. Resume. Plain page, or Story when the plain page is on |
+| Job entry in All my jobs | Details |
+| Copy address, once clicked | Copied |
+| Page that does not exist | This page does not exist. The address may be old or mistyped. Go to the start |
 | Slow device | This device draws the story slowly. Read the plain page |
 
 ## Where the build differs from the prototype

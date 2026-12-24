@@ -1,0 +1,42 @@
+---
+import { site } from '../content';
+import '../style.css';
+type Props = { title: string; description: string; path?: string };
+const { title, description, path } = Astro.props;
+const url = path && new URL(path, site.url).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0c0e10" />
+    <link rel="icon" type="image/svg+xml" href="/portfolio-icon.svg" />
+    {['barlow-400', 'barlow-600', 'b612-mono'].map((font) => (
+      <link rel="preload" href={`/fonts/${font}.woff2`} as="font" type="font/woff2" crossorigin />
+    ))}
+    {url ? (
+      <>
+        <link rel="canonical" href={url} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={url} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:site_name" content={site.name} />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="bar">
+      <a href="/">{site.shortName}</a>
+      <slot name="bar" />
+      <a href={site.resume.href}>{site.resume.text}</a>
+    </header>
+    <slot />
+  </body>
+</html>

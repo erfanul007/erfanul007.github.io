@@ -1,0 +1,33 @@
+---
+import type { Stop } from '../content';
+import Fold from './Fold.astro';
+import Links from './Links.astro';
+import Rows from './Rows.astro';
+type Props = { stop: Stop };
+const { stop } = Astro.props;
+const { id, parent, label, title, lead, rows, more = [], links, windows = [] } = stop;
+const Heading = parent ? 'h3' : 'h2';
+---
+<section id={id} class:list={['stop', { sub: parent }]} aria-label={stop.name}>
+  <p class="label">{label}</p>
+  <Heading>{title}</Heading>
+  {lead && <p class="lead">{lead}</p>}
+  {rows && <Rows rows={rows} />}
+  {links && <Links links={links} copy={id === 'contact'} />}
+  {
+    more.map((block) => (
+      <div class="more">
+        <p class="label">{block.label}</p>
+        <Heading>{block.title}</Heading>
+        <p class="lead">{block.lead}</p>
+        {block.link && <Links links={[block.link]} />}
+      </div>
+    ))
+  }
+  {windows.length > 0 && (
+    <div class="folds">
+      {windows.map((w) => <Fold name={w.name} title={w.title}><Rows rows={w.rows} /></Fold>)}
+    </div>
+  )}
+  <slot />
+</section>

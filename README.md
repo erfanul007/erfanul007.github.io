@@ -2,11 +2,11 @@
 
 The portfolio of Md Erfanul Islam Bhuiyan, Backend & AI Engineer in Berlin: [erfanul.com](https://erfanul.com/)
 
-A static React and TypeScript site, built with Vite and Tailwind CSS.
+A static site built with Astro. Every word of it is in [`src/content.ts`](src/content.ts).
 
 ## Run it
 
-Needs Node.js 22.18 or later.
+Needs Node.js 22.23.4 or later.
 
 ```bash
 npm ci
@@ -14,6 +14,8 @@ npm run dev
 ```
 
 `npm run build` type-checks and writes the site to `dist/`. `npm run lint` checks the code.
+
+`npm test` checks the built site in three browsers, which `npx playwright install` downloads once. `npm run test:links` checks that every outside link opens.
 
 ## Deploy
 

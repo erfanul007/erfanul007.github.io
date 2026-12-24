@@ -1,0 +1,104 @@
+---
+import Fold from '../components/Fold.astro';
+import Links from '../components/Links.astro';
+import Rows from '../components/Rows.astro';
+import Stop from '../components/Stop.astro';
+import { jobs, mapName, projects, site, skills, start, stops } from '../content';
+import Page from '../layouts/Page.astro';
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  url: `${site.url}/`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Berlin', addressCountry: 'DE' },
+  sameAs: site.profiles,
+};
+const top = stops.filter((stop) => !stop.parent);
+const under = (id: string) => stops.filter((stop) => stop.parent === id);
+---
+<Page title={site.title} description={site.description} path="/">
+  <script type="application/ld+json" is:inline slot="head" set:html={JSON.stringify(person)} />
+  <button slot="bar" type="button" popovertarget="map">{mapName}</button>
+  <div class="page">
+    <main>
+      <section id="start" aria-label={site.name}>
+        <h1>{site.name}</h1>
+        <p class="role">{site.role}</p>
+        <p class="lead">{start.lead}</p>
+        <Rows rows={start.rows} />
+        <Links links={start.links} />
+      </section>
+      {
+        stops.map((stop) => (
+          <Stop stop={stop}>
+            {stop.id === 'experience' && (
+              <Fold id={jobs.id} name={jobs.name}>
+                <ol class="list">
+                  {jobs.items.map((job) => (
+                    <li>
+                      <p class="label">{job.dates}</p>
+                      <p><b>{job.title}</b>, {job.company}</p>
+                      <p class="lead">{job.about}</p>
+                      {job.bullets && (
+                        <details class="job">
+                          <summary aria-label={`${jobs.details}: ${job.title}, ${job.dates}`}>{jobs.details}</summary>
+                          <p class="label">{job.place}</p>
+                          <ul>{job.bullets.map((bullet) => <li>{bullet}</li>)}</ul>
+                        </details>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </Fold>
+            )}
+            {stop.id === 'skills' && <Fold id={skills.id} name={skills.name}><Rows rows={skills.rows} /></Fold>}
+            {stop.id === 'projects' && (
+              <Fold id={projects.id} name={projects.name}>
+                <ul class="list">
+                  {projects.items.map((project) => (
+                    <li>
+                      <p class="label">{project.state}</p>
+                      <p>{project.href ? <a href={project.href}><b>{project.name}</b></a> : <b>{project.name}</b>}</p>
+                      <p class="lead">{project.about}</p>
+                    </li>
+                  ))}
+                </ul>
+              </Fold>
+            )}
+          </Stop>
+        ))
+      }
+    </main>
+    <nav id="map" popover aria-label={mapName}>
+      <ol>
+        {top.map((stop) => (
+          <li>
+            <a href={`#${stop.id}`}>{stop.name}</a>
+            {under(stop.id).length > 0 && (
+              <ol>{under(stop.id).map((sub) => <li><a href={`#${sub.id}`}>{sub.name}</a></li>)}</ol>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </div>
+  <script>
+    // On a phone the map is a popover, and following a link does not close one.
+    const map = document.querySelector<HTMLElement>('#map')!;
+    map.addEventListener('click', (e) => (e.target as Element).closest('a') && map.matches(':popover-open') && map.hidePopover());
+
+    // The copy button only works with a script, so it stays hidden until there is one.
+    const button = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+    if (navigator.clipboard) {
+      const text = button.textContent;
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        button.textContent = button.dataset.done!;
+        setTimeout(() => (button.textContent = text), 2000);
+      });
+    }
+  </script>
+</Page>
