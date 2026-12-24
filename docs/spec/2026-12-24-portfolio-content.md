@@ -60,7 +60,7 @@ While a system or a project is on, its heading on the map is lit too. A system's
 
 **Terminal.** start erfanul.com. The name and role. Then one line for each step with its count: fonts, light and materials, server room and evening window, server parts, desk parts, screens and project pictures. Last: send the question. At the bottom: Tap or press any key to skip, and the share that is done.
 
-**Screen.** ERFANUL / BACKEND & AI ENGINEER, the career line, OPEN TO WORK. When the visitor starts to scroll: A QUESTION COMES IN, WHO IS ASKING?
+**Screen.** ERFANUL / BACKEND & AI ENGINEER, the career line, AVAILABLE NOW. When the visitor starts to scroll: A QUESTION COMES IN, WHO IS ASKING?
 
 **Pointers.** Orange: Scroll to open.
 
@@ -222,7 +222,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 **What happens.** The camera steps back to the whole desk. The laptop shows the terminal of the start again and types "say hello". The orange pointer waits at the email button.
 
-**Laptop.** say hello. Backend & AI Engineer. Berlin, open to work.
+**Laptop.** say hello. Backend & AI Engineer. Berlin, available now.
 
 ## Small words
 
