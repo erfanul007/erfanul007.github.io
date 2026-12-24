@@ -38,9 +38,9 @@ export function shotAt(position: number): Shot & { uprightReach: number } {
 const steady = (a: number, b: number) => (a * b <= 0 ? 0 : (2 * a * b) / (a + b));
 
 /** The window. The canvas can be taller than the layout, because a phone hides its address bar while scrolling. */
-export type Window = { width: number; height: number; canvasHeight: number };
+export type Viewport = { width: number; height: number; canvasHeight: number };
 
-export function viewOf({ target, turn, height, reach, shift, lift }: Shot, window: Window): View {
+export function viewOf({ target, turn, height, reach, shift, lift }: Shot, window: Viewport): View {
   const far = reach * LENS;
   const eye: Vec3 = [
     target[0] + far * Math.sin(turn) * Math.cos(height),
@@ -69,7 +69,7 @@ export function viewOf({ target, turn, height, reach, shift, lift }: Shot, windo
 }
 
 /** Where a point of the scene lands in the window, in CSS pixels. */
-export function toWindow({ matrix: m }: View, [x, y, z]: Vec3, { width, canvasHeight }: Window): [number, number] {
+export function toWindow({ matrix: m }: View, [x, y, z]: Vec3, { width, canvasHeight }: Viewport): [number, number] {
   const w = m[3] * x + m[7] * y + m[11] * z + m[15];
   return [
     (((m[0] * x + m[4] * y + m[8] * z + m[12]) / w) * 0.5 + 0.5) * width,

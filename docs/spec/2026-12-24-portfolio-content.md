@@ -225,15 +225,6 @@ This is a move between two stops. It has no text and is not on the map.
 
 **Laptop.** say hello. Software Engineer. Berlin, available now.
 
-## Small words
-
-Text that is not in `src/content.ts` yet.
-
-| Where | Text |
-|---|---|
-| Header button | Plain page, or Story when the plain page is on |
-| Slow device | This device draws the story slowly. Read the plain page |
-
 ## Where the build differs from the prototype
 
 The prototype is the reference for look and motion. The build changes these points.

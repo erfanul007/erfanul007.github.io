@@ -428,7 +428,8 @@ export const story = {
   skip: 'Tap or press any key to skip',
   invitation: 'Scroll to open',
   close: 'Close',
-  slow: 'Is this running slowly on your device?',
+  slow: 'This device draws the story slowly.',
+  slowLink: 'Read the plain page',
   picture: 'Drawing of a server rack with a dot screen, a patch panel and four servers',
 };
 export const mapName = 'Map';

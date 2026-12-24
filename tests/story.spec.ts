@@ -222,7 +222,8 @@ test('the terminal shows once, and any key skips it', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/boot/);
   await page.keyboard.press('a');
   await expect(page.locator('html')).toHaveClass(/running/);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // The text shows at once after a skip and does not wait for the opening.
+  expect(await page.locator('#start .text').evaluate((text) => new Promise((done) => requestAnimationFrame(() => done(getComputedStyle(text).opacity))))).toBe('1');
   await page.reload();
   await expect(page.locator('html')).not.toHaveClass(/boot/);
 });
@@ -256,4 +257,13 @@ test('the first visit stays under 200 KB, and its code and styles under 65 KB', 
   expect(bytes).toBeGreaterThan(80_000);
   expect(bytes).toBeLessThan(200_000);
   expect(code).toBeLessThan(65_000);
+});
+
+test('the plain page takes over when the graphics chip drops the scene', async ({ page }) => {
+  await page.goto('/#dental');
+  await page.waitForSelector('.running');
+  await page.locator('#scene').evaluate((canvas: HTMLCanvasElement) => canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
+  await expect(page.locator('html')).not.toHaveClass(/story/);
+  await expect(page.getByRole('heading', { name: 'One sign-in for 100,000+ users' })).toBeInViewport();
+  await expect(page.getByRole('button', { name: words.name, exact: true })).toBeHidden();
 });

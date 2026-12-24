@@ -32,7 +32,7 @@ function showStory(stop?: string) {
   root.classList.add('story', 'running');
   root.classList.remove('boot');
   button.textContent = words.plain;
-  story!.enter({ stop, openingPlayed: seen || stop !== undefined });
+  story!.enter({ stop, openingPlayed: skipped || stop !== undefined });
   remember('seen', true);
 }
 
@@ -46,13 +46,22 @@ function showPlain() {
 }
 
 function giveUp() {
-  story = null;
   showPlain();
+  story = null;
+  button.hidden = true;
 }
 
 function skip() {
   skipped = true;
   if (root.classList.contains('running')) story!.finishOpening();
+}
+
+/** The terminal goes away in any case, to the story if it can be drawn by now. */
+function endTerminal() {
+  if (!wanted() || root.classList.contains('running')) return;
+  skip();
+  if (story) showStory();
+  else showPlain();
 }
 
 async function load() {
@@ -92,10 +101,7 @@ for (const type of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventLis
 if (wanted()) {
   button.textContent = words.plain;
   button.hidden = false;
-  if (!still) setTimeout(() => {
-    if (story) skip();
-    if (wanted() && !root.classList.contains('running')) (story ? showStory : showPlain)();
-  }, TERMINAL_STAYS);
+  if (!still) setTimeout(endTerminal, TERMINAL_STAYS);
 }
 requestAnimationFrame(() => setTimeout(() => load().catch((error) => {
   console.error(error);

@@ -27,7 +27,7 @@ const gray = (r: number, g: number, b: number, alpha = 1) => `rgba(${r},${g},${b
 export function paintServerRoom(): { soft: HTMLCanvasElement; clear: HTMLCanvasElement } {
   const [canvas, g] = sheet(WIDTH, HEIGHT);
   const next = random(11);
-  g.fillStyle = '#0c0e10';
+  g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ground');
   g.fillRect(0, 0, WIDTH, HEIGHT);
   const farFirst = range(ROWS.count).reverse().map((i) => ({ i, z: ROWS.near + i * ROWS.every }));
 

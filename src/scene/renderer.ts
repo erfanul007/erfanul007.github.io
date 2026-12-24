@@ -40,13 +40,13 @@ export type Item = {
 
 export type View = { matrix: Matrix; eye: Vec3; zoom: number };
 export type RoomView = { rect: [number, number, number, number]; focus: number };
-export type HangingScreen = { away: number; dock: [number, number, number, number]; tilt: Vec3; at: Vec3; dim: number };
+export type ScreenPose = { away: number; dock: [number, number, number, number]; tilt: Vec3; at: Vec3; dim: number };
 export type Spark = { at: Vec3; size: number; dim: number };
 export type Picture = {
   view: View;
   room: RoomView;
   items: Item[];
-  screen: HangingScreen;
+  screen: ScreenPose;
   /** The orange light with its tail. The first one lights the parts around it. */
   sparks: Spark[];
   /** Everything left of this share of the window is hidden behind the neighbour racks. */

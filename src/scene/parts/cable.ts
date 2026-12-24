@@ -23,7 +23,7 @@ export function cable(m: Mesh) {
   plug(m);
 }
 
-/** Seconds of the opening at which the light arrives and the rack is out. */
+/** Seconds of the opening between which the cable goes from tight to slack. */
 const [SLACK_FROM, SLACK_TO] = [0.85, 1.95];
 
 /** One point of the cable during the opening. It runs straight at first, shivers when the light hits, then falls into its place. */

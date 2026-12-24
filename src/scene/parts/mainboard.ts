@@ -1,4 +1,4 @@
-import { Mesh } from '../mesh';
+import { LINE, Mesh } from '../mesh';
 import { random, range, type Vec2 } from '../math';
 
 const TRACE_Y = 0.235;
@@ -60,7 +60,7 @@ export const memorySlot = (i: number) => SOCKET[0] + (i < 4 ? -1 : 1) * (6.3 + (
 export function memory(m: Mesh) {
   m.box([0, 0, 0], [0.16, 3.1, 13.3], 'board');
   for (const side of [-1, 1]) range(9).forEach((i) => m.box([side * 0.15, 1, -5.7 + i * 1.42], [0.14, 1.4, 1.05], 'chip', { gap: 0.7 }));
-  range(44).forEach((i) => m.line([0.085, 0, -6.3 + i * 0.29], [0.085, 0.35, -6.3 + i * 0.29], { gap: 0.29, facing: [1, 0, 0], kind: 2 }));
+  range(44).forEach((i) => m.line([0.085, 0, -6.3 + i * 0.29], [0.085, 0.35, -6.3 + i * 0.29], { gap: 0.29, facing: [1, 0, 0], kind: LINE.contact }));
 }
 
 /** The processor's cooler: a copper base, 27 fins and four heat pipes. */

@@ -46,7 +46,7 @@ export const experience: Chapter = {
       ? SCREWS.map((i) => ({ who: i, at: `screw${i}`, name: `Undoing screw ${i + 1}`, state: 'working', pressed: time > unscrew + i * 0.08 }))
       : [],
 };
-const SCREWS = [0, 1, 2, 3] as const;
+export const SCREWS = [0, 1, 2, 3] as const;
 
 export const LABEL_SPAN = labels;
 

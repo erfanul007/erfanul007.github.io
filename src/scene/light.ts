@@ -17,7 +17,7 @@ export function sparksAt(position: number, spots: Spots, reach: number, onCable:
   });
 }
 
-export function lightAt(position: number, spots: Spots): Vec3 {
+function lightAt(position: number, spots: Spots): Vec3 {
   const next = lightPath.findIndex(([time]) => time > position);
   const i = next < 0 ? lightPath.length - 1 : Math.max(0, next - 1);
   const place = (key: (typeof lightPath)[number]): Vec3 => (typeof key[1] === 'string' ? spots[key[1]]! : key[1]);

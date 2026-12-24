@@ -1,4 +1,4 @@
-import { boxAt, nearestFree, type Box } from './boxes';
+import { boxAt, nearestFree, NOWHERE, type Box } from './boxes';
 import type { Reading } from './framing';
 import type { Layout } from './layout';
 import { bump, clamp, ease, mix, type Vec2 } from './math';
@@ -13,7 +13,6 @@ const DRIFT = 18;
 
 type Text = { element: HTMLElement; time: Span; first: boolean; width: number; height: number; box: Box };
 type Button = { element: HTMLElement; spot: SpotName; time: Span; size: Vec2; shown: boolean };
-const NOWHERE = boxAt(0, 0, 0, 0);
 
 /** The texts and buttons that already are in the page, shown at their time in the story. */
 export class Texts {
@@ -80,18 +79,15 @@ export class Texts {
     return { amount: Math.min(1, total), width: average('width'), height: average('height') };
   }
 
-  /** Shows the texts of this moment and returns how visible they are, 0 to 1. */
+  /** Shows the texts of this moment. */
   show(position: number, opening: number, layout: Layout) {
-    let most = 0;
     for (const { element, time: [from, to], first } of this.texts) {
       const amount = first ? opening * bump(position, -2, -1, to, to + FADE.out) : bump(position, from - FADE.in, from, to, to + FADE.out);
       const drift = (1 - amount) * (position < (from + to) / 2 ? DRIFT : -DRIFT);
       element.style.opacity = amount.toFixed(3);
       element.style.transform = `translateY(${layout.kind === 'upright' ? `${drift}px` : `calc(-50% + ${drift}px)`})`;
       element.classList.toggle('on', amount > 0.5);
-      most = Math.max(most, amount);
     }
-    return most;
   }
 
   /** Puts the buttons on their parts, clear of each other, the texts and the screen. Returns their boxes. */
@@ -144,7 +140,7 @@ export class Texts {
     const button = this.buttons.find((other) => other.element.contains(element));
     if (button) return mix(button.time[0], button.time[1], 0.5);
     const text = this.texts.find((other) => other.element.contains(element));
-    if (!text || text.element.id === stop.id) return landing(stop);
+    if (!text) return landing(stop);
     return text.first ? 0 : mix(text.time[0], text.time[1], 0.4);
   }
 

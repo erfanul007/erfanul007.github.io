@@ -5,7 +5,6 @@ import { bump, type Vec2 } from './math';
 import type { SpotName } from './stage';
 import { timeIn } from './timeline';
 
-
 /** The names on the open server, each with a line to its part. */
 export class Labels {
   private readonly labels: { element: HTMLElement; data: (typeof LABELS)[number]; size: Vec2 }[];

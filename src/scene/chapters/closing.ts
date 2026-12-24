@@ -1,9 +1,9 @@
 import type { Chapter } from './chapter';
+import { SCREWS } from './experience';
 
 /** The way back of the server, shared with the stage. */
 export const CLOSING = { lid: [0.05, 1.1], tighten: 1.05, push: [1.5, 2.9], screenHome: [2.7, 3.6] } as const;
 const { lid, tighten, push } = CLOSING;
-const SCREWS = [0, 1, 2, 3] as const;
 
 /** Closes the server after its last stop. It has no text and no place on the map. */
 export const closing: Chapter = {

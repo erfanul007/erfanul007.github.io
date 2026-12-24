@@ -1,5 +1,5 @@
 import type { Box } from './boxes';
-import type { Window } from './camera';
+import type { Viewport } from './camera';
 
 // The same three window kinds as in the stylesheet.
 const LYING = '(max-height: 520px) and (orientation: landscape)';
@@ -8,7 +8,7 @@ const SMALL_PHONE = 640;
 const HEADER = 52;
 const MAP_BUTTON = 62;
 
-export type Layout = Window & {
+export type Layout = Viewport & {
   kind: 'wide' | 'upright' | 'lying';
   /** An upright phone too short for everything. */
   small: boolean;

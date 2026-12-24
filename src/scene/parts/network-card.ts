@@ -14,10 +14,7 @@ const TRACE_Y = 0.175;
 /** Height of the chip's top above the bottom of the card. */
 export const CHIP_TOP = 0.58;
 
-/**
- * A network card for a server's back wall (OCP NIC 3.0, small form factor): two SFP28 ports at the back,
- * one controller, and the edge connector at the front.
- */
+/** Two SFP28 ports at the back, one controller, and the edge connector at the front. */
 export function networkCard(m: Mesh) {
   const [back, front] = [-DEPTH / 2, DEPTH / 2];
   m.box([0, 0, 0], [7.6, 0.16, DEPTH], 'board', { round: 0.2 });

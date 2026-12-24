@@ -12,7 +12,7 @@ import { rackFrame } from './rack';
 import { screenUnit } from './screen-unit';
 import { frontCover, lid, rails, thumbscrew, tray } from './server-case';
 
-/** Every part of the scene, in the order the terminal names them. */
+/** Every part of the scene, in the order they are built. */
 export const PARTS = {
   rackFrame, screenUnit, patchAndSwitch, patchCords, cable, bladeEnclosure,
   tray, rails, lid, frontCover, thumbscrew, drive, fanFrame, fanBlades, powerSupply,

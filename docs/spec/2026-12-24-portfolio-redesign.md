@@ -77,7 +77,7 @@ There is one dark theme, on the plain page too.
 
 The page's colours are in `src/style.css` and the materials are in `src/scene/look.ts`. Three materials come with later slices: bare silicon `#66758a`, wood `#4a3527` and paper `#a39c8c`.
 
-Orange is where the story is or still has to go. Green is checked. A part is orange only while the light is on it. A unit's small status light is orange until its stop is checked, then green. Copper on cables and coolers is the metal's own colour and is duller than the light.
+Orange is where the story is or still has to go. Green is checked. A part is orange only while the light is on it. A unit's small status light is orange until its stop is checked, then green. Copper on cables and coolers is the metal's own colour. S1 made it duller than in the prototype, so it is never mistaken for the light.
 
 Every text colour measures 5.8:1 or better on the ground and on a surface, and is never dimmed below 4.5:1 while it can be read. A state always has a word as well as a colour. Words on parts, on the screen and on pointers belong to the drawing. Any fact among them is also in the page text.
 

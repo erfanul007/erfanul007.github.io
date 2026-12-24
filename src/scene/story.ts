@@ -1,4 +1,4 @@
-import { boxAt } from './boxes';
+import { boxAt, NOWHERE } from './boxes';
 import { toWindow, viewOf } from './camera';
 import { chapterAt, jobAt, landing, LENGTH, pointersAt, stopTimes, timeIn } from './timeline';
 import { DotScreen } from './dot-screen';
@@ -32,7 +32,6 @@ const READABLE = 110;
 /** Scrolling this far ends the opening. */
 const SCROLL_SKIPS = 0.02;
 const FONTS_AND_ROOM = 2;
-const NOWHERE = boxAt(0, 0, 0, 0);
 
 const nextFrame = () => new Promise(requestAnimationFrame);
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -70,6 +69,8 @@ export class Story {
   private position = 0;
   private seconds = 0;
   private screenAge = 0;
+  /** Middle and half size of the screen in the corner. */
+  private dockAt: [number, number, number, number] = [0, 0, 0, 0];
   private mouse: Vec2 = [0, 0];
   private leaning: Vec2 = [0, 0];
   private allBuilt = false;
@@ -85,10 +86,7 @@ export class Story {
     this.pointers = new Pointers(this.stage);
     this.texts = new Texts(this.stage, document.querySelector('#map')!);
     this.hint = new ScrollHint(settings.invitation);
-    this.canvas.addEventListener('webglcontextlost', () => {
-      this.leave();
-      settings.onLost();
-    });
+    this.canvas.addEventListener('webglcontextlost', settings.onLost);
   }
 
   /** Loads what the first picture needs. */
@@ -248,8 +246,6 @@ export class Story {
     this.hanging.swing(speed, this.seconds, dt);
     this.draw(dt);
   };
-
-  private dockAt: [number, number, number, number] = [0, 0, 0, 0];
 
   /** Draws one moment. `dt` null means that nothing settles and every loop stands still. */
   private draw(dt: number | null) {
