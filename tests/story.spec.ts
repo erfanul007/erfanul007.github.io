@@ -338,6 +338,14 @@ test('a click that asks for a new tab does not move the story', async ({ page })
   expect(await page.evaluate(() => scrollY)).toBe(before);
 });
 
+test('a button on a part opens its window even with a key held down', async ({ page }) => {
+  await page.goto('/#dental');
+  await page.waitForSelector('.running');
+  await page.locator('#dental .fold.on summary').first().click({ modifiers: ['Shift'] });
+  await expect(page.locator('#window')).toBeVisible();
+  await expect(page.locator('#dental .fold[open]')).toHaveCount(0);
+});
+
 test('the terminal shows on every load for a second, and any key skips it', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/boot/);

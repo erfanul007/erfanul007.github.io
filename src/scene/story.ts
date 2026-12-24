@@ -25,8 +25,9 @@ import { Texts } from './texts';
 import { chapterAt, landing, LENGTH, messageAt, moveAt, pointersAt, stopTimes, timeIn } from './timeline';
 import { Windows } from './windows';
 
-/** How fast the picture follows the scroll, and the view the mouse. Higher is faster. */
+/** How fast the picture follows the scroll, per second. */
 const CATCHES_UP = 7;
+/** Share of the way to the mouse that the view leans in one frame. */
 const LEANS = 0.05;
 /** Seconds. After a pause the story goes on from where it was. */
 const LONGEST_STEP = 1 / 30;
@@ -227,10 +228,10 @@ export class Story {
   }
 
   private click(event: MouseEvent) {
-    // The reader asks for a new tab or window, which is the browser's job.
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     const target = event.target as Element;
     const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
+    // The reader asks for a new tab or window, which is the browser's job.
+    if (link && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
     const fold = target.closest('summary')?.parentElement;
     if (link?.matches('.part-label')) this.leaveMark(link.hash);
     if (link) this.goTo(link.hash);
