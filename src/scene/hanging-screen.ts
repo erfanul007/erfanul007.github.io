@@ -24,8 +24,11 @@ class Spring {
 const TOP = { wide: 69, upright: 59, lying: 58 };
 const WIDTH = { wide: 256, upright: 192, lying: 192, small: 120 };
 const LEAVES_SEAT: Vec2 = [1, 1.65];
+/** This far out of its seat the screen hangs on the lead. */
+export const HANGS = 0.95;
 
-export type Hold = { at: Vec2; heavy: boolean; name: string };
+/** A part the lead moves right now. */
+export type Load = { at: Vec2; name: string };
 
 /** The dot screen on its lead. It hangs in the corner, swings with the scroll and leans against a weight. */
 export class HangingScreen {
@@ -76,22 +79,24 @@ export class HangingScreen {
     this.end = this.held = null;
   }
 
-  /** Draws the lead from the screen to what it holds. `dt` null means at once. */
-  drawLead(position: number, dock: number[], hold: Hold | null, layout: Layout, dt: number | null) {
+  /** Draws the lead from the screen to its load, or hanging down with nothing to do. `dt` null means at once. */
+  drawLead(position: number, dock: number[], load: Load | undefined, layout: Layout, dt: number | null) {
     const letsGo = startOf('closing') + CLOSING.push[1];
-    const shown = hold ? bump(position, 1.4, 1.65, letsGo - 0.1, letsGo + 0.2) : 0;
+    const shown = HangingScreen.away(position) > HANGS ? bump(position, 1.4, 1.65, letsGo - 0.1, letsGo + 0.2) : 0;
     this.svg.style.opacity = shown.toFixed(3);
-    const heavy = hold?.heavy ? 1 : 0;
+    const heavy = load ? 1 : 0;
     this.pull = dt === null ? heavy : this.pull + (heavy - this.pull) * (1 - Math.exp(-dt * 6));
-    if (!hold || !shown) {
+    if (!shown) {
       this.end = this.held = null;
+      this.sagX.rest();
+      this.sagY.rest();
       if (dt !== null) this.x.follow(0, dt);
       return;
     }
-    const end = this.reachFor(hold, dt);
+    const end = this.reachFor(load ?? { at: restingPlace(dock), name: 'rest' }, dt);
     const from = leadStart(dock, end);
     const lean = ((from[0] - end[0]) / (Math.hypot(from[0] - end[0], from[1] - end[1]) || 1)) * (layout.kind === 'upright' ? 0 : 26) * this.pull;
-    const middle = this.sag(from, end, dt);
+    const middle = this.sag(from, end, load ? this.pull : 1, dt);
     if (dt === null) this.x.rest(0);
     else this.x.follow(lean, dt);
 
@@ -101,12 +106,12 @@ export class HangingScreen {
     const gripper = this.svg.querySelector('g')!;
     const angle = (Math.atan2(end[1] - middle[1], end[0] - middle[0]) * 180) / Math.PI - 90;
     const size = (layout.kind === 'upright' ? 0.5 + 0.6 * this.pull : 0.6 + 0.9 * this.pull) * layout.em;
-    gripper.classList.toggle('closed', hold.heavy);
+    gripper.classList.toggle('closed', load !== undefined);
     gripper.setAttribute('transform', `translate(${point(end)}) rotate(${angle.toFixed(1)}) scale(${size.toFixed(2)})`);
   }
 
   /** The gripper lets go of one thing and swings over to the next. */
-  private reachFor({ at, name }: Hold, dt: number | null): Vec2 {
+  private reachFor({ at, name }: Load, dt: number | null): Vec2 {
     if (this.held?.name !== name) {
       const behind: Vec2 = this.end && dt !== null ? [this.end[0] - at[0], this.end[1] - at[1]] : [0, 0];
       this.held = { name, behind };
@@ -117,11 +122,11 @@ export class HangingScreen {
     return (this.end = [at[0] + behind[0], at[1] + behind[1]]);
   }
 
-  /** The lowest point of the lead. It hangs slack at rest and goes tight under load. */
-  private sag(from: Vec2, end: Vec2, dt: number | null): Vec2 {
-    const drop = Math.min(190, 60 + Math.abs(from[0] - end[0]) * 0.16) * (1 - 0.8 * this.pull);
+  /** The middle of the lead. It is slack when it takes a load, and straight under the weight or with nothing in it. */
+  private sag(from: Vec2, end: Vec2, tight: number, dt: number | null): Vec2 {
+    const drop = Math.min(190, 60 + Math.abs(from[0] - end[0]) * 0.16) * (1 - 0.8 * tight);
     const x = (from[0] + end[0]) / 2;
-    const y = mix(Math.max(from[1], end[1]), (from[1] + end[1]) / 2, this.pull) + drop * 0.5;
+    const y = mix(Math.max(from[1], end[1]), (from[1] + end[1]) / 2, tight) + drop * 0.5;
     const fresh = this.sagX.value === 0 && this.sagY.value === 0;
     if (dt === null || fresh) {
       this.sagX.rest(x);
@@ -133,6 +138,9 @@ export class HangingScreen {
     return [this.sagX.value, this.sagY.value];
   }
 }
+
+/** Straight below the place where the lead leaves the screen. */
+const restingPlace = ([x, y, w, h]: number[]): Vec2 => [x - w * 0.7, y + h * 2.2];
 
 /** Where the lead leaves the screen: from its lower or left edge, towards the part. */
 function leadStart([x, y, w, h]: number[], end: Vec2): Vec2 {

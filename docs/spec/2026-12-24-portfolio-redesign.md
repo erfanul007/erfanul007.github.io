@@ -179,7 +179,7 @@ A dot screen of 128 by 64 dots in the rack's top 5 units. It leaves its seat whe
 - It swings with the scroll, tips slightly towards the mouse and leans against the weight when it carries something.
 - It is a picture to a screen reader. Every fact on it is also in the page text, so nothing is lost where the screen is too small to read. On a small phone it shows the same words and pictures at 120 pixels wide.
 
-**The lead.** A dark lead with a moving orange dash and a two-finger gripper at the end. It hangs slack at rest and goes tight under load. When the job changes, the gripper swings to the next part. It grips a real edge or handle, never the middle of a surface.
+**The lead.** A dark lead with a moving orange dash and a two-finger gripper at the end. With nothing to move it hangs straight down below the screen, always inside the window. A jump leaves it there, however many moves it passes. It is slack when it takes a part and goes tight under load. When the job changes, the gripper swings to the next part. It grips a real edge or handle, never the middle of a surface.
 
 ## The pointers
 

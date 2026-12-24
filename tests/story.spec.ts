@@ -195,6 +195,33 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 836]]) {
   });
 }
 
+for (const [width, height] of [[390, 844], [1440, 836]]) {
+  test(`a jump keeps the plug under its screen at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/#experience');
+    await page.waitForSelector('.running');
+    for (const stop of ['dental', 'experience', 'contact', 'dental']) {
+      await page.locator(`#map a[href="#${stop}"]`).dispatchEvent('click');
+      const far = await page.evaluate((stop) => new Promise<string[]>((done) => {
+        const lead = document.querySelector<SVGElement>('#lead')!;
+        const far: string[] = [];
+        let still = 0;
+        const look = () => {
+          const plug = lead.querySelector('g')!.getBoundingClientRect();
+          const screen = document.querySelector('#dock')!.getBoundingClientRect();
+          if (+lead.style.opacity > 0 && (plug.left < screen.left - 20 || plug.right > screen.right + 20 || plug.top > screen.bottom + screen.height)) far.push(`${plug.left} ${plug.top}`);
+          still = location.hash === `#${stop}` && +document.querySelector<HTMLElement>(`#${stop} .text`)!.style.opacity === 1 ? still + 1 : 0;
+          if (still > 60) done(far);
+          else requestAnimationFrame(look);
+        };
+        // The first moments still belong to the place the jump leaves.
+        setTimeout(look, 300);
+      }), stop);
+      expect(far).toEqual([]);
+    }
+  });
+}
+
 test('a window opens from a part, closes three ways and gives the focus back', async ({ page }) => {
   await page.goto('/#dental');
   await page.waitForSelector('.running');

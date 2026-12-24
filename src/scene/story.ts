@@ -3,7 +3,7 @@ import { toWindow, viewOf } from './camera';
 import { chapterAt, jobAt, landing, LENGTH, pointersAt, stopTimes, timeIn } from './timeline';
 import { DotScreen } from './dot-screen';
 import { frame } from './framing';
-import { HangingScreen } from './hanging-screen';
+import { HANGS, HangingScreen } from './hanging-screen';
 import { Labels } from './labels';
 import { readLayout, type Layout } from './layout';
 import { sparksAt } from './light';
@@ -26,6 +26,8 @@ import { Windows } from './windows';
 
 const CATCHES_UP = 7;
 const LONGEST_STEP = 1 / 30;
+/** The picture is this many screens behind the scroll when a jump begins, and when it ends. */
+const JUMP = { begins: 0.5, ends: 0.05 };
 const SCREEN_EVERY = 0.06;
 /** Milliseconds of building in one frame, so the terminal keeps moving. */
 const BUILD_FOR = 8;
@@ -68,6 +70,7 @@ export class Story {
   private frameId = 0;
   private lastTime = 0;
   private position = 0;
+  private jumping = false;
   private seconds = 0;
   private screenAge = 0;
   /** Middle and half size of the screen in the corner. */
@@ -171,6 +174,11 @@ export class Story {
     };
   }
 
+  /** The heavy move of this moment. A jump passes all of them without a stop. */
+  private get job() {
+    return this.jumping ? undefined : jobAt(this.position);
+  }
+
   private get scrolled() {
     return clamp(scrollY / this.layout.height, 0, LENGTH);
   }
@@ -257,6 +265,7 @@ export class Story {
     const catchUp = 1 - Math.exp(-dt * CATCHES_UP);
     const speed = this.scrolled - this.position;
     this.position += speed * catchUp;
+    this.jumping = Math.abs(speed) > (this.jumping ? JUMP.ends : JUMP.begins);
     this.leaning = this.leaning.map((v, i) => mix(v, this.mouse[i], 0.05)) as Vec2;
     this.hanging.swing(speed, this.seconds, dt);
     this.draw(dt);
@@ -296,15 +305,15 @@ export class Story {
     const { layout, opening, texts, position, dockAt } = this;
     texts.show(position, opening.text, layout);
     const [x, y, w, h] = dockAt;
-    const hangs = away > 0.95;
+    const hangs = away > HANGS;
     const screen = boxAt(x - w, y - h, w * 2, h * 2);
     const buttons = texts.placeButtons(position, spotAt, hangs ? screen : NOWHERE, layout);
     this.labels.update(position, spotAt, screen, layout);
 
     this.dockButton.hidden = !hangs;
     this.dockButton.style.cssText = `width: ${w * 2}px; height: ${h * 2}px; transform: translate(${x - w}px, ${y - h}px)`;
-    const job = jobAt(position);
-    this.hanging.drawLead(position, dockAt, hangs ? { at: spotAt(job?.holds ?? 'handle'), heavy: job !== undefined, name: job?.holds ?? 'handle' } : null, layout, dt);
+    const { job } = this;
+    this.hanging.drawLead(position, dockAt, job && { at: spotAt(job.holds), name: job.holds }, layout, dt);
 
     const invited = this.hint.pointer;
     const pointers = [...(invited ? [invited] : []), ...pointersAt(position)];
@@ -317,8 +326,7 @@ export class Story {
     this.screenAge += dt ?? SCREEN_EVERY;
     if (this.screenAge < SCREEN_EVERY) return;
     this.screenAge = 0;
-    const { dots, position } = this;
-    const job = jobAt(position);
+    const { dots, position, job } = this;
     const chapter = chapterAt(position);
     dots.clear();
     if (!this.allBuilt) dots.progress(['GETTING THE', 'PARTS READY'], this.terminal.share);
