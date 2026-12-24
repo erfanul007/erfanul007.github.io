@@ -18,7 +18,7 @@ A hiring manager opens the link after reading the CV and has a few minutes. Toda
 6. **Desk.** The laptop opens and shows the answer. The projects, the awards, the degree and the contact follow.
 7. **Terminal again.** The laptop ends on the same terminal as the start, with "say hello".
 
-The rack is work for companies and the desk is the person. Nothing personal is shown on the rack, and no company work on the desk.
+The rack is work for companies and the desk is the person. Skills may name a project as a place where a tool was used, and an award may name the company that gave it.
 
 ## Scope
 
@@ -27,8 +27,8 @@ Everything goes live in one release. Each slice ends with something the owner ca
 | Slice | Holds | Needs |
 |---|---|---|
 | S0 Plain site | Astro, colours, type, the content file, every stop on one plain page, all windows, header, page titles and search data, old addresses, a link test and a words test, the preview link | nothing |
-| S1 Engine and first system | Device test, terminal, server room, rack, opening, screen and lead, pointers, map, scroll hint, then Experience and Dental platform from start to handover | S0 |
-| S2 Bid platform and AI assistant | Both stops, then closing the server | S1 |
+| S1 Engine and first system | Device test, terminal, server room, rack, opening, screen and lead, pointers, map, scroll hint, then Experience and Dental platform from start to handover, and closing the server | S0 |
+| S2 Bid platform and AI assistant | Both stops | S1 |
 | S3 Safety software and Invoice checks | Both stops | S1 |
 | S4 Skills, the way home and Projects | The patch panel, the cable and the wall, the desk, the laptop and the phone, Projects and its three stops | S1 |
 | S5 Awards, Education and Contact | The badge, the trophy and the end | S4 |
@@ -102,6 +102,8 @@ Every text colour measures 5.8:1 or better on the ground and on a surface, and i
 | Die | `#66758a` | Bare silicon |
 | Wood | `#4a3527` | Table, trophy base |
 | Paper | `#a39c8c` | Notebook, badge |
+| Drawn lines | `#aab4b8` | Edges of parts, lines to labels |
+| Dot screen | `#090b0c`, unlit dots `#1b2023` | The screen in the rack |
 
 Two long soft lights hang above the rack and show as reflections on metal. They never move, so every part is lit the same way. The desk is lit by one warm lamp outside the picture and by the laptop's own page. Each thing on the table has a soft shadow.
 
@@ -138,7 +140,7 @@ Detail follows the lens. A part that fills the window has its screws, contacts, 
 
 - A screw has a head, a cross slot, a shaft and a hole where it goes.
 - Lines keep one width on screen at any distance, and fine patterns fade out before they can shimmer.
-- Text on metal is a single stroke, as if milled. It is a label, as on real hardware: the owner's name as the maker's mark, a unit's name, the tool a chip stands for, or what an award is for.
+- Text on metal is a single stroke, as if milled. It is a label, as on real hardware: the owner's name as the maker's mark, a unit's name, the tool a chip stands for, or what an award is for. The notebook is the one exception, with handwriting.
 - Logos appear in one place: the label strip of the patch panel, at the Skills stop. Each is one colour, engraved like the other labels, and sits beside its name. It turns orange only while its row is lit.
 - A logo goes in only if its owner's brand rules allow this use in one colour, checked on the day it is added. AWS and Azure stay as text.
 
@@ -154,37 +156,42 @@ Detail follows the lens. A part that fills the window has its screws, contacts, 
 | Window | Is | Text | Part | Map | Screen |
 |---|---|---|---|---|---|
 | Laptop and up | Everything else | About a third of the width, left at the rack and right at the desk | Beside the text | Right edge, as thin marks | Top right |
-| Upright | Not sideways, and at most 800 px wide or taller than wide | Bottom | Above the text | One button at the bottom | Top right, smaller |
-| Small phone | Upright and under 640 px tall | Bottom, lead sentence hidden | Above | One button | Top right, smallest |
+| Upright | Not sideways, and at most 800 px wide or taller than wide | Bottom. On Start the text is at the top and the rack below it | Above the text | One button at the bottom | Top right, smaller |
+| Small phone | Upright and under 640 px tall | Bottom. The lead sentence is hidden where proof rows follow it. At Skills only the lit row shows | Above | One button | Top right, smallest |
 | Sideways phone | At most 520 px tall and wider than tall. Checked first | Left, a bit over a third | Right | One button | Top right, smaller |
 
 On a very wide monitor the side margins grow, so everything stays near the middle.
 
 ## Motion
 
-Every position of a part comes from the scroll. Scrolling back plays the same thing in reverse, and stopping anywhere gives a complete picture.
+Every move that tells the story comes from the scroll. Scrolling back plays the same thing in reverse, and stopping anywhere gives a complete picture.
 
 | Name | Value |
 |---|---|
 | Easing | One curve for every part, with a soft start and a soft stop |
 | Text fully still | At least 0.6 of a screen with proof rows, 0.4 without |
 | One thing at a time | The lead carries one heavy part at a time. A part it lets go of stays where it is, as in an exploded drawing |
-| Speed limit | No part moves across the window by more than 3% of its height for each 1% of a screen scrolled. Camera moves count |
+| Speed limit | No part moves across the window by more than 3% of the window's height for each 1% of a screen scrolled. Camera moves count |
 | Length | At most 40 screens |
 
 A jump from the map is a fast scroll. The story plays through on the way and nothing cuts.
 
-A few small things keep their own time: the scene catching up with the scroll, the pointers settling, the dots of the screen changing, a window opening, the opening and the scroll hint. None of them moves text or changes the layout.
+Two kinds of things run on a clock instead. None of them moves text or changes the layout, and a test can freeze them all.
 
-**Terminal.** The site starts in a terminal that fills the window. It names the owner and the role, then lists the real steps as they finish: fonts, light and materials, the two rooms, the server parts, the desk parts, the project pictures. A bar at the bottom shows the share that is done. No line is made up and no step is slowed down by more than a blink. When everything is there it types "send the question" and fades out over the scene. In the prototype this took 1.6 seconds on the owner's laptop. A click, key or scroll skips it as soon as the first screen can be drawn. After 6 seconds it goes away in any case. If the scene is still not ready then, the visitor gets the plain page.
+- **Loops:** fans, the dash on the lead, the pictures on the screen, documents on the processor, letters on the cords, invoices on the drives. A loop shows work going on, so any moment of it is a complete picture.
+- **Settling:** the scene catching up with the scroll, pointers, dots, a window opening, the opening and the scroll hint.
+
+**Terminal.** The site starts in a terminal that fills the window. It names the owner and the role, then lists the real steps as they finish: fonts, light and materials, the two rooms, the server parts, the desk parts, the project pictures. A bar at the bottom shows the share that is done. No line is made up and no step is slowed down by more than a blink. When everything is there it types "send the question" and fades out over the scene. In the prototype this took 1.6 seconds on the owner's laptop. The header with the resume stays usable above it. A click, key or scroll skips it as soon as the first screen can be drawn. After 6 seconds it goes away in any case. If the scene is still not ready then, the visitor gets the plain page, and the header button offers the story once it is ready.
 
 **Opening.** It lasts about 2 seconds. The light runs along the cable, the cable goes tight and draws the rack out of its row, and the rack turns to face the visitor. Name, role and buttons come in as it moves. A click, key or scroll finishes it at once. The terminal and the opening play once per browser session, and a link to a stop skips them.
+
+**Parts still loading.** After a skip, on a repeat visit or from a link to a stop, the text shows at once. Until every part is built, the rack's screen says GETTING THE PARTS READY with a bar and the light has not set off.
 
 **Slow devices.** When frames stay long, the scene first draws fewer dots, then leaves out the far lines and small lights. If it is still slow, one line offers the plain page. The numbers for "long" are set in S1 on a real phone.
 
 **Scroll hint.** 1.5 seconds after the opening the orange pointer takes the server's handle. Its label says "Scroll to open". It pulls the server out a little, up to three times, 4 seconds apart, then only the label stays. Any scroll ends it.
 
-**Handover.** When a part that was taken out or opened is about to go back, the orange pointer comes to it, turns green and says "Checked". The part then goes back the way it came, its status light goes green and the light travels on. Then the next part moves.
+**Handover.** When a part that was taken out or opened is about to go back, the orange pointer comes to it, turns green and says "Checked", and the part's status light goes green with it. The part then goes back the way it came and the light travels on. Then the next part moves.
 
 ## The screen
 
@@ -232,11 +239,11 @@ A small arrow with a name tag under its right side. It scales with the text.
 | Resume | Opens the PDF from any stop | In the header |
 | Plain page | Turns the motion off and shows everything as a document | In the header |
 
-Every window looks and works the same, on the rack and at the desk. Its name is written in dots across the top, in 17 letters at most. It opens like a slit of light, closes with the button, escape or a click outside, and returns the focus.
+Every window looks and works the same, on the rack and at the desk. Its name is written in dots across the top, in 17 letters at most. The full lists carry the name of their button. It opens like a slit of light, closes with the button, escape or a click outside, and returns the focus.
 
 The story is one page. The address ends in the current stop's name in small letters, such as `#bid`, so any place can be shared. The back button leaves the site and does not step through stops.
 
-**Plain page.** It is the same address with the motion off. It holds all site text in reading order. A window is a section that opens in place. From S1 on it starts with one still picture of the rack, and a button in the header switches between plain page and story. The choice lasts for the visit. A visitor without JavaScript or with reduced motion starts on the plain page.
+**Plain page.** It is the same address with the motion off. It holds all site text in reading order. A window is a section that opens in place. From S1 on it starts with one still picture of the rack, and a button in the header switches between plain page and story. The choice lasts for the visit. Its text makes sense without the scene. A visitor without JavaScript or with reduced motion starts on the plain page.
 
 ## Found by search
 
@@ -251,12 +258,12 @@ The story is one page. The address ends in the current stop's name in small lett
 | Choice | Pick | Options and evidence | Confidence | What would raise it | Trade-off |
 |---|---|---|---|---|---|
 | Setting | A rack for company work and a desk for the person, joined by one cable | The options were the rack alone, a full room and one desk. The owner saw all three. The rack alone had no place for a person, and the room had too many things | 90% | | Two places to build |
-| Naming | A system is named after its business | "Single sign-on" and "Messaging" are techniques, and a client's name is never published | 90% | | The technique is found in the text and in Skills |
+| Naming | A system is named after its business | "Single sign-on" and "Messaging" are techniques, and a client's name is never published | 90% | | The technique, such as single sign-on, is named in the stop's text and in All skills |
 | Theme | One dark theme | The prototype first had two. The light, the screens and the lamp only glow in the dark, and every colour and picture was checked twice | 85% | The test with three people | A visitor who prefers light pages gets a dark one |
 | Loading | A full-screen terminal with real steps | The other option was a small line above the name while the rack waits. The owner wanted every part ready before the story starts | 75% | Loading time on a real phone in S1, and Lighthouse on the built site | The name is readable, but the facts wait behind the terminal |
 | Featured projects | CareerOps, ReonSight AI and ExpenseXpert | Paceframe has the same stack as CareerOps and moves to All projects | 85% | The test with three people | Paceframe needs a click |
 | Scene code | Our own, on WebGL2 | Measured on 2026-12-24 with only the parts we would use: the prototype script is 51 KB compressed, Three.js 132 KB. No library ships the parts | 88% | The device test in S1 | Graphics bugs are ours to fix |
-| Motion library | None | Every position comes from the scroll through one curve. GSAP is 45 KB, Motion 35, Anime.js 22 | 90% | | No ready timeline tool |
+| Motion library | None | Every story move comes from the scroll through one curve. GSAP is 45 KB, Motion 35, Anime.js 22 | 90% | | No ready timeline tool |
 | Site builder | Astro | The options were Astro, React with pre-rendered pages, and hand-written HTML. Astro serves finished HTML with no script by default, and replaces React, the router and EmailJS | 85% | S0 built and measured | A new tool for the owner |
 | Scene files | TypeScript, one file per part, shared values in one file | The prototype is one dense file, and the repo is public | 85% | The first stop rebuilt in S1 | A rewrite, not a copy |
 | Styles | Plain CSS with named values, Tailwind removed | The other option was to keep Tailwind. The prototype needs 4.5 KB of styles | 80% | S0 built | No utility classes |
@@ -269,7 +276,7 @@ The story is one page. The address ends in the current stop's name in small lett
 |---|---|---|
 | Safari or a real phone draws it wrong | Run the prototype on both before any scene code is written. If it fails, add OGL, a 15 KB graphics library, for the setup code | S1 |
 | Short pauses while scrolling, seen in three of eleven early runs, cause unknown | Find the cause in the same test. Build all parts before the first scroll | S1 |
-| Some moves on the rack reach 4% instead of 3% on the speed limit. The desk keeps to it within a quarter of a percent | Each is slowed down when its stop is rebuilt | S1 to S5 |
+| Some moves on the rack reach 4% instead of 3% on the speed limit. At the desk the most is 3.4% | Each is slowed down when its stop is rebuilt | S1 to S5 |
 | The terminal holds a visitor on a slow phone, or lowers the Lighthouse score | Measure both on the built site. If a phone regularly needs more than 3 seconds, the desk parts and pictures load after the opening | S1, S4 |
 | Ten of the 16 texts between Start and Contact stand still too briefly in the prototype. The project, award and education texts hold for about 0.2 of a screen | They get the time the Motion table gives. That adds 3 screens to the 36.5 of the prototype | S2 to S5 |
 | The story is too long for a busy reader | Facts on the first screen, map, the three full lists, plain page, 40 screen limit. The test with three people decides | Before release |
@@ -286,9 +293,9 @@ The story is one page. The address ends in the current stop's name in small lett
 
 For every slice:
 
-1. With JavaScript off, all site text that the stops file gives for the slice's stops is in the page. A Playwright test compares the two.
+1. With JavaScript off, every text that the site's content file holds for the slice's stops is in the built page. A Playwright test compares the two. In S0 the content file is checked once against the stops file.
 2. A Playwright test finds no page text overlapping other text, the map, the screen or a pointer tag at 320x568, 390x844, 844x390, 820x1180, 1024x768, 1440x836, 2560x1440 and 3440x1440, at each stop.
-3. With the keyboard only, every link, window and map entry that exists so far can be reached and the focus is always visible.
+3. With the keyboard only, every link, window and map entry that exists so far can be reached, at every stop, and the focus is always visible.
 4. Lighthouse mobile on the built site gives 70 or more for performance and 95 or more for accessibility and search.
 5. The owner approves it on the preview link.
 
@@ -299,7 +306,7 @@ Per slice:
 | Slice | Done when |
 |---|---|
 | S0 | The plain page holds every stop, every window and the three full lists. Each old address leads to its stop. The person data passes the checker at validator.schema.org. The first visit downloads at most 150 KB, compressed with Brotli, fonts included |
-| S1 | The prototype has run on an iPhone in Safari, an Android phone and desktop Safari and Firefox, and the result is written into Decisions. A Playwright script steps from Start to the end of Dental platform by 1% of a screen, forwards and backwards, with the timed things frozen. No part breaks the speed limit, each text stands still as long as the Motion table says, and the same scroll position gives the same part positions within one pixel in both directions. On the owner's phone, the page's own frame log shows nine of ten frames within 17 ms and none over 50 ms during one full scroll after the opening. The address ends in the current stop, and the back button leaves the site. The first visit, scene code included, downloads at most 200 KB with Brotli. Code and styles are at most 65 KB of that |
+| S1 | The prototype has run on an iPhone in Safari, an Android phone and desktop Safari and Firefox, and the result is written into Decisions. A Playwright script steps from Start to the end of Dental platform by 1% of a screen, forwards and backwards, with loops and settling frozen. A test hook sets the story position directly and returns the middle of each visible part in pixels. No part breaks the speed limit, each text stands still as long as the Motion table says, and the same position gives the same picture in both directions. On the owner's phone, the page's own frame log shows nine of ten frames within 17 ms and none over 50 ms during one full scroll after the opening. The address ends in the current stop, and the back button leaves the site. The first visit, scene code included, downloads at most 200 KB with Brotli. Code and styles are at most 65 KB of that |
 | S2 to S5 | The same script and the same phone check pass through the slice's stops. Every window of the slice opens and closes by mouse, touch and keyboard. The first visit downloads at most 200 KB until S3 and at most 300 KB from S4, with the project pictures included. After S5 the story is at most 40 screens long |
 | S6 | Each page shows a problem, the options, a decision and a result in 700 words at most with one diagram, and the owner has approved its text |
 | S7 | Every old address works on the new host, and `erfanul007.github.io` links still lead to the site. The share picture shows in a LinkedIn and a chat preview. Cloudflare Web Analytics counts a visit, and Google Tag Manager is gone |

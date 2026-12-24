@@ -8,18 +8,20 @@ Status: the owner approved the story and the map in the prototype on 2026-12-24.
 - A system has a label with the name of its business, the company and the years, a title, one lead sentence and three proof rows: Problem, What I did, Result.
 - A result without a measurement says what changed.
 - One name for one thing. The map, the text, the screen and the pointers use the same words. The pointers are "helpers". Software that acts for a user is an "AI agent".
-- Numbers are written out: 100,000+.
+- Numbers are written out: 100,000+. The resume's own bullets keep their form.
+- The text makes sense on the plain page, where there is no light to follow.
 
 ## Where to find what
 
-What a hiring manager or recruiter looks for, and the most clicks it takes.
+What a hiring manager or recruiter looks for, and the clicks it takes on a laptop. On a phone the map button adds one.
 
 | Looking for | Where | Clicks |
 |---|---|---|
 | Role, place, availability, permit, years, main stack | Start | 0 |
 | Resume, email, GitHub, LinkedIn | Start and Contact. The resume is also in the header | 0 |
 | Company and years of a system | Label of each system | 0 |
-| Titles, places, exact dates, all bullets | All my jobs | 1 |
+| Titles and exact dates | All my jobs | 1 |
+| Places and all bullets | An entry in All my jobs | 2 |
 | The newest work | Map, then Invoice checks | 1 |
 | .NET at scale | Dental platform and its windows | 1 or 2 |
 | System design | Bid platform, Safety software and their windows | 1 or 2 |
@@ -59,7 +61,8 @@ While a system or a project is on, its heading on the map is lit too. A system's
 > I build the part of software people rely on but never see.
 >
 > Based in: Berlin, Germany
-> Available: Now, anywhere in Germany, on an Opportunity Card
+> Available: Now, anywhere in Germany
+> Permit: Opportunity Card (Chancenkarte)
 > Experience: Around 5 years, mostly enterprise SaaS, in .NET and Python
 >
 > Email me · Resume · GitHub · LinkedIn
@@ -79,8 +82,8 @@ While a system or a project is on, its heading on the map is lit too. A system's
 **What happens.** The screen leaves its seat and hangs in the corner on its lead. The lead pulls the server out on its rails. Four helpers undo the four screws of the lid, and the lead lifts the lid off. The parts inside move a little apart, and four of them get a label with a line to them. The orange light draws its route from part to part. Then the parts settle back.
 
 > *Experience*
-> **One question goes in. Follow the orange light.**
-> Each stop is a system I worked on, oldest first.
+> **One question goes in, and passes five systems**
+> I worked on each of them. Oldest first.
 >
 > All my jobs
 
@@ -102,9 +105,9 @@ While a system or a project is on, its heading on the map is lit too. A system's
 > **One sign-in for 100,000+ users**
 > For one of North America's largest platforms for dental practices.
 >
-> Problem: 100,000+ users had to move to a new sign-in.
-> What I did: Built the Microsoft Entra sign-in and switched it on one practice group at a time, behind feature flags.
-> Result: The change went out in stages instead of all at once.
+> Problem: Changing the sign-in for everyone on one day is a big risk.
+> What I did: Built the single sign-on (SSO) with Microsoft Entra, behind feature flags.
+> Result: It went out to 100,000+ users in stages, one practice group at a time.
 
 **Screen.** WHO ARE YOU? Groups passing a gate. 2022-24 ENOSIS. During the moves: PICKING UP / THE NETWORK CARD, LIFTING OFF / ITS COOLER, and the way back.
 
@@ -117,7 +120,7 @@ While a system or a project is on, its heading on the map is lit too. A system's
 | Point | Title | Problem | Decision | Result |
 |---|---|---|---|---|
 | The rollout | One group of practices at a time | A new sign-in for everyone on the same day is a big risk. | Keep it behind feature flags, and switch it on for one group of dental practices at a time. | Everyone else kept the old sign-in until their turn. |
-| Patient records | Deciding who sees which record | In production, people could reach sensitive patient data they had no right to see. | One central policy-based access layer (PBAC) across the APIs. | The policy now decides who sees which records. |
+| Patient records | Deciding who sees which record | In production, some users could open sensitive patient data they had no right to see. | One central policy-based access layer (PBAC) across the APIs. | The policy now decides who sees which records. |
 | Migration | From VB.NET 3.5 to .NET 6 | The platform ran on VB.NET 3.5. | Moved it to C# on .NET 6 and split services into layers with onion architecture. | It was prepared for Azure cloud services. |
 
 **Link.** Read how it worked, to `/work/dental-platform`, if the page exists.
@@ -133,12 +136,12 @@ While a system or a project is on, its heading on the map is lit too. A system's
 > For a leading German energy company.
 >
 > Problem: Every bid is a pile of documents that someone has to read.
-> What I did: Built the core modules as the largest contributor, with 150+ merged pull requests.
+> What I did: Built the background processing that runs the AI analysis. I was the platform's largest contributor, with 150+ merged pull requests.
 > Result: Documents are read in the background, with progress shown.
 
 > *Bid platform / the circuit breaker*
-> **When something breaks, the work waits**
-> If an AI service fails, a circuit breaker stops new work, like the one in a fuse box. The work continues when the service is back.
+> **When a service fails, the calls stop**
+> If an AI service fails, a circuit breaker stops new calls to it, like the one in a fuse box. Calls start again when the service is back.
 
 **Screen.** WHO DOES THE WORK? A queue and four cores, each BUSY or WAITING. 2024-25 INFINITIBIT. During the moves: LIFTING OFF / THE COOLER, and the way back.
 
@@ -150,7 +153,7 @@ While a system or a project is on, its heading on the map is lit too. A system's
 
 | Point | Title | Problem | Decision | Result |
 |---|---|---|---|---|
-| Circuit breaker | Holding the queue when a service fails | The analysis depends on AI services that can fail. | A circuit breaker stops new calls while a service is failing. | Work waits and continues when the service is back. |
+| Circuit breaker | Stopping calls to a failing service | The analysis depends on AI services that can fail. | A circuit breaker stops new calls while a service is failing. | One failing service gets no more calls until it is back. |
 | Approval | Approval and e-signature | Every bid needed approval and a signature. | Workflow rules, locked document versions and Adobe Acrobat Sign. | Approval and signing are automated, with approval reports. |
 
 ## AI assistant
@@ -164,7 +167,7 @@ While a system or a project is on, its heading on the map is lit too. A system's
 > A private AI assistant that runs on the client's own computers.
 >
 > Problem: An answer took 10 minutes.
-> What I did: Led six engineers across this and a tax platform. Sent each task's steps to the same running model, so it reuses what it has already read.
+> What I did: Sent each task's steps to the same running model, so it reuses what it has already read. Led six engineers across this and a tax platform.
 > Result: Under 2 minutes, and the data stays with the client.
 
 > *AI assistant / GraphRAG*
@@ -183,8 +186,8 @@ While a system or a project is on, its heading on the map is lit too. A system's
 
 | Point | Title | Problem | Decision | Result |
 |---|---|---|---|---|
-| Local cluster | Keeping the chat private | The client's data had to stay with the client. | Run the models on the client's own GPU cluster. | Data stayed in house. I led the backend and reviewed 45+ pull requests across this and a tax platform. |
-| The parts | One job for each part | A question needs planning, looking things up and writing. | FastAPI takes the question, CrewAI runs the AI agents and Neo4j remembers how facts connect. | Each part does one job. |
+| Local cluster | Keeping the assistant private | The client's data had to stay with the client. | Run the models on the client's own GPU cluster. | Data stayed in house. I led the backend and reviewed 45+ pull requests across this and a tax platform. |
+| Answer quality | Checking the answers | A long conversation outgrows what a model can read at once, and a wrong answer can sound right. | Sum up the history as it grows, and let a second AI model judge the answers (LLM-as-a-judge). | Prompts and context were tested for answer quality. |
 | 3TB of files | Filling the knowledge graph | The knowledge sat in 3TB of PDFs, Office files and images. | An ingestion tool that turns them into text with metadata. | The text feeds the knowledge graph and model training. |
 
 **Link.** Read how it worked, to `/work/ai-assistant`, if the page exists.
@@ -196,12 +199,12 @@ While a system or a project is on, its heading on the map is lit too. A system's
 **What happens.** The camera moves to the rack's front. One event, drawn as a letter, enters the switch. A copy leaves on one cord to email, and another copy leaves on a second cord to notifications. The sender does it once. The orange pointer checks the switch.
 
 > *Safety software / SDS Manager (Netpower), 2026*
-> **Say it once, and every service hears it**
+> **Say it once, and the right services hear it**
 > For a Norwegian company that builds quality and safety software.
 >
 > Problem: Separate services had to react to the same event.
 > What I did: Built a shared .NET package that sends events through RabbitMQ.
-> Result: Email and notifications run on the same messages.
+> Result: Services send email and notification events through one shared package.
 
 **Screen.** WHO NEEDS TO KNOW? One event, two listeners. 2026 SDS MANAGER.
 
@@ -211,22 +214,22 @@ While a system or a project is on, its heading on the map is lit too. A system's
 
 | Point | Title | Problem | Decision | Result |
 |---|---|---|---|---|
-| Scheduled jobs | One clock for every service | Each service needed jobs that run on a calendar. | A shared job system with its own scheduler, and tracing for every run. I led it. | The services share one way to plan and follow their background work. |
+| Scheduled jobs | One scheduler for several services | Several services needed jobs that run on a calendar. | A shared job system with its own scheduler, and tracing for every run. I led it. | The services share one way to plan and follow their background work. |
 | Email templates | Emails that admins edit themselves | Notification emails need branding and more than one language. | A template manager with branding, languages and placeholders. | Admins change the emails themselves. |
 
 ## Invoice checks
 
 **Part.** Four of the server's drives, in its front.
 
-**What happens.** The lead pulls four drives out of the server's front, one for each customer. An invoice lands on each drive. Helpers read it, find the law and write the reason. Three invoices turn green and one turns red, each with its reason. Every invoice goes into its own customer's drive and into no other. The orange pointer checks the drives and the lead pushes them in.
+**What happens.** The lead pulls four drives out of the server's front, one for each customer. An invoice lands on each drive. Helpers read it, find the law and write the reason. Invoices keep landing, two on each drive. One of the eight turns red and the others green. The screen shows a verdict and a line for its reason. Every invoice goes into its own customer's drive and into no other. The orange pointer checks the drives and the lead pushes them in.
 
 > *Invoice checks / InfinitiBit, Aug to Oct 2026*
 > **Every invoice checked against the law**
-> An AI product that checks invoices against German and EU tax law.
+> An AI product that checks invoices against German and EU tax law for VAT.
 >
-> Problem: A verdict is only useful with the reason behind it.
+> Problem: A yes or no does not help if nobody can see which law it rests on.
 > What I did: Designed the backend that names the exact law for each verdict.
-> Result: A first version grew into a product for many customers.
+> Result: The proof of concept became a first product (MVP) that can serve many customers from one system (multi-tenant).
 
 > *Invoice checks / privacy*
 > **One locked drawer for each customer**
@@ -243,7 +246,7 @@ While a system or a project is on, its heading on the map is lit too. A system's
 | Point | Title | Problem | Decision | Result |
 |---|---|---|---|---|
 | Law changes | A person approves every law change | Tax law changes, and a wrong rule would spoil every check. | Tools to create, monitor and sync the rules for each customer, with versions that can be rolled back. | No law change goes live before a person approves it. |
-| 10,000 checks | Built to survive a restart | One click can start thousands of checks, and servers restart. | Temporal and a transactional outbox keep track of every step. | Designed for 10,000 checks from one click. This is a target, not a measured result. |
+| Restarts | Built to survive a restart | One click may start thousands of checks, and a server can restart in the middle. | Temporal and a transactional outbox keep track of every step. | Designed for 10,000 checks from one click. This is a target, not a measured result. |
 
 **Link.** Read how it worked, to `/work/invoice-checks`, if the page exists.
 
@@ -259,10 +262,10 @@ While a system or a project is on, its heading on the map is lit too. A system's
 > C#, .NET: Dental and bid platforms, safety software, CareerOps
 > Python, FastAPI: AI assistant, invoice checks, ReonSight AI
 > React, TypeScript: AI assistant, invoice checks, CareerOps
-> RabbitMQ, Temporal: Bid platform, safety software, invoice checks
-> LLMs, GraphRAG: AI assistant, invoice checks
-> PostgreSQL, Neo4j: AI assistant, invoice checks, CareerOps
-> Azure, AWS, Docker: Dental and bid platforms, CareerOps
+> RabbitMQ, Temporal: Invoice checks. RabbitMQ also at the bid platform and safety software
+> LLMs, GraphRAG: AI assistant. LLMs also at invoice checks
+> PostgreSQL, Neo4j: AI assistant. PostgreSQL also at invoice checks and CareerOps
+> Azure, AWS: Azure at the dental platform, AWS at the bid platform
 >
 > All skills
 
@@ -290,9 +293,11 @@ This is a move between two stops. It has no text and is not on the map.
 
 > *Projects*
 > **The answer arrives at my desk**
-> The rack was work for companies. These are things I built in my own time.
+> The five systems were work for companies. These are my own projects, some of them built with a team.
 >
 > All projects
+
+**On the parts.** The notebook lies open. On the left page a circle runs through three points, with OA = OB = OC. On the right page are four German words: HALLO, GENAU, DOCH, FEIERABEND.
 
 ## CareerOps
 
@@ -351,8 +356,8 @@ This is a move between two stops. It has no text and is not on the map.
 > Splits trip costs and keeps personal wallets.
 >
 > Problem: Splitting costs is hard when not everyone shares everything.
-> What I did: Rebuilt my university app for both phones from one Kotlin codebase.
-> Result: 650+ automated tests, and groups of 50,000 payments load-tested.
+> What I did: Rebuilt my university app for Android and iOS from one Kotlin codebase.
+> Result: 650+ automated tests, and load-tested with groups of 50,000 transactions.
 >
 > Open ExpenseXpert · All projects
 
@@ -360,7 +365,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 | Point | Title | Problem | Decision | Result |
 |---|---|---|---|---|
-| Long trips | Fast with 50,000 payments | My university app slowed down on trips with many expenses. | Lists load page by page, and the database adds up the totals. | Load-tested on Android with groups of 50,000 payments. |
+| Long trips | Tested with 50,000 transactions | My university app slowed down on trips with many expenses. | Lists load page by page, and the database adds up the totals. | Load-tested on Android with groups of 50,000 transactions. |
 
 ## Awards
 
@@ -369,10 +374,10 @@ This is a move between two stops. It has no text and is not on the map.
 **What happens.** The camera moves in on the badge and the light stops at its clip. The trophy behind it stays dim.
 
 > *Awards*
-> **First place with LitmusAI**
+> **Won the Stackgini challenge with LitmusAI**
 > An AI agent that checks what software vendors claim.
 >
-> 2026: Won the Stackgini challenge at the Agentic Hackathon Berlin, in a team of three.
+> 2026: "Agents with Taste" challenge at the Agentic Hackathon Berlin, in a team of three.
 > 2025: Employee of the Month at InfinitiBit in July, for the bid platform.
 >
 > Watch the LitmusAI demo
@@ -383,7 +388,7 @@ Each year links to its proof.
 
 | Point | Title | Problem | Decision | Result |
 |---|---|---|---|---|
-| Verdict rules | A verdict you can check | A green, yellow or red verdict on a vendor is only useful if someone can check it. | I wrote the rules: which signs count, how much each one weighs, what blocks a product and what counts as evidence. | Every reason links to a source. The win was decided on live products the agent had never seen. |
+| Verdict rules | A verdict you can check | A green, yellow or red verdict on a vendor is only useful if someone can check it. | I wrote the rules: which signs count, how much each one weighs, what blocks a product and what counts as evidence. | Every reason links to a source. Stackgini's CTO judged it on live products the agent had never seen. |
 
 ## Education
 
@@ -396,16 +401,16 @@ Each year links to its proof.
 > Daffodil International University, Dhaka, 2018 to 2022.
 >
 > Grade: 3.73 of 4.00, about 1.4 in the German system.
-> Contests: University champion in 2021. ICPC Dhaka Regional in 2019 and 2020. Expert on Codeforces, peak 1623.
-> Club: Vice president of the programming club's ACM wing in 2020, and trainer from 2019 to 2021.
+> Contests: Won my university's programming contest in 2021. Competed in the ICPC Dhaka Regional, a contest for university teams, in 2019 and 2020. Peak rank Expert on Codeforces (1623).
+> Teaching: Trainer at DIU ACM from 2019 to 2021. Vice president of the programming club's ACM wing in 2020.
 
-"University champion" and "Codeforces" link to their proof.
+"Won my university's programming contest" and "Codeforces" link to their proof.
 
 **On the parts.** DIU INTRA / CHAMPION 2021 on the trophy's plate.
 
 | Point | Title | Led | Taught | Problems |
 |---|---|---|---|---|
-| Programming club | Competing first, then teaching it | Vice president of the ACM wing in 2020. Organised contests, classes and programming camps. | Trainer from May 2019 to December 2021. Ran algorithm classes and wrote practice material. | Wrote problems for university and regional contests, and solved 2,500+ on online judges. |
+| Programming club | Competing first, then teaching it | Vice president of the ACM wing in 2020. Organised contests, classes and programming camps. | Trainer at DIU ACM from May 2019 to December 2021. Ran algorithm classes and wrote practice material. | Wrote problems for university and regional contests, and solved 2,500+ on online judges. |
 
 ## Contact
 
@@ -417,7 +422,7 @@ Each year links to its proof.
 > **Hiring for a backend or AI role?**
 > I am in Berlin and can start now, anywhere in Germany.
 >
-> Speaks: English C1, German A1 to A2
+> Speaks: English C1 (IELTS 7), German A1 to A2
 > Permit: Opportunity Card (Chancenkarte)
 >
 > Email me · Copy address · Resume · GitHub · LinkedIn
@@ -430,14 +435,15 @@ The full list, opened from Experience or the screen. Newest first. Each entry sh
 
 | Dates | Title | Company | The one line |
 |---|---|---|---|
-| Aug to Oct 2026 | Senior Backend Developer | InfinitiBit | AI VAT validation product |
-| Apr to Jul 2026 | Senior Software Engineer (Backend) | SDS Manager (Netpower) | Document intelligence and shared background jobs |
-| Nov 2025 to Mar 2026 | Senior Backend Developer | InfinitiBit | Private AI assistant and a transfer-pricing platform |
-| Nov 2024 to Nov 2025 | Backend Developer (.NET) | InfinitiBit | Bid management platform |
+| Since Nov 2026 | Open to work | Berlin | Moved to Berlin, looking for a full-time role and building my own apps |
+| Aug to Oct 2026 | Senior Backend Developer | InfinitiBit | Invoice checks, an AI product for VAT |
+| Apr to Jul 2026 | Senior Software Engineer (Backend) | SDS Manager (Netpower) | Safety software: messaging, background jobs and document intelligence |
+| Nov 2025 to Mar 2026 | Senior Backend Developer | InfinitiBit | AI assistant, and a platform for transfer-pricing tax |
+| Nov 2024 to Nov 2025 | Backend Developer (.NET) | InfinitiBit | Bid platform |
 | Apr to Jul 2024 | Senior Software Engineer | Enosis Solutions | Hiring platform, from Node.js to .NET 8 |
-| Jan 2022 to Mar 2024 | Software Engineer | Enosis Solutions | Dental practice platform |
+| Jan 2022 to Mar 2024 | Software Engineer | Enosis Solutions | Dental platform |
 
-The bullets are the ones of the published resume, unchanged. The Senior role at Enosis carries the three bullets of the current site:
+The bullets are the ones of the published resume, unchanged. Open to work has no bullets. The Senior role at Enosis carries the three bullets of the current site:
 
 - Migrated a hiring platform from Node.js to .NET 8, restructuring it as a modular monolith that is easier to scale and extend.
 - Delivered task management and other major UI features for a leading Angular-based project management product.
@@ -447,13 +453,14 @@ The bullets are the ones of the published resume, unchanged. The Senior role at 
 
 | Group | Skills |
 |---|---|
-| Languages | C#, Python, C/C++, TypeScript, Kotlin, Go, Java |
-| Backend | .NET, FastAPI, Node.js, RabbitMQ, MassTransit, Quartz.NET, Celery, xUnit, pytest |
+| Languages | C#, Python, TypeScript, SQL, Kotlin, Go, Java, Rust, C/C++ |
+| Backend | .NET, FastAPI, REST APIs, Node.js, Django, RabbitMQ, MassTransit, Quartz.NET, Celery, xUnit, pytest |
 | Design | Clean Architecture, DDD, CQRS, microservices, event-driven systems |
-| AI | Agent workflows, RAG, GraphRAG, vector search, local LLMs, CrewAI, LangGraph, GraphBit, MCP servers, LiteLLM, Bifrost, Microsoft.Extensions.AI |
+| Access and security | Single sign-on (SSO), OAuth2/OIDC, Microsoft Entra, role-based access (RBAC), policy-based access (PBAC) |
+| AI | Agent workflows, prompt and context engineering, LLM evaluation (LLM-as-a-judge), embeddings, RAG, GraphRAG, vector search, local LLMs, CrewAI, LangGraph, GraphBit, MCP servers, LiteLLM, Bifrost, Microsoft.Extensions.AI, Claude Code |
 | Data | PostgreSQL, SQL Server, EF Core, Neo4j, Redis, pgvector, Qdrant, Snowflake |
-| Cloud | Azure, AWS, Microsoft Foundry, MS Graph, SharePoint, Adobe eSign |
-| Running it | Temporal, OpenTelemetry, Grafana, Prometheus, Loki, Tempo, Docker, Linux, GitHub Actions, GitLab CI/CD |
+| Cloud | Azure (Functions, Service Bus), AWS (S3, SES, CloudWatch), Microsoft Foundry, Microsoft Graph, SharePoint, Adobe Acrobat Sign |
+| Running it | Temporal, OpenTelemetry, Grafana, Prometheus, Loki, Tempo, Docker, Linux, GitHub Actions, GitLab CI/CD, Git |
 | Frontend | React, Angular, TailwindCSS |
 
 ## All projects
@@ -461,14 +468,25 @@ The bullets are the ones of the published resume, unchanged. The Senior role at 
 | Name | State | What it does |
 |---|---|---|
 | CareerOps | Live | Tracks a job search, with AI agents. .NET, PostgreSQL, React |
-| ReonSight AI | Hackathon | Turns a home visit into a finished checklist. Python, FastAPI, LangGraph |
-| ExpenseXpert | Android, iOS | Splits trip costs. Kotlin Multiplatform |
-| LitmusAI | Hackathon, first place | Checks what software vendors claim. Python, LangGraph, Next.js |
+| ReonSight AI | Hackathon, team of three | Turns a home visit into a finished checklist. Python, FastAPI, LangGraph |
+| ExpenseXpert | Shipped, Android and iOS | Splits trip costs. Kotlin Multiplatform |
+| LitmusAI | Hackathon, won its challenge, team of three | Checks what software vendors claim. Python, LangGraph, Next.js |
 | Paceframe | Live | Goals, check-ins and weighted quarterly reviews. .NET, PostgreSQL, React |
 | InferPotato | In progress | Runs AI models offline on low-end phones |
 | Rust AI Agent Hub | Code | A command-line chat with configurable AI agents. Rust |
 | Go Clean Template | Code | A starting point for Go backends. Go, PostgreSQL, Redis |
 | CPorBit | Code, team project | Suggests practice problems to competitive programmers. Python, Django, React |
+
+## Small words
+
+Text that belongs to no stop.
+
+| Where | Text |
+|---|---|
+| Home page title | Md Erfanul Islam Bhuiyan, Backend & AI Engineer |
+| Home page description | Backend & AI Engineer in Berlin with around 5 years of experience, mostly enterprise SaaS, in .NET and Python. |
+| Header buttons | Resume. Plain page, or Story when the plain page is on |
+| Slow device | This device draws the story slowly. Read the plain page |
 
 ## Where the build differs from the prototype
 
@@ -480,6 +498,14 @@ The prototype is the reference for look and motion. The build changes these poin
 | Some helpers are named after a thing, such as Worker 1 and Email | A job with a verb, as listed at each stop |
 | All my jobs shows one line for each job | Each entry opens to its bullets |
 | Contact has no copy button | Copy address |
+| Some titles, rows and windows have older words | The words of this file |
+| The AI assistant has a window on its three parts | A window on answer quality |
+| The full lists are headed EXPERIENCE, SKILLS and PROJECTS | ALL MY JOBS, ALL SKILLS and ALL PROJECTS |
+| Safety software has no check | The orange pointer checks the switch |
+| The ReonSight AI tab shows `localhost:8000` | The project's name |
+| Texts and buttons of other stops are hidden from the keyboard and a screen reader | They can be reached, and the page scrolls to their stop |
+| The terminal's part names are dimmed to 4.4:1 | The full Soft colour |
+| Slow part building can hold the terminal for more than 6 seconds | The limit counts all steps |
 | Awards and Education have no links to their proof | They link to it |
 | Ten texts stand still too briefly, most of all at the desk | Each holds as long as the Motion table in the master spec says |
 | The trophy's shape is a guess | It follows a photo of the real one |

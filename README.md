@@ -21,4 +21,4 @@ A push to `main` builds and publishes the site through [GitHub Actions](.github/
 
 ## Work on it
 
-[`CLAUDE.md`](CLAUDE.md) holds the rules for people and coding agents. [`ui-ux/`](ui-ux/README.md) holds the design choices.
+[`CLAUDE.md`](CLAUDE.md) holds the rules for people and coding agents. [`docs/spec/`](docs/spec) holds the design and why it was chosen. [`ui-ux/`](ui-ux/README.md) holds how a look gets chosen.
