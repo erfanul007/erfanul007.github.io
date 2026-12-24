@@ -49,17 +49,17 @@ export const site = {
   name: 'Md Erfanul Islam Bhuiyan',
   shortName: 'Erfanul Islam',
   role: 'Software Engineer',
-  focus: 'Backend & AI Products',
+  focus: 'AI Systems & Backend',
   title: 'Md Erfanul Islam Bhuiyan, Software Engineer in Berlin',
   description:
-    'Software engineer in Berlin with around 5 years of experience. Works on the whole product, mainly backend development and AI, in .NET and Python.',
+    'Software engineer in Berlin with around 5 years of experience. Designs and builds AI systems and backends in .NET and Python.',
   email,
   resume,
   profiles: [github.href, linkedin.href, 'https://leetcode.com/u/erfanul007', 'https://x.com/erfanul007'],
 };
 
 export const start = {
-  lead: "I love taking a product from the first client call to the release. Backend is where I'm strongest, and for the last two years I've been building AI into the software I work on.",
+  lead: "I design systems and build them, from the first vague request to the release. These days there's often an AI model inside, and I make sure people can depend on what it does.",
   rows: [
     ['Based in', 'Berlin, Germany'],
     ['Available', 'Immediately, anywhere in Germany'],
@@ -292,7 +292,7 @@ export const stops: Stop[] = [
     lead: 'Tracks a job search from the first find to the offer.',
     rows: proof(
       'Jobs, resumes and follow-ups end up in different places.',
-      'Built it with .NET, PostgreSQL and React, and an MCP server so AI agents can work in it.',
+      'Built it alone with .NET, PostgreSQL and React. AI coding agents wrote code under my review. An MCP server lets agents work in the app too.',
       'Live, with 1,100+ automated tests.',
     ),
     links: [{ text: 'Open CareerOps', href: careerops }, allProjects],
