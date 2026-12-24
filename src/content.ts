@@ -176,7 +176,7 @@ export const stops: Stop[] = [
         'Documents',
         'Filling the knowledge graph',
         'The source material was 3 TB of PDFs, Office files and images.',
-        'Built an ingestion pipeline that turns them into text with metadata.',
+        'Built a pipeline around Docling that turns them into text with metadata. It records every finished file, so after a restart it continues with the rest.',
         'The text feeds the knowledge graph and model training.',
       ),
       {
