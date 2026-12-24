@@ -1,6 +1,6 @@
 # Portfolio redesign: master spec
 
-Status: the owner approved this spec on 2026-12-24, after approving the look, the story and the map in the prototype. This file holds the rules, the decisions and the order of work. [The stops](2026-12-24-portfolio-content.md) holds what happens and what is written at each stop. No other spec is planned. A slice with an open question gets it settled and written into these two files before it is built.
+Status: the owner approved this spec on 2026-12-24, after approving the look, the story and the map in the prototype. This file holds the rules, the decisions and the order of work. [The stops](2026-12-24-portfolio-content.md) holds what happens at each stop, and `src/content.ts` holds the words. No other spec is planned. A slice with an open question gets it settled and written into these two files before it is built.
 
 Four words are used throughout. A stop is one place in the story and on the map. A slice is one unit of building that the owner approves in the browser. The rack is the server rack, where the work for companies is shown. The desk is the owner's desk, where everything personal is shown.
 
@@ -126,7 +126,7 @@ The base size is `clamp(100%, .375rem + .35vw + .65vh, 200%)`. It grows with the
 
 No page text is smaller than .75rem. A title takes two lines at most, three on a small phone.
 
-A text block has four pieces. The label is the small mono line on top. The title follows. The lead sentence is the one grey sentence under it. The proof rows are Problem, What I did and Result. The facts on Start are set like proof rows. At Awards and Education the rows are named after what they hold.
+A text block has four pieces. The label is the small mono line on top. The title follows. The lead is the one or two grey sentences under it. The proof rows are Problem, What I did and Result. The facts on Start are set like proof rows. At Awards and Education the rows are named after what they hold.
 
 ## Real parts
 

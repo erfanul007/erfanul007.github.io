@@ -45,8 +45,8 @@ test.describe('without JavaScript', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Copy address' })).toBeHidden();
-    await page.getByText('The rollout').click();
-    await expect(page.getByText('Everyone else kept the old sign-in')).toBeVisible();
+    await page.getByText('Patient records').click();
+    await expect(page.getByText('some users could open sensitive patient data')).toBeVisible();
     await page.getByRole('button', { name: 'Map' }).click();
     await expect(page.locator('#map')).toBeVisible();
   });
