@@ -1,5 +1,5 @@
 import { LINE, type Mesh } from '../mesh';
-import { mix, range, type Vec2, type Vec3 } from '../math';
+import { range, type Vec2, type Vec3 } from '../math';
 
 // The pages are A5, 14.8 x 21 cm, as ISO 216 sets it.
 
@@ -24,30 +24,26 @@ export function notebook(m: Mesh) {
 
 /** What is written in the notebook. It is a part of its own, so that it is drawn after the ruled lines and covers them. */
 export function handwriting(m: Mesh) {
-  circle(m);
+  binarySearch(m);
   shortestPath(m);
 }
 
-/** Left page: a circle through three points, and its middle is equally far from all of them. */
-function circle(m: Mesh) {
-  const [middle, radius]: [Vec2, number] = [[-7.6, -2.2], 4.7];
-  const at = (angle: number): Vec2 => [middle[0] + radius * Math.cos(angle), middle[1] + radius * Math.sin(angle)];
-  const corners = [-2, 0.55, 2.4].map(at);
-  const draw = (a: Vec2, b: Vec2) => m.line([a[0], ON_PAPER, a[1]], [b[0], ON_PAPER, b[1]], INK);
-  m.outline(range(56).map((i) => at((i / 56) * Math.PI * 2)), ON_PAPER, INK);
-  m.outline(corners, ON_PAPER, INK);
-  // Dashes from the middle to each corner.
-  corners.forEach(([x, z]) =>
-    range(5).filter((k) => k % 2 === 0).forEach((k) => {
-      const dash = (t: number): Vec2 => [mix(middle[0], x, t), mix(middle[1], z, t)];
-      draw(dash(k / 5), dash((k + 1) / 5));
-    }),
-  );
-  const write = (words: string, x: number, z: number) => m.text(words, [x, ON_PAPER, z], 1.1, LINE.dark);
-  write('A', corners[0][0] - 0.8, corners[0][1] - 1.7);
-  write('B', corners[1][0] + 0.5, corners[1][1] - 0.3);
-  write('C', corners[2][0] - 1.4, corners[2][1] + 0.2);
-  write('OA = OB = OC', -12.4, 5.6);
+/** Left page: binary search for 7 in a sorted row. Each step keeps the half that can still hold it. */
+function binarySearch(m: Mesh) {
+  const [LEFT, TOP, WIDE, STEP] = [-13.4, -5.6, 1.5, 2.5];
+  const row = ['1', '2', '3', '4', '5', '7', '8', '9'];
+  const steps = [[0, 8], [4, 8], [4, 6], [5, 6]];
+  const write = (words: string, x: number, z: number, height: number) => m.text(words, [x, ON_PAPER, z], height, LINE.dark);
+  write('FIND 7', LEFT, TOP - 2.4, 1.1);
+  steps.forEach(([from, to], step) => {
+    const z = TOP + step * STEP;
+    range(to - from).forEach((i) => {
+      const x = LEFT + (from + i) * WIDE;
+      m.outline([[x, z], [x + WIDE, z], [x + WIDE, z + WIDE], [x, z + WIDE]], ON_PAPER, INK);
+      write(row[from + i], x + WIDE / 2 - 0.25, z + 0.3, 0.9);
+    });
+  });
+  write('8 TO 1 IN 3 STEPS', LEFT, 5.8, 0.95);
 }
 
 /** Right page: the shortest way from A to E through a graph. Its edges are drawn twice. */
