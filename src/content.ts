@@ -96,7 +96,7 @@ export const stops: Stop[] = [
     id: 'experience',
     name: 'Experience',
     label: 'Experience',
-    title: 'Selected systems I helped build',
+    title: 'Production systems I helped build',
     lead: 'Oldest first. I did this work from Dhaka, and moved to Berlin in November 2026. All my jobs has the rest.',
   },
   {
