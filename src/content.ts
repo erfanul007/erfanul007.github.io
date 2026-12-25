@@ -294,7 +294,7 @@ export const stops: Stop[] = [
         'What they can do in the app',
         'Agents need access to my data, within limits.',
         'The system decides what each agent may read, and records every change under its name.',
-        'Works with Claude Code, Codex and OpenCode. I decide where to apply.',
+        'Works with Claude Code, Codex and OpenCode.',
       ),
       detail(
         'How it is built',
