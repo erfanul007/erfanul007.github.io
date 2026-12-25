@@ -43,10 +43,10 @@ test.describe('without JavaScript', () => {
     expect(missing(words(notFound), await lost.text())).toEqual([]);
   });
 
-  test('the case study holds all its words and leads back to its stop', async ({ page }) => {
-    const { path, title, ...rest } = content.caseStudy;
+  test('the system design page holds all its words and leads back to its stop', async ({ page }) => {
+    const { path, title, ...rest } = content.systemDesign;
     await page.goto('/');
-    await page.locator('#careerops').getByRole('link', { name: 'Case study' }).click();
+    await page.locator('#careerops').getByRole('link', { name: 'System design' }).click();
     await expect(page).toHaveURL(path);
     await expect(page.locator('h1')).toHaveText(title);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', content.site.url + path);
@@ -85,7 +85,7 @@ test('every link inside the page has a target, and a link to a full list opens i
   await expect(page.locator('#all-projects')).toBeInViewport();
 });
 
-for (const path of ['/', content.caseStudy.path]) for (const [width, height] of SIZES) {
+for (const path of ['/', content.systemDesign.path]) for (const [width, height] of SIZES) {
   test(`no text overlaps or leaves the window on ${path} at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto(path);

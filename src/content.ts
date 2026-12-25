@@ -31,7 +31,7 @@ const linkedin = { text: 'LinkedIn', href: 'https://linkedin.com/in/erfanul007' 
 const emailMe = { text: 'Email me', href: `mailto:${email}` };
 const allProjects = { text: 'All projects', href: '#all-projects' };
 const careerops = 'https://careerops.erfanul.com';
-const careeropsStudy = '/work/careerops/';
+const careeropsDesign = '/work/careerops/';
 const reonsight = 'https://github.com/erfanul007/ReonSightAI';
 const expensexpert = 'https://expensexpert.erfanul.com';
 const litmusDemo = 'https://youtu.be/UBt5ZFu-RE4';
@@ -288,7 +288,7 @@ export const stops: Stop[] = [
       'Live, and I run my own job search on it. The agents prepare, and I decide where to apply.',
       tools.careerops,
     ),
-    links: [{ text: 'Open CareerOps', href: careerops }, { text: 'Case study', href: careeropsStudy }],
+    links: [{ text: 'Open CareerOps', href: careerops }, { text: 'System design', href: careeropsDesign }],
     windows: [
       detail(
         'AI agents',
@@ -423,62 +423,62 @@ export const stops: Stop[] = [
   },
 ];
 
-/** The page behind the "Case study" button at CareerOps. */
-export const caseStudy = {
-  path: careeropsStudy,
-  label: 'CareerOps, case study',
-  title: 'Access control for AI agents',
-  description: 'How CareerOps lets AI agents work with a user\'s data through an MCP server, with OAuth 2.1 sign-in, data isolation and human approval.',
-  lead: 'CareerOps is a job tracker that people use together with their own AI agents. This page is about how I decided what those agents may do.',
+/** The page behind the "System design" button at CareerOps. */
+export const systemDesign = {
+  path: careeropsDesign,
+  label: 'CareerOps, system design',
+  title: 'One backend for people and AI agents',
+  description: 'System design of CareerOps, a job tracker in .NET, PostgreSQL and React that people share with their AI agents: architecture, key decisions and trade-offs.',
+  lead: 'CareerOps keeps a job search in one place, from the first find to the offer. People use it in the browser, and their AI agents work on the same data.',
   sections: [
     {
-      title: 'Problem',
+      title: 'Requirements',
       text: [
-        'People connect an agent such as Claude, ChatGPT or Codex, and it searches for jobs, scores them and tailors resumes. To do that it has to read personal data and write to the same database as the user.',
-        "A prompt can tell an agent what to leave alone, but it can't enforce it. I wanted the limits in the backend.",
+        "A job search soon means dozens of openings, each with its own status, deadlines and documents. A spreadsheet holds them, but it doesn't say what to do next. AI agents can take over the repetitive part, which is searching, scoring and drafting.",
       ],
-    },
-    {
-      title: 'Options',
       rows: [
-        ['AI inside the app', 'CareerOps would hold API keys and call the models itself. The agents people already use do this well, so I dropped the idea.'],
-        ['One MCP tool per task', 'Easy to understand, but it came to 51 tools. An agent needed 17 to 19 calls for three test tasks.'],
-        ['Three MCP tools', 'They share one GraphQL schema. The same three tasks took 13 calls.'],
+        ['For people', 'See what needs attention today, with the full history of every application.'],
+        ['For agents', 'Work with the agent a person already uses.'],
+        ['For both', "Keep each user's data separate, and leave the decisions to the user."],
       ],
     },
     {
-      title: 'Decision',
+      title: 'High-level design',
       text: [
-        "I went with the three tools. One serves the instructions, one is read-only and one makes changes. Agents can write their own read queries, because I can't guess everything they'll need. For changes they get a fixed set of mutations, with the same validation as the web app.",
+        'One ASP.NET Core service holds the business logic, in Clean Architecture layers. The React app uses its REST API, and agents use its MCP server. Changes from both go through the same application services and the same validation, so each rule is written once.',
       ],
       flow: [
-        ['AI agent', 'Chosen by the user'],
-        ['Sign-in', 'OAuth 2.1'],
-        ['MCP server', 'guide, query, mutate'],
-        ['User filter', "Only this user's data"],
-        ['Database', 'PostgreSQL'],
+        [['Web app', 'React, REST API'], ['AI agents', 'OAuth 2.1, MCP']],
+        [['Backend', '.NET 10, shared services']],
+        [['Data access', 'Filtered by user']],
+        [['Database', 'PostgreSQL']],
       ],
     },
     {
-      title: 'Access control',
+      title: 'Key decisions',
       rows: [
-        ['Sign-in', "At first people copied an access token into their agent. ChatGPT and the Gemini app can't use one, so I added OAuth 2.1. The user approves an agent in the browser and can disconnect it at any time."],
-        ['Data isolation', "Every request runs as the user who connected the agent, and the data layer filters by that user. Integration tests sign in as a second user, read everything the API offers and try to change the first user's records."],
-        ['Human approval', "Agents can archive a job but can't delete it. When an agent suggests new scoring rules, they wait until the user accepts them."],
+        ['No AI in the app', "Agents bring their own model, so the app has no AI keys to protect and no model costs. An agent rates a job, and the backend calculates the score from the user's own criteria."],
+        ['Three MCP tools', 'One tool per task came to 51 tools, and an agent needed 17 to 19 calls for three test tasks. Three tools over one GraphQL schema needed 13. One gives instructions, one only reads, and one makes changes from a fixed list.'],
+        ['Access control', "Users approve an agent in the browser and can disconnect it at any time. Every request runs as that user. Integration tests act as a second user and try to read and change the first user's records."],
+        ['Human approval', "Jobs found by agents land in a review queue. If an agent wants to change the scoring criteria, the change waits until the user accepts it. Agents can archive a job but can't delete it."],
       ],
     },
     {
       title: 'Trade-offs',
       text: [
-        "Only agents on a list I keep can sign in, so a new one has to wait for a release or use a token. There's no read-only option either.",
-        'I run the OAuth server myself, because a hosted one would have given people a second login. It means more security code to maintain, and I kept it to a single sign-in flow.',
+        'Agents write their own read queries, which saves calls but lets them ask for too much. Queries have cost and size limits for that reason.',
+        'I run the OAuth server myself, because a hosted one would have given people a second login. It means more security code to maintain, so I kept it to a single sign-in flow.',
+        "The app is invite-only. Calendar and email integration, a message broker and Kubernetes are left out, because they'd add work without helping anyone's job search.",
       ],
     },
     {
       title: 'Result',
-      text: ["CareerOps is live, and I use it for my own job search. I've tested the sign-in with ChatGPT, Claude, Gemini, Claude Code, Codex, OpenCode and Antigravity."],
+      text: [
+        "CareerOps is live, and I use it for my own job search. I've tested it with ChatGPT, Claude, Gemini, Claude Code, Codex and OpenCode.",
+        'Changes start from a short spec, and I log lasting decisions together with the options I rejected. This page is a summary of that log.',
+      ],
     },
-  ] as { title: string; text?: string[]; rows?: Row[]; flow?: [name: string, note: string][] }[],
+  ] as { title: string; text?: string[]; rows?: Row[]; flow?: [name: string, note: string][][] }[],
   links: [{ text: 'Open CareerOps', href: careerops }, { text: 'Back to the portfolio', href: '/#careerops' }],
 };
 

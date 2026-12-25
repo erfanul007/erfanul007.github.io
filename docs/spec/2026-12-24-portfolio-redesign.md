@@ -215,7 +215,7 @@ A small arrow with a name tag under its right side. It scales with the text.
 | Detail button | A small round button on a part. Opens a window with problem, decision and result | Tab and enter, large enough for a thumb. Tab brings its stop into view first |
 | All my jobs | A button at Experience, and the screen itself. Opens the full job list | Tab and enter |
 | All skills, All projects | Buttons at Skills, at Projects, at ReonSight AI and at ExpenseXpert. Open the full lists | Tab and enter |
-| Case study | A button at a stop that has a detail page, in the place of All projects, because a small phone has no room for three. Opens the page in the same tab, and its last button leads back to the stop | Tab and enter |
+| System design | A button at a stop that has a detail page, in the place of All projects, because a small phone has no room for three. Opens the page in the same tab, and its last button leads back to the stop | Tab and enter |
 | Resume | Opens the PDF from any stop, in a new tab | In the header |
 | Link to another site | Opens in a new tab, so the reader keeps their place | Tab and enter |
 | Plain page | Turns the motion off and shows everything as a document | In the header |

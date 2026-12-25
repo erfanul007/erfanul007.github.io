@@ -112,17 +112,18 @@ summary::-webkit-details-marker { display: none }
 .lost { max-width: 35rem; padding: 4.5rem var(--pad) }
 .lost .lead { margin-top: .625rem }
 
-.study { max-width: calc(44rem + 2 * var(--pad)); margin: auto; padding: 4.5rem var(--pad) }
-.study h1 { margin: .5rem 0 .625rem }
-.study section { margin-top: 2.5rem }
-.study h2 { font-size: 1.3125rem }
-.study section > p { margin-top: .625rem; text-wrap: pretty }
+.design { max-width: calc(44rem + 2 * var(--pad)); margin: auto; padding: 4.5rem var(--pad) }
+.design h1 { margin: .5rem 0 .625rem }
+.design section { margin-top: 2.5rem }
+.design h2 { font-size: 1.3125rem }
+.design section > p { margin-top: .625rem; text-wrap: pretty }
 /* The way of a request, from left to right, and downwards on a phone. */
-.flow { display: flex; gap: 1.5rem; margin-top: 1.5rem }
-.flow li { position: relative; flex: 1; padding: .625rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); font-size: .875rem; line-height: 1.35 }
+.flow { display: flex; gap: 1.75rem; margin-top: 1.5rem }
+.flow li { position: relative; flex: 1; display: grid; gap: .5rem; align-items: center }
+.flow p { padding: .625rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); font-size: .875rem; line-height: 1.35 }
 .flow b, .flow span { display: block }
 .flow span { margin-top: .25rem; font-size: .75rem; color: var(--soft) }
-.flow li + li::before { content: '\2192' / ''; position: absolute; right: calc(100% + .25rem); top: 50%; translate: 0 -50%; color: var(--hot) }
+.flow li + li::before { content: '\2192' / ''; position: absolute; right: calc(100% + .375rem); top: 50%; translate: 0 -50%; color: var(--hot) }
 
 /* Phones and upright windows: one column. */
 @media not ((min-width: 801px) and (min-height: 521px) and (orientation: landscape)) {
@@ -142,9 +143,10 @@ summary::-webkit-details-marker { display: none }
   .job summary { display: flex; align-items: center }
   /* A taller target for a thumb, without moving the lines apart. */
   .rows a, .list a { padding: .75rem 0 }
-  .study { padding-block: 2.5rem }
+  .design { padding-block: 2.5rem }
   .flow { flex-direction: column }
-  .flow li + li::before { content: '\2193' / ''; right: auto; left: 1rem; top: auto; bottom: 100%; translate: none }
+  .flow li { grid-auto-flow: column; grid-auto-columns: 1fr }
+  .flow li + li::before { content: '\2193' / ''; right: auto; left: 50%; top: auto; bottom: calc(100% + .125rem); translate: -50% 0 }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   h2, h3 { font-size: 1.1875rem }
