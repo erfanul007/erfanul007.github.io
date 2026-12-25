@@ -142,7 +142,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The screen returns to its seat. The camera moves to the patch panel. The seven rows of the list light up one after another. With each row, one helper plugs in that row's two cords and they glow. At the end all rows and cords light up together, and the light leaves.
 
-**Screen.** ALL / CHECKED.
+**Screen.** BUILDING / THE ANSWER, with a bar that fills with every cord. After the last cord SENDING IT / TO MY DESK, with the light running along a line.
 
 **Pointers.** One helper, named "Plugging in" and the tools of the lit row. Nothing is taken out here, so there is no check.
 
@@ -156,7 +156,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 **What happens.** The light leaves through the patch panel. The camera follows it along the cable, down the rack and through the wall between the two rooms. The wall is cut open and hatched like a drawing in section, so the cable inside it shows. Its layers are plaster, concrete, insulation and brick. The camera looks level, moves in on the cable before the wall, stays close to the light inside it, and moves out with a slight turn at the desk. So the wall is never seen as a tall slab that slides past. Both rooms stand still behind the wall. Behind it is a warm room. The light arrives at the laptop and the lid opens.
 
-**Screen.** ANSWER SENT.
+**Screen.** SENDING IT / TO MY DESK, as at the end of Skills.
 
 ## Projects
 

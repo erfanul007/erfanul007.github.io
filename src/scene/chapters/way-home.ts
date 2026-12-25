@@ -24,5 +24,5 @@ export const wayHome: Chapter = {
   ],
   // To the wall, through it, and across the table.
   light: [[0.1, { cable: 0 }], [1.98, { cable: 0.505 }], [3.4, { cable: 0.81 }], [3.95, { cable: 1 }]],
-  screen: (screen) => screen.announce('ANSWER', 'SENT'),
+  screen: (screen, _time, seconds) => screen.sending(seconds),
 };

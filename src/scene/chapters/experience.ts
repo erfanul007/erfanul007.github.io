@@ -40,7 +40,7 @@ export const experience: Chapter = {
       screen.say(`${i + 1}`, 28, { x: x + 8 });
       if (i < SYSTEMS - 1) screen.dotted(31, x + 21, x + 32, 2);
     });
-    screen.fill(8 + ((seconds * 26) % 112), 30, 3, 3, { hot: true });
+    screen.travellingLight(30, seconds);
     screen.say('FOLLOW THE LIGHT', 55, { level: 0.75 });
   },
   pointers: screwdrivers,

@@ -56,20 +56,35 @@ export class DotScreen {
 
   /** What the lead is doing right now, and how far it is. */
   progress([first, second]: [string, string], done: number) {
-    const BARS = 29;
     this.say(first, 8, { hot: true });
     this.say(second, 20);
-    range(BARS).forEach((i) => {
-      const on = i / BARS < done;
-      this.fill(LEFT + i * 4, 38, 3, 6, { level: on ? 1 : 0.22, hot: on });
+    this.bar(38, done);
+  }
+
+  bar(y: number, done: number) {
+    const PIECES = 29;
+    range(PIECES).forEach((i) => {
+      const on = i / PIECES < done;
+      this.fill(LEFT + i * 4, y, 3, 6, { level: on ? 1 : 0.22, hot: on });
     });
   }
 
-  /** Two large words, with all systems done. */
+  /** The light on its way, from left to right and again. */
+  travellingLight(y: number, seconds: number) {
+    this.fill(8 + ((seconds * 26) % 112), y, 3, 3, { hot: true });
+  }
+
+  /** Two large lines. */
   announce(first: string, second: string) {
     this.say(first, 7, { size: 2, hot: true });
     this.say(second, 27, { size: 2 });
-    range(SYSTEMS).forEach((i) => this.fill(LEFT + i * BAR.step, 50, BAR.length, 3));
+  }
+
+  /** The answer leaves for the desk. */
+  sending(seconds: number) {
+    this.announce('SENDING IT', 'TO MY DESK');
+    this.dotted(50, LEFT, DOTS.width - LEFT, 2);
+    this.travellingLight(49, seconds);
   }
 
   nameplate() {

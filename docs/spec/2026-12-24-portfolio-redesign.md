@@ -13,7 +13,7 @@ A hiring manager opens the link after reading the CV and has a few minutes. Toda
 1. **Terminal.** The site starts in a terminal that fills the window. Its lines are the real loading steps. The last one is "send the question".
 2. **Rack.** The terminal fades into a server room. The question's light runs along the orange cable, and the cable draws a complete, running rack out of its row.
 3. **Four systems.** The server opens. The light stops at one part for each system, oldest work first. The first three are inside the server, which then closes. The last one is at the front of the rack.
-4. **Patch panel.** All four are checked, and the skills light up row by row.
+4. **Patch panel.** The skills light up row by row and build the answer. Then the screen says that it goes to the desk.
 5. **Way home.** The light leaves through the patch panel. The camera follows the cable through a wall that is cut open like a drawing, and into a warm room.
 6. **Desk.** The laptop opens and shows the answer. The projects, the awards, the degree and the contact follow.
 7. **Terminal again.** The laptop ends on the same terminal as the start, with "say hello".
