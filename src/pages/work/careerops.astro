@@ -1,6 +1,7 @@
 ---
 import Links from '../../components/Links.astro';
 import Rows from '../../components/Rows.astro';
+import SystemDiagram from '../../components/SystemDiagram.astro';
 import { systemDesign, site } from '../../content';
 import Page from '../../layouts/Page.astro';
 const { path, label, title, description, lead, sections, links } = systemDesign;
@@ -10,10 +11,11 @@ const { path, label, title, description, lead, sections, links } = systemDesign;
     <p class="label">{label}</p>
     <h1>{title}</h1>
     <p class="lead">{lead}</p>
-    {sections.map(({ title, text = [], rows, decisions = [], flow }) => (
+    {sections.map(({ title, text = [], system, rows, decisions = [], flow }) => (
       <section>
         <h2>{title}</h2>
         {text.map((paragraph) => <p>{paragraph}</p>)}
+        {system && <SystemDiagram {...system} />}
         {rows && <Rows rows={rows} />}
         {decisions.map((decision) => <><h3>{decision.title}</h3><Rows rows={decision.rows} /></>)}
         {flow && <ol class="flow">{flow.map((step) => <li>{step.map(([name, note]) => <p><b>{name}</b> <span>{note}</span></p>)}</li>)}</ol>}

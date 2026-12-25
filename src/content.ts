@@ -423,21 +423,40 @@ export const stops: Stop[] = [
   },
 ];
 
-const decision = (title: string, problem: string, built: string, value: string): { title: string; rows: Row[] } => ({
+/** The drawing of a whole system: its parts, each with a name and notes, and the numbered steps through it. */
+export type SystemDrawing = {
+  alt: string;
+  nodes: Record<'web' | 'agent' | 'boards' | 'proxy' | 'rest' | 'oauth' | 'mcp' | 'services' | 'jobs' | 'resumes' | 'profile', string[]>;
+  groups: Record<'backend' | 'database', string>;
+  steps: string[];
+};
+export const diagramButton = { pause: 'Pause', play: 'Play' };
+
+type Decision = { title: string; rows: Row[] };
+const decision = (title: string, problem: string, solution: string, value: string): Decision => ({
   title,
-  rows: [['Problem', problem], ['Built', built], ['Value', value]],
+  rows: [['Problem', problem], ['Solution', solution], ['Value', value]],
 });
+type Section = {
+  title: string;
+  text?: string[];
+  system?: SystemDrawing;
+  rows?: Row[];
+  decisions?: Decision[];
+  /** Boxes from left to right. Boxes in one step stand together. */
+  flow?: [name: string, note: string][][];
+};
 
 /** The page behind the "System design" button at CareerOps. */
 export const systemDesign = {
   path: careeropsDesign,
   label: 'CareerOps, system design',
-  title: 'One backend for people and AI agents',
+  title: 'A job tracker for people and their AI agents',
   description: 'System design of CareerOps, a job tracker in .NET, PostgreSQL and React that people share with their AI agents: architecture, user profile, key decisions and trade-offs.',
-  lead: "CareerOps is a job tracker that people share with their AI agents. The app provides the workflow, and each user's profile decides how the agents search, score and write.",
+  lead: "The app provides the workflow. Each user's profile tells the agents how to search, score and write for that person.",
   sections: [
     {
-      title: 'Problem',
+      title: 'Why I built it',
       text: [
         "A job search soon means dozens of openings, each with its own status, deadlines and documents. A spreadsheet holds them, but it doesn't say what to do next.",
         'I wanted an app that shows what needs attention today and works with the AI agent a person already uses. The agent does the searching and drafting, and the user decides.',
@@ -445,22 +464,46 @@ export const systemDesign = {
     },
     {
       title: 'High-level design',
-      text: [
-        'One ASP.NET Core service holds the business logic, in Clean Architecture layers. Changes from the web app and from agents go through the same application services and validation, so each rule is written once.',
-        'The app calls no AI model itself. Agents bring their own, so there are no AI keys to protect and no model costs.',
-      ],
-      flow: [
-        [['Web app', 'React, REST API'], ['AI agents', 'OAuth 2.1, MCP']],
-        [['Reverse proxy', 'nginx, one entry point']],
-        [['Backend', '.NET 10, data filtered by user']],
-        [['PostgreSQL', 'Jobs, resumes, user profile']],
-      ],
+      text: ['This is one job search, from the first sign-in to a profile that knows a bit more than before.'],
+      system: {
+        alt: 'Diagram of the system. The web app and the AI agent reach the .NET backend through an nginx reverse proxy, and the backend stores its data in PostgreSQL. The numbered steps are listed below.',
+        nodes: {
+          web: ['Web app', 'React'],
+          agent: ['AI agent', 'Chosen by the user'],
+          boards: ['Job boards', 'Outside the app'],
+          proxy: ['nginx', 'Reverse proxy', 'Rate limits'],
+          rest: ['REST API', 'Browser'],
+          oauth: ['OAuth 2.1', 'Sign-in'],
+          mcp: ['MCP server', 'Three tools'],
+          services: ['Shared services', 'Validation', 'Scoring', 'Approvals', 'User filter'],
+          jobs: ['Jobs', 'Status, score'],
+          resumes: ['Resumes', 'PDF'],
+          profile: ['Profile', 'Facts, rules'],
+        },
+        groups: { backend: '.NET backend', database: 'PostgreSQL' },
+        steps: [
+          'The user signs in and approves an agent.',
+          "The agent reads the guides and the user's profile.",
+          'It searches job boards and rates what it finds.',
+          'The backend calculates each score and saves the jobs.',
+          'The user keeps or drops each job.',
+          'The agent drafts a resume for a job the user wants.',
+          'The user approves what the agent learned, and the next search uses it.',
+        ],
+      },
     },
     {
-      title: 'User profile',
+      title: 'How it adapts to each user',
       text: [
-        "I think of the app as an interface and the user's profile as its implementation. The guides that tell an agent how to search, score and write are the same for everyone. The profile holds one user's facts, preferences, writing rules and scoring criteria, and every agent reads the same one.",
-        "It has to keep up with the user. Facts change often, so an agent can update them at once. A preference is the user's call, so it needs their yes. The app shows an agent's change as a diff, and the last change can be undone.",
+        "I think of the app as an interface and the user's profile as its implementation. The guides that tell an agent how to search, score and write are the same for everyone. The profile holds one user's facts, preferences, writing rules and scoring criteria. Every agent reads the same one, so a user can switch agents without starting over.",
+      ],
+      decisions: [
+        decision(
+          'Update approval',
+          "Facts change often, but a preference is the user's call.",
+          "An agent's fact is saved at once and marked for review. A preference waits for the user's yes. Both are shown as a diff, and the last change can be undone.",
+          'The profile stays up to date, and the user only reads what changed.',
+        ),
       ],
       flow: [
         [['Agent', 'Learns something new']],
@@ -473,8 +516,20 @@ export const systemDesign = {
       title: 'Key decisions',
       decisions: [
         decision(
-          'Three tools for agents',
-          'One MCP tool per task came to 51 tools. An agent needed 17 to 19 calls for three test tasks.',
+          'One backend for people and agents',
+          'Rules written twice, once for the web app and once for agents, would soon differ.',
+          'One ASP.NET Core service in Clean Architecture layers. Changes from both sides go through the same application services and validation.',
+          'Each rule is written once.',
+        ),
+        decision(
+          'No AI inside the app',
+          "Calling a model from the app would mean AI keys to protect and a bill for each user's searches.",
+          'The app is the system of record. The user brings an agent and its model.',
+          'No model costs, and people keep the agent they know.',
+        ),
+        decision(
+          'Three MCP tools instead of 51',
+          'One tool per task came to 51 tools. An agent needed 17 to 19 calls for three test tasks.',
           'Three tools over one GraphQL schema. One explains, one reads and one makes changes.',
           'The same tasks took 13 calls.',
         ),
@@ -485,19 +540,25 @@ export const systemDesign = {
           'Every job is scored by the same rules, whichever agent found it.',
         ),
         decision(
-          'Sign-in for agents',
+          'OAuth sign-in for agents',
           "People had to copy a token into their agent, and ChatGPT and the Gemini app can't use one.",
-          "OAuth 2.1. Every request runs as the user who approved the agent. Integration tests act as a second user and try to reach the first user's data.",
+          "The user approves an agent in the browser, and every request runs as that user. Integration tests act as a second user and try to reach the first user's data.",
           'Nothing to copy, and an agent can be disconnected at any time.',
         ),
         decision(
-          'Rate limits',
+          'One entry point',
+          'The web app, the API and the MCP server would each need their own protection.',
+          "An nginx reverse proxy stands in front of all three. The API and the database can't be reached directly.",
+          'Floods are refused in one place, before they reach the app.',
+        ),
+        decision(
+          'A separate limit for each agent',
           'Keeping or dropping one job makes six API requests, so a strict limit would stop a person who works fast. An agent stuck in a loop has to be stopped.',
-          'The reverse proxy refuses floods before they reach the app. Behind it, the browser and each agent have their own limit.',
+          'The browser and each agent have their own request limit.',
           'A stuck agent only pauses itself, and the user keeps working.',
         ),
         decision(
-          'Repeated changes',
+          'Repeated changes are saved once',
           'In live tests, one agent sent some changes twice within seconds.',
           'An exact copy from that agent gets the first result back and is not saved again.',
           'No duplicate jobs, notes or follow-ups to clean up.',
@@ -508,14 +569,15 @@ export const systemDesign = {
       title: 'Trade-offs',
       rows: [
         ['Own OAuth server', 'A hosted one would have given people a second login. Mine means more security code to maintain, so I kept it to a single sign-in flow.'],
-        ['Small scope', "The app is invite-only. Email integration, a message broker and Kubernetes are left out, because they'd add work without helping anyone's job search."],
+        ['Open queries', 'Agents write their own read queries. That saves calls but lets them ask for too much, so queries have cost and size limits.'],
+        ['Left out on purpose', "The app is invite-only. Email integration, a message broker and Kubernetes would add work without helping anyone's job search."],
       ],
     },
     {
       title: 'Result',
-      text: ["CareerOps is live, and I use it for my own job search. I've tested it with ChatGPT, Claude, Gemini, Claude Code, Codex and OpenCode."],
+      text: ["I use CareerOps every day for my own job search, and some of my friends use it too. I've tested it with ChatGPT, Claude, Gemini, Claude Code, Codex and OpenCode."],
     },
-  ] as { title: string; text?: string[]; rows?: Row[]; decisions?: { title: string; rows: Row[] }[]; flow?: [name: string, note: string][][] }[],
+  ] as Section[],
   links: [{ text: 'Open CareerOps', href: careerops }, { text: 'Back to the portfolio', href: '/#careerops' }],
 };
 

@@ -9,7 +9,7 @@ const flat = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 /** Every text in the content file, except addresses and ids. */
 function words(value: unknown, key = ''): string[] {
-  if (typeof value === 'string') return ['href', 'id', 'parent', 'url', 'email'].includes(key) ? [] : [flat(value)];
+  if (typeof value === 'string') return ['href', 'id', 'parent', 'url', 'email', 'alt'].includes(key) ? [] : [flat(value)];
   if (value && typeof value === 'object') return Object.entries(value).flatMap(([k, v]) => words(v, Array.isArray(value) ? key : k));
   return [];
 }
@@ -66,6 +66,23 @@ test.describe('without JavaScript', () => {
     await page.getByRole('button', { name: 'Map' }).click();
     await expect(page.locator('#map')).toBeVisible();
   });
+});
+
+test('the system diagram plays, and its button stops it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(content.systemDesign.path);
+  const drawing = page.locator('.system svg.across');
+  const paused = () => drawing.evaluate((svg: SVGSVGElement) => svg.animationsPaused());
+  expect(await paused()).toBe(false);
+  await expect(drawing).toHaveAccessibleName(/^Diagram of the system/);
+  await expect(page.locator('.system li.on')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  expect(await paused()).toBe(true);
+  await page.getByRole('button', { name: 'Play' }).click();
+  expect(await paused()).toBe(false);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.system button')).toBeHidden();
+  await expect(page.locator('.system .now').first()).toBeHidden();
 });
 
 for (const id of ['experience', 'projects', 'skills', 'education', 'contact']) {

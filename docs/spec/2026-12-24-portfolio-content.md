@@ -257,7 +257,9 @@ Email, GitHub, LinkedIn and the resume file are the ones of the current site. Ea
 
 ## Detail pages
 
-A page exists only if it can show a problem, the options, the decision and the result. Otherwise the stop keeps its windows and the link is left out. Each page is at most 700 words with up to two diagrams, and its text is written with the owner in S6.
+A page exists only if it can show a problem, the options, the decision and the result. Otherwise the stop keeps its windows and the link is left out. A page is as long as its decisions need, and each decision shows its problem, solution and value. The text is written with the owner in S6.
+
+The system drawing on the CareerOps page is our own SVG, because Mermaid cannot play numbered steps along a route. Each step lights its route, its parts and its line in the list. A button pauses it, and with reduced motion it stands still. It has a second layout for phones.
 
 | Address | The decision it explains |
 |---|---|
