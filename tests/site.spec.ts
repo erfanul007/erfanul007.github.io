@@ -43,6 +43,21 @@ test.describe('without JavaScript', () => {
     expect(missing(words(notFound), await lost.text())).toEqual([]);
   });
 
+  test('the case study holds all its words and leads back to its stop', async ({ page }) => {
+    const { path, title, ...rest } = content.caseStudy;
+    await page.goto('/');
+    await page.locator('#careerops').getByRole('link', { name: 'Case study' }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.locator('h1')).toHaveText(title);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', content.site.url + path);
+    const text = flat(await page.locator('main').innerText());
+    const { description, ...shown } = rest;
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', description);
+    expect(words(shown).filter((w) => !text.includes(w))).toEqual([]);
+    await page.getByRole('link', { name: 'Back to the portfolio' }).click();
+    await expect(page.locator('#careerops')).toBeInViewport();
+  });
+
   test('the full lists, the windows and the map work', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
@@ -65,15 +80,15 @@ test('every link inside the page has a target, and a link to a full list opens i
   await page.goto('/');
   const dead = await page.locator('a[href^="#"]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!).filter((h) => !document.getElementById(h.slice(1))));
   expect(dead).toEqual([]);
-  await page.locator('#careerops').getByRole('link', { name: 'All projects' }).click();
+  await page.locator('#reonsight').getByRole('link', { name: 'All projects' }).click();
   await expect(page.locator('#all-projects')).toBeVisible();
   await expect(page.locator('#all-projects')).toBeInViewport();
 });
 
-for (const [width, height] of SIZES) {
-  test(`no text overlaps or leaves the window at ${width}x${height}`, async ({ page }) => {
+for (const path of ['/', content.caseStudy.path]) for (const [width, height] of SIZES) {
+  test(`no text overlaps or leaves the window on ${path} at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto('/');
+    await page.goto(path);
     await openAll(page);
     await page.evaluate(() => document.fonts.ready);
     const hits = await page.evaluate(() => {
@@ -97,6 +112,7 @@ for (const [width, height] of SIZES) {
     });
     expect(hits).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    if (path !== '/') return;
     // At each stop the header leaves the title free.
     const covered = await page.evaluate((ids) => ids.filter((id) => {
       const stop = document.getElementById(id)!;

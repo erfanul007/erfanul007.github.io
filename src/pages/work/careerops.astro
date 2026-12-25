@@ -1,0 +1,23 @@
+---
+import Links from '../../components/Links.astro';
+import Rows from '../../components/Rows.astro';
+import { caseStudy, site } from '../../content';
+import Page from '../../layouts/Page.astro';
+const { path, label, title, description, lead, sections, links } = caseStudy;
+---
+<Page title={`${title}, ${site.shortName}`} description={description} path={path}>
+  <main class="study">
+    <p class="label">{label}</p>
+    <h1>{title}</h1>
+    <p class="lead">{lead}</p>
+    {sections.map(({ title, text = [], rows, flow }) => (
+      <section>
+        <h2>{title}</h2>
+        {text.map((paragraph) => <p>{paragraph}</p>)}
+        {rows && <Rows rows={rows} />}
+        {flow && <ol class="flow">{flow.map(([name, note]) => <li><b>{name}</b> <span>{note}</span></li>)}</ol>}
+      </section>
+    ))}
+    <Links links={links} />
+  </main>
+</Page>

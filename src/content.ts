@@ -31,6 +31,7 @@ const linkedin = { text: 'LinkedIn', href: 'https://linkedin.com/in/erfanul007' 
 const emailMe = { text: 'Email me', href: `mailto:${email}` };
 const allProjects = { text: 'All projects', href: '#all-projects' };
 const careerops = 'https://careerops.erfanul.com';
+const careeropsStudy = '/work/careerops/';
 const reonsight = 'https://github.com/erfanul007/ReonSightAI';
 const expensexpert = 'https://expensexpert.erfanul.com';
 const litmusDemo = 'https://youtu.be/UBt5ZFu-RE4';
@@ -287,14 +288,14 @@ export const stops: Stop[] = [
       'Live, and I run my own job search on it. The agents prepare, and I decide where to apply.',
       tools.careerops,
     ),
-    links: [{ text: 'Open CareerOps', href: careerops }, allProjects],
+    links: [{ text: 'Open CareerOps', href: careerops }, { text: 'Case study', href: careeropsStudy }],
     windows: [
       detail(
         'AI agents',
         'What they can do in the app',
         'Agents need access to my data, within limits.',
-        'The system decides what each agent may read, and records every change under its name.',
-        'Works with Claude Code, Codex and OpenCode.',
+        "The system limits each agent to its user's data, and records which agent added or moved a job.",
+        'Works with ChatGPT, Claude, Gemini, Claude Code, Codex and OpenCode.',
       ),
       detail(
         'How it is built',
@@ -421,6 +422,65 @@ export const stops: Stop[] = [
     links: [emailMe, resume, github, linkedin],
   },
 ];
+
+/** The page behind the "Case study" button at CareerOps. */
+export const caseStudy = {
+  path: careeropsStudy,
+  label: 'CareerOps, case study',
+  title: 'Access control for AI agents',
+  description: 'How CareerOps lets AI agents work with a user\'s data through an MCP server, with OAuth 2.1 sign-in, data isolation and human approval.',
+  lead: 'CareerOps is a job tracker that people use together with their own AI agents. This page is about how I decided what those agents may do.',
+  sections: [
+    {
+      title: 'Problem',
+      text: [
+        'People connect an agent such as Claude, ChatGPT or Codex, and it searches for jobs, scores them and tailors resumes. To do that it has to read personal data and write to the same database as the user.',
+        "A prompt can tell an agent what to leave alone, but it can't enforce it. I wanted the limits in the backend.",
+      ],
+    },
+    {
+      title: 'Options',
+      rows: [
+        ['AI inside the app', 'CareerOps would hold API keys and call the models itself. The agents people already use do this well, so I dropped the idea.'],
+        ['One MCP tool per task', 'Easy to understand, but it came to 51 tools. An agent needed 17 to 19 calls for three test tasks.'],
+        ['Three MCP tools', 'They share one GraphQL schema. The same three tasks took 13 calls.'],
+      ],
+    },
+    {
+      title: 'Decision',
+      text: [
+        "I went with the three tools. One serves the instructions, one is read-only and one makes changes. Agents can write their own read queries, because I can't guess everything they'll need. For changes they get a fixed set of mutations, with the same validation as the web app.",
+      ],
+      flow: [
+        ['AI agent', 'Chosen by the user'],
+        ['Sign-in', 'OAuth 2.1'],
+        ['MCP server', 'guide, query, mutate'],
+        ['User filter', "Only this user's data"],
+        ['Database', 'PostgreSQL'],
+      ],
+    },
+    {
+      title: 'Access control',
+      rows: [
+        ['Sign-in', "At first people copied an access token into their agent. ChatGPT and the Gemini app can't use one, so I added OAuth 2.1. The user approves an agent in the browser and can disconnect it at any time."],
+        ['Data isolation', "Every request runs as the user who connected the agent, and the data layer filters by that user. Integration tests sign in as a second user, read everything the API offers and try to change the first user's records."],
+        ['Human approval', "Agents can archive a job but can't delete it. When an agent suggests new scoring rules, they wait until the user accepts them."],
+      ],
+    },
+    {
+      title: 'Trade-offs',
+      text: [
+        "Only agents on a list I keep can sign in, so a new one has to wait for a release or use a token. There's no read-only option either.",
+        'I run the OAuth server myself, because a hosted one would have given people a second login. It means more security code to maintain, and I kept it to a single sign-in flow.',
+      ],
+    },
+    {
+      title: 'Result',
+      text: ["CareerOps is live, and I use it for my own job search. I've tested the sign-in with ChatGPT, Claude, Gemini, Claude Code, Codex, OpenCode and Antigravity."],
+    },
+  ] as { title: string; text?: string[]; rows?: Row[]; flow?: [name: string, note: string][] }[],
+  links: [{ text: 'Open CareerOps', href: careerops }, { text: 'Back to the portfolio', href: '/#careerops' }],
+};
 
 /** The words around the story itself. */
 export const story = {
