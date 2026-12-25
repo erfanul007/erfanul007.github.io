@@ -127,6 +127,10 @@ summary::-webkit-details-marker { display: none }
 .system .group { fill: var(--glass) }
 .system .node { fill: var(--surface) }
 .system .part { fill: #1f2427; stroke: none }
+.system .empty { fill: var(--surface); stroke: #3a4246 }
+.system .full { fill: #7b8589; stroke: none }
+.system .kept { fill: #3f474b; stroke: none }
+.system .frame { stroke: #7b8589; stroke-dasharray: 4 3 }
 .system .way { stroke: #4a5357 }
 .system marker path { stroke: #7b8589 }
 .system .icon { stroke: var(--soft) }
@@ -137,7 +141,9 @@ summary::-webkit-details-marker { display: none }
 .system .down .name { font-size: 15px }
 .system .number { fill: var(--ground); stroke: var(--hot) }
 .system text.digit { fill: var(--ink); font-weight: 600; text-anchor: middle }
-.system .now :is(path, rect) { stroke: var(--hot); stroke-width: 1.5 }
+.system .now :is(path, .lit, .frame) { stroke: var(--hot); stroke-width: 1.5 }
+.system .hot { fill: var(--hot); stroke: none }
+.system .now .cross { stroke-width: 2.5 }
 .system .now circle { fill: var(--hot) }
 .system .now .ring { fill: none; stroke: var(--hot); stroke-width: 3 }
 .system :is(.across, .down) { position: relative }

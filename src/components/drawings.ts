@@ -1,15 +1,22 @@
 // Where the parts of each system drawing stand. The words are in content.ts, under the same names.
 
 export type Box = [x: number, y: number, width: number, height: number];
+/** A shape inside a part: a place that is empty or full, the share of a bar that is kept free, a frame, a cross or a letter. */
+export type Mark = { as: 'empty' | 'full' | 'kept' | 'hot' | 'frame' | 'cross' | 'letter'; at: Box };
+/** A path, the middle of its number, and the marks that show only in its step. */
+type Route = { path: string; number: [x: number, y: number]; marks?: Mark[] };
 type Layout = {
   name: 'across' | 'down';
   size: [width: number, height: number];
   boxes: Record<string, Box>;
   groups: Record<string, Box>;
+  /** Parts whose notes stand in boxes of their own, one below the other or side by side. The rest list them in a line. */
+  inside?: Record<string, 'down' | 'along' | 'none'>;
+  marks?: Mark[];
   /** Where a group's name starts, clear of the routes. */
   labelAt: number;
-  /** One path for each step, and the middle of its number. */
-  routes: { path: string; number: [x: number, y: number] }[];
+  /** One for each step. */
+  routes: Route[];
 };
 export type Drawing = {
   /** Across the page, and down a phone. */
@@ -21,6 +28,7 @@ export type Drawing = {
 
 const browser = 'M1 2h12v10H1zM1 5h12';
 const spark = 'M7 1l1.6 4.4L13 7 8.6 8.6 7 13 5.4 8.6 1 7l4.4-1.6z';
+const lock = 'M3 6h8v7H3zM5 6V4a2 2 0 0 1 4 0v2';
 const magnifier = 'M6 1a5 5 0 1 0 0 10A5 5 0 1 0 6 1M9.6 9.6L13 13';
 const shield = 'M7 1l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V3z';
 
@@ -36,6 +44,7 @@ const careerops: Drawing = {
       jobs: [602, 36, 92, 56], resumes: [602, 140, 92, 56], profile: [602, 244, 92, 56],
     },
     groups: { backend: [296, 1, 274, 312], database: [592, 1, 111, 312] },
+    inside: { proxy: 'down', services: 'down' },
     labelAt: 12,
     routes: [
       { path: 'M130 64H214V168H308', number: [12, 18] },
@@ -80,57 +89,115 @@ const careerops: Drawing = {
   icons: { web: browser, agent: spark, boards: magnifier, proxy: shield },
 };
 
+/** Twelve invoices in three rows. */
+const tiles = (left: number, top: number, width: number, height: number, gap: number): Box[] =>
+  Array.from({ length: 12 }, (_, i) => [left + (i % 4) * (width + gap), top + Math.floor(i / 4) * (height + gap), width, height]);
+const stretch = ([x, y, width, height]: Box, from: number, to: number): Box => [x + width * from, y, width * (to - from), height];
+
+type Places = { queue: Box[]; results: Box[]; memoryA: Box; memoryB: Box; progress: Box; letter: Box; transaction: Box; busy: Box; chosen: Box; crash: Box };
+/** One run of twelve invoices, step by step. Those neither waiting nor saved are with a worker. */
+const run = ({ queue, results, memoryA, memoryB, progress, letter, transaction, busy, chosen, crash }: Places) => {
+  const state = (waiting: number, saved: number, a: [used: number, kept: number], b: [used: number, kept: number]): Mark[] => [
+    ...queue.map((at, i): Mark => ({ as: i < waiting ? 'full' : 'empty', at })),
+    ...results.map((at, i): Mark => ({ as: i < saved ? 'full' : 'empty', at })),
+    ...([[memoryA, a], [memoryB, b]] as const).flatMap(([bar, [used, kept]]): Mark[] => [
+      { as: 'empty', at: bar },
+      { as: 'full', at: stretch(bar, 0, used) },
+      { as: 'kept', at: stretch(bar, used, used + kept) },
+    ]),
+    { as: 'empty', at: progress },
+    { as: 'full', at: stretch(progress, 0, saved / 12) },
+    { as: 'empty', at: letter },
+  ];
+  const idle: [number, number] = [0.12, 0];
+  const early: [number, number] = [0.3, 0.45];
+  const late: [number, number] = [0.6, 0.15];
+  return {
+    still: [...state(3, 7, early, late), { as: 'frame', at: transaction }] as Mark[],
+    steps: [
+      state(0, 0, idle, idle),
+      [...state(12, 0, idle, idle), ...queue.map((at): Mark => ({ as: 'hot', at }))],
+      [...state(10, 0, [0.12, 0], early), { as: 'hot', at: queue[10] }, { as: 'hot', at: stretch(memoryA, 0.12, 0.75) }],
+      [...state(6, 4, early, early), { as: 'cross', at: busy }, { as: 'frame', at: chosen }],
+      [...state(3, 7, early, late), { as: 'hot', at: results[7] }],
+      [...state(2, 8, late, [0, 0]), { as: 'hot', at: queue[2] }, { as: 'cross', at: crash }],
+      [...state(0, 12, idle, idle), { as: 'hot', at: progress }, { as: 'letter', at: letter }, { as: 'frame', at: transaction }],
+    ] as Mark[][],
+  };
+};
+const across = run({
+  queue: tiles(298, 92, 22, 28, 5), results: tiles(372, 328, 17, 13, 5),
+  memoryA: [462, 90, 90, 9], memoryB: [462, 176, 90, 9],
+  progress: [266, 344, 86, 9], letter: [184, 334, 36, 26], transaction: [148, 296, 215, 92],
+  busy: [682, 84, 8, 8], chosen: [614, 113, 81, 34], crash: [540, 132, 10, 10],
+});
+const down = run({
+  queue: tiles(11, 151, 26, 17, 4), results: tiles(218, 437, 17, 7, 3),
+  memoryA: [190, 134, 119, 9], memoryB: [190, 198, 119, 9],
+  progress: [122, 446, 76, 9], letter: [48, 439, 30, 21], transaction: [14, 409, 194, 62],
+  busy: [89, 281, 7, 7], chosen: [101, 285, 85, 24], crash: [298, 172, 10, 10],
+});
+
 const invoices: Drawing = {
-  layouts: [{
-    name: 'across',
-    size: [704, 314],
-    boxes: {
-      web: [1, 36, 129, 56], api: [184, 36, 129, 56], temporal: [367, 36, 129, 56],
-      models: [1, 140, 129, 56], gateway: [184, 140, 129, 56], worker: [367, 140, 129, 56],
-      services: [1, 244, 129, 56], broker: [184, 244, 129, 56], relay: [367, 244, 129, 56],
-      first: [562, 36, 131, 56], second: [562, 140, 131, 56], third: [562, 244, 131, 56],
+  layouts: [
+    {
+      name: 'across',
+      size: [704, 406],
+      boxes: {
+        web: [1, 88, 96, 56], api: [132, 36, 120, 160], temporal: [288, 36, 124, 160],
+        workerA: [452, 36, 110, 74], workerB: [452, 122, 110, 74], gateway: [606, 36, 97, 160],
+        customerA: [144, 268, 330, 124], customerB: [486, 268, 205, 124],
+        relay: [1, 268, 96, 56], broker: [1, 348, 96, 56],
+      },
+      groups: { workers: [441, 1, 132, 206], database: [132, 236, 571, 168] },
+      inside: { api: 'down', gateway: 'down', customerA: 'along', customerB: 'along' },
+      marks: across.still,
+      labelAt: 12,
+      routes: [
+        { path: 'M97 116H236V268', number: [114, 96] },
+        { path: 'M252 116H288', number: [270, 96] },
+        { path: 'M412 73H452', number: [426, 53] },
+        { path: 'M562 159H606', number: [590, 139] },
+        { path: 'M507 196V222H420V268', number: [464, 222] },
+        { path: 'M452 159H412', number: [426, 179] },
+        { path: 'M144 296H49V348', number: [115, 276] },
+      ].map((route, i) => ({ ...route, marks: across.steps[i] }) as Route),
     },
-    groups: { database: [551, 1, 152, 312] },
-    labelAt: 12,
-    routes: [
-      { path: 'M130 64H184', number: [157, 44] },
-      { path: 'M313 64H367', number: [340, 44] },
-      { path: 'M431 92V140', number: [451, 116] },
-      { path: 'M367 168H130', number: [340, 148] },
-      { path: 'M496 168H520V54H562', number: [500, 122] },
-      { path: 'M562 76H538V272H130', number: [518, 252] },
-    ],
-  }, {
-    name: 'down',
-    size: [320, 600],
-    boxes: {
-      web: [1, 1, 130, 54], api: [189, 1, 130, 54],
-      models: [1, 103, 130, 54], temporal: [189, 103, 130, 54],
-      gateway: [1, 205, 130, 54], worker: [189, 205, 130, 54],
-      first: [10, 329, 95, 54], second: [112, 329, 96, 54], third: [215, 329, 95, 54],
-      relay: [1, 443, 130, 54], broker: [189, 443, 130, 54],
-      services: [189, 545, 130, 54],
+    {
+      name: 'down',
+      size: [320, 610],
+      boxes: {
+        web: [1, 1, 80, 64], api: [114, 1, 205, 64],
+        temporal: [1, 99, 140, 120], workerA: [180, 99, 139, 56], workerB: [180, 163, 139, 56],
+        gateway: [1, 253, 284, 64],
+        customerA: [10, 381, 300, 94], customerB: [110, 483, 200, 34],
+        relay: [1, 555, 130, 54], broker: [189, 555, 130, 54],
+      },
+      groups: { database: [1, 349, 318, 178] },
+      inside: { workerA: 'none', workerB: 'none', gateway: 'along', customerA: 'along', customerB: 'none' },
+      marks: down.still,
+      labelAt: 12,
+      routes: [
+        { path: 'M81 33H114', number: [97, 33] },
+        { path: 'M216 65V82H71V99', number: [146, 82] },
+        { path: 'M141 127H180', number: [160, 127] },
+        { path: 'M250 219V236H143V253', number: [196, 236] },
+        { path: 'M302 219V381', number: [302, 333] },
+        { path: 'M180 191H141', number: [160, 191] },
+        { path: 'M57 475V582H189', number: [57, 541] },
+      ].map((route, i) => ({ ...route, marks: down.steps[i] }) as Route),
     },
-    groups: { database: [1, 297, 318, 98] },
-    labelAt: 70,
-    routes: [
-      { path: 'M131 28H189', number: [160, 28] },
-      { path: 'M254 55V103', number: [254, 79] },
-      { path: 'M254 157V205', number: [254, 181] },
-      { path: 'M189 232H66V157', number: [160, 232] },
-      { path: 'M254 259V278H57V329', number: [160, 278] },
-      { path: 'M57 383V470H254V545', number: [57, 419] },
-    ],
-  }],
-  lit: [
-    ['web', 'api'],
-    ['api', 'temporal'],
-    ['temporal', 'worker'],
-    ['worker', 'gateway', 'models'],
-    ['worker', 'first'],
-    ['first', 'relay', 'broker', 'services'],
   ],
-  icons: { web: browser, api: shield, models: spark },
+  lit: [
+    ['web', 'api', 'customerA'],
+    ['api', 'temporal'],
+    ['temporal', 'workerA'],
+    ['workerB', 'gateway'],
+    ['workerB', 'customerA'],
+    ['workerB', 'temporal'],
+    ['customerA', 'relay', 'broker'],
+  ],
+  icons: { customerB: lock },
 };
 
 export const drawings = { careerops, invoices };

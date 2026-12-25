@@ -1,0 +1,12 @@
+---
+import type { Mark } from './drawings';
+type Props = Mark;
+const { as, at: [x, y, width, height] } = Astro.props;
+const paths = {
+  cross: `M${x} ${y}l${width} ${height}M${x + width} ${y}l${-width} ${height}`,
+  letter: `M${x} ${y}h${width}v${height}h${-width}zl${width / 2} ${height * 0.6}l${width / 2} ${-height * 0.6}`,
+};
+---
+{as === 'cross' || as === 'letter'
+  ? <path class={as} d={paths[as]} />
+  : <rect class={as} x={x} y={y} width={width} height={height} rx={as === 'frame' ? 7 : 2} />}
