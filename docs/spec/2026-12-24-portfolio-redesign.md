@@ -174,7 +174,7 @@ A dot screen of 128 by 64 dots in the rack's top 5 units. It leaves its seat whe
 - Capitals only, 21 letters a line at most.
 - From top to bottom: one or two lines of words, one picture, five bars that fill as the systems are checked, and one bottom line that says which of the five this is, for example "1 OF 5 - DENTAL".
 - At a system the top line is the question the stop answers.
-- During a heavy move it says what it does in two lines with a bar, for example "PULLING OUT / THE DRIVES". Every way out has one way back: pulling out and pushing in, lifting off and putting back, picking up and putting back, opening and closing.
+- During a heavy move it says what it does in two lines with a bar, for example "LIFTING OFF / THE LID". Every way out has one way back: pulling out and pushing in, lifting off and putting back, picking up and putting back, opening and closing.
 - Dots change one by one over a moment, so a new picture settles and never flashes.
 - It swings with the scroll, tips slightly towards the mouse and leans against the weight when it carries something.
 - It is a picture to a screen reader. Every fact on it is also in the page text, so nothing is lost where the screen is too small to read. On a small phone it shows the same words and pictures at 120 pixels wide.

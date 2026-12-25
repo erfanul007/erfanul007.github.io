@@ -127,7 +127,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The camera moves to the rack's front. One event, drawn as a letter, enters the switch. A copy leaves on one cord to email, and another copy leaves on a second cord to notifications. The sender does it once. The orange pointer checks the switch.
 
-**Screen.** WHO NEEDS TO KNOW? One event, two listeners. 2026 SDS MANAGER.
+**Screen.** WHO NEEDS TO KNOW? One letter goes in, and copies go to EMAIL and NOTICE. 4 OF 5 - SAFETY.
 
 **Pointers.** Sending one event, Sending the email, Sending the notification. Orange: Erfanul, then Checked.
 
@@ -137,7 +137,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The lead pulls four drives out of the server's front, one for each customer. An invoice lands on each drive. Helpers read it, find the law and write the reason. Invoices keep landing, two on each drive. One of the eight turns red and the others green. The screen shows a verdict and a line for its reason. Every invoice goes into its own customer's drive and into no other. The orange pointer checks the drives and the lead pushes them in.
 
-**Screen.** IS THIS INVOICE OK? Invoices, each OK or NO. 2026 INFINITIBIT. During the moves: PULLING OUT and PUSHING IN / THE DRIVES.
+**Screen.** IS THIS INVOICE OK? Invoices, each OK or NO. 5 OF 5 - INVOICES. While the drives come out: 5 OF 5 - INVOICES / PULLING OUT DRIVES. While they go back: 5 OF 5 - DONE / PUSHING THEM IN.
 
 **Pointers.** Reading, Finding the law, Writing the reason, Giving the verdict. Orange: Erfanul, then Checked.
 
