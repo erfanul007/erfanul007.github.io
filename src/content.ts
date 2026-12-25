@@ -97,17 +97,17 @@ export const stops: Stop[] = [
     ),
     windows: [
       detail(
-        'Patient records',
-        'Deciding who sees which record',
+        'Access control',
+        'Deciding who sees which patient record',
         'Some users could open patient records they had no right to see.',
-        'Built central policy-based access control (PBAC) across the APIs.',
+        'Built central policy-based access control (PBAC) across the APIs, under HIPAA requirements.',
         'That closed the gap, and access is decided in one place.',
       ),
       detail(
-        'Migration',
+        'Legacy migration',
         'From VB.NET to .NET 6',
         'The platform ran on .NET 3.5, which came out in 2007.',
-        'Worked on the move to C# and .NET 6, and split services into layers (onion architecture).',
+        'Worked on the move to C# and .NET 6, and split services into layers (onion architecture). Also worked on moving secrets to Azure Key Vault and replacing the old authentication.',
         'The move prepared the platform for Azure.',
       ),
     ],
@@ -173,7 +173,7 @@ export const stops: Stop[] = [
         'Long conversations stay within the limit, and answers get a quality score.',
       ),
       detail(
-        'Documents',
+        'Data pipeline',
         'Filling the knowledge graph',
         'The source material was 3 TB of PDFs, Office files and images.',
         'Built a pipeline around Docling that turns them into text with metadata. It records every finished file, so after a restart it continues with the rest.',

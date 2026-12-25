@@ -61,7 +61,7 @@ export const assistant: Chapter = {
   points: {
     'Tax platform': { spot: 'graphicsContacts', time: [0.75, 1.65] },
     'Answer quality': { spot: 'graphicsMemory', time: [2.4, 4] },
-    Documents: { spot: 'graphicsContacts', time: [2.4, 4] },
+    'Data pipeline': { spot: 'graphicsContacts', time: [2.4, 4] },
   },
   screen(screen, _time, seconds) {
     screen.system('HOW LONG TO ANSWER?', 2, HEADING);

@@ -276,8 +276,8 @@ test('the helpers come out of the light, get their names at work and go home aga
 test('a window opens from a part, closes three ways and gives the focus back', async ({ page }) => {
   await page.goto('/#dental');
   await page.waitForSelector('.running');
-  const button = page.locator('summary', { hasText: 'Migration' });
-  const dialog = page.getByRole('dialog', { name: 'Migration' });
+  const button = page.locator('summary', { hasText: 'Legacy migration' });
+  const dialog = page.getByRole('dialog', { name: 'Legacy migration' });
   const closes = [
     () => dialog.getByRole('button', { name: words.close }).click(),
     () => page.keyboard.press('Escape'),

@@ -42,8 +42,8 @@ export const dental: Chapter = {
     { time: back, holds: 'card', says: PUTTING_BACK },
   ],
   points: {
-    'Patient records': { spot: 'cardPorts', time: [1.2, 3] },
-    Migration: { spot: 'cardEdge', time: [1.2, 3] },
+    'Access control': { spot: 'cardPorts', time: [1.2, 3] },
+    'Legacy migration': { spot: 'cardEdge', time: [1.2, 3] },
   },
   screen(screen, time) {
     screen.system('WHO MAY COME IN?', 0, HEADING);
