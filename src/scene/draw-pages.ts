@@ -14,7 +14,6 @@ const { width: WIDTH, height: HEIGHT } = PAGE;
 type Context = CanvasRenderingContext2D;
 type Colors = Record<'ground' | 'ink' | 'soft' | 'hot' | 'up', string>;
 
-
 export const loadPictures = () => Object.entries(PICTURES).map(([name, src]) => ({ name: name as keyof typeof PICTURES, image: Object.assign(new Image(), { src }) }));
 
 /** Draws every page, and hands over each one as it is ready. A picture that does not load is left out. */
@@ -25,8 +24,8 @@ export async function drawPages(pictures: ReturnType<typeof loadPictures>, ready
     await image.decode();
     if (name === 'expensexpert') return ready(name, copy(image));
     ready(name, browser(name === 'careerops' ? 1 : 2, (g) => {
-      // The last row of a short picture goes on to the end of the page.
-      g.drawImage(image, 0, image.height - 1, image.width, 1, 0, HEADER, WIDTH, HEIGHT - HEADER);
+      // Below a short picture the ground of its page goes on. The bottom left corner shows nothing else.
+      g.drawImage(image, 0, image.height - 1, 1, 1, 0, HEADER, WIDTH, HEIGHT - HEADER);
       g.drawImage(image, 0, HEADER, WIDTH, (WIDTH / image.width) * image.height);
     }));
   }));
