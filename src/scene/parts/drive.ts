@@ -11,7 +11,7 @@ export const DRIVE_LIGHT: Vec3 = [3, 1.9, 0.12];
 export function drive(m: Mesh) {
   m.box([0, 0, -7.6], [10.16, 2.4, 13.6], 'steel');
   m.box([0, 2.4, -7.6], [8.6, 0.03, 11.6], 'bright', { round: 0.5 });
-  for (const side of [-1, 1]) for (const z of [-2.3, -7.6, -12.9]) m.screw([side * 3.85, 2.43, z], 0.22);
+  for (const side of [-1, 1]) for (const z of [-2.3, -7.6, -12.9]) m.screw([side * 3.85, DRIVE_TOP, z], 0.22);
   carrierFront(m);
   m.light(DRIVE_LIGHT, 0.3);
 }

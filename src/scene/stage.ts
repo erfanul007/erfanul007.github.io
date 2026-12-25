@@ -9,7 +9,7 @@ import { FAN_AXIS } from './parts/fan';
 import { BOARD_LIGHT, memorySlot, SOCKET } from './parts/mainboard';
 import type { PartName } from './parts';
 import type { NAMED_CHIPS } from './parts/graphics-card';
-import type { Message } from './parts/patch';
+import type { Letter } from './parts/patch';
 import { SLOT } from './parts/units';
 import type { Item, Model } from './renderer';
 import { graphicsCardOut, placeGraphicsCard } from './subjects/graphics-card';
@@ -25,8 +25,8 @@ export type SpotName =
   | 'card' | 'cardLight' | 'cardCooler' | 'cardPorts' | 'cardEdge'
   | 'boardLight' | 'coolerEdge' | 'processorBack' | `core${number}` | `document${number}`
   | 'graphicsCoverEdge' | 'graphicsMemory' | 'graphicsContacts' | 'graphicsLight' | 'graphWalk' | `chip${keyof typeof NAMED_CHIPS}`
-  | 'switchLight' | 'belowSwitchLeft' | 'belowSwitchRight' | `${Message}Letter`
-  | 'driveLight' | `drive${number}` | `invoice${number}` | 'belowDrivesLeft' | 'belowDrivesMiddle' | 'belowDrivesRight'
+  | 'switchLight' | 'belowSwitchLeft' | 'belowSwitchRight' | `${Letter}Letter`
+  | 'driveLight' | `customerDrive${number}` | `invoice${number}` | 'belowDrivesLeft' | 'belowDrivesMiddle' | 'belowDrivesRight'
   | 'panelFront'
   | `screw${number}` | `group${number}`;
 export type Spots = Partial<Record<SpotName, Vec3>>;

@@ -15,9 +15,9 @@ const CORDS: [panel: number, onSwitch: number, color: Material][] = [
   [9, 10, 'bright'], [11, 11, 'plastic'], [12, 12, 'copper'], [14, 13, 'bright'], [15, 15, 'copper'], [6, 6, 'plastic'], [10, 9, 'bright'],
 ];
 
-/** The cords that carry messages at the safety stop. */
-const MESSAGE_CORDS = { event: 3, email: 0, notice: 8 };
-export type Message = keyof typeof MESSAGE_CORDS;
+/** The cords that carry letters at the safety stop. */
+const LETTER_CORDS = { event: 3, email: 0, notice: 8 };
+export type Letter = keyof typeof LETTER_CORDS;
 
 /** The switch's own status light, beside its last port. */
 export const SWITCH_LIGHT: Vec3 = [21.3, SWITCH.port, 33.3];
@@ -50,7 +50,7 @@ function cordAt(k: number, t: number): Vec3 {
   const sag = 4 * t * (1 - t);
   return [mix(portX(panel), portX(onSwitch), ease(t)) + sag * 0.5 * (k % 2 ? 1 : -1), mix(PANEL.port, SWITCH.port, t) - sag * 0.9, 33.5 + sag * (2 + (k % 3) * 0.4)];
 }
-export const messageCordAt = (message: Message, t: number) => cordAt(MESSAGE_CORDS[message], t);
+export const letterCordAt = (letter: Letter, t: number) => cordAt(LETTER_CORDS[letter], t);
 
 /** One short cord from the panel to the switch. */
 function cord(m: Mesh, k: number) {
@@ -59,15 +59,15 @@ function cord(m: Mesh, k: number) {
   for (const [x, y] of [[portX(panel), PANEL.port], [portX(onSwitch), SWITCH.port]]) m.box([x, y - 0.55, 33.8], [1.1, 0.95, 0.8], color === 'plastic' ? 'bright' : color, { gap: 1 });
 }
 
-export const eventCord = (m: Mesh) => cord(m, MESSAGE_CORDS.event);
-export const emailCord = (m: Mesh) => cord(m, MESSAGE_CORDS.email);
-export const noticeCord = (m: Mesh) => cord(m, MESSAGE_CORDS.notice);
+export const eventCord = (m: Mesh) => cord(m, LETTER_CORDS.event);
+export const emailCord = (m: Mesh) => cord(m, LETTER_CORDS.email);
+export const noticeCord = (m: Mesh) => cord(m, LETTER_CORDS.notice);
 /** All the other cords. */
 export function patchCords(m: Mesh) {
-  CORDS.forEach((_, k) => Object.values(MESSAGE_CORDS).includes(k) || cord(m, k));
+  CORDS.forEach((_, k) => Object.values(LETTER_CORDS).includes(k) || cord(m, k));
 }
 
-/** A message in its envelope. Not hardware: the animation moves it. */
+/** An event or a copy of it, drawn as a letter. Not hardware: the animation moves it. */
 export function letter(m: Mesh) {
   m.box([0, -0.7, 0], [2.1, 1.4, 0.1], 'paper');
   for (const side of [-1, 1]) m.line([side, 0.65, 0.07], [0, -0.1, 0.07], { facing: [0, 0, 1], kind: LINE.printed });

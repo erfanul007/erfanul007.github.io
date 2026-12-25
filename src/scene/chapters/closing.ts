@@ -9,7 +9,7 @@ export const CLOSING = {
 } as const;
 const { lid, tighten, push } = CLOSING;
 
-/** Closes the server after its last stop. It has no text and no place on the map. */
+/** Closes the server after the last stop inside it. It has no text and no place on the map. */
 export const closing: Chapter = {
   id: 'closing',
   length: 2.9,

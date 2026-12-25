@@ -54,7 +54,7 @@ const CHARACTERS: Record<Task['kind'], { icon: string; pose: (done: number) => P
   /** Lifts once and comes down like a stamp. */
   decide: {
     icon: '<path d="M3.4 1.4h3.2L6 5.2h2.4v1.6H1.6V5.2H4zM1.6 8.8h6.8"/>',
-    pose: (done) => ({ turn: 0, lift: done < 0.3 ? Math.sin((done / 0.3) * Math.PI) * 9 : 0 }),
+    pose: (done) => ({ turn: 0, lift: done < 0.15 ? Math.sin((done / 0.15) * Math.PI) * 9 : 0 }),
   },
 };
 const CHECK = '<path class="tick" pathLength="1" d="M1.6 5.4l2.4 2.4 4.6-5.4"/>';

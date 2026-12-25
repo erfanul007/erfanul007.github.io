@@ -169,7 +169,7 @@ Two kinds of things run on a clock instead. None of them moves text or changes t
 
 ## The screen
 
-A dot screen of 128 by 64 dots in the rack's top 5 units. It leaves its seat when the story starts, hangs in the corner on its lead for the five systems, and returns before Skills. It does not come to the desk. Clicking it opens All my jobs, and on a laptop a line under it says so.
+A dot screen of 128 by 64 dots in the rack's top 5 units. It leaves its seat when the story starts, hangs in the corner on its lead for the five systems, and returns when Skills begins. It does not come to the desk. Clicking it opens All my jobs, and on a laptop a line under it says so.
 
 - Capitals only, 21 letters a line at most.
 - From top to bottom: one or two lines of words, one picture, five bars that fill as the systems are checked, and one bottom line that says which of the five this is, for example "1 OF 5 - DENTAL".

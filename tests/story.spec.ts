@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { stops, story as words } from '../src/content';
 import { HELPERS } from '../src/scene/chapters/chapter';
 import { LABELS } from '../src/scene/chapters/experience';
-import { invoiceAt } from '../src/scene/chapters/invoices';
+import { invoiceAt, ROUND } from '../src/scene/chapters/invoices';
 import { sentAt } from '../src/scene/chapters/safety';
 import type { Story } from '../src/scene/story';
 import { setStage } from '../src/scene/stage';
@@ -459,15 +459,17 @@ test('four helpers read documents, and all wait while the AI service is down', (
 });
 
 test('no copy of an event leaves before the event is in the switch', () => {
-  for (let seconds = 0; seconds < 14; seconds += 0.05) {
-    if (sentAt('email', seconds) + sentAt('notice', seconds) > 0) expect(sentAt('event', seconds)).toBe(1);
+  const seconds = Array.from({ length: 280 }, (_, i) => i / 20);
+  for (const copy of ['email', 'notice'] as const) {
+    const sent = seconds.filter((second) => sentAt(copy, second) > 0);
+    expect(sent.some((second) => sentAt(copy, second) === 1)).toBe(true);
+    expect(sent.filter((second) => sentAt('event', second) < 1)).toEqual([]);
   }
 });
 
 test('all four helpers check invoices, and one of the eight invoices is refused', () => {
   const verdicts = new Map<string, boolean>();
-  const round = 2 * 4 * 2.6;
-  for (let seconds = 0; seconds < round; seconds += 0.1) {
+  for (let seconds = 0; seconds < ROUND; seconds += 0.1) {
     expect(new Set(HELPERS.map((customer) => invoiceAt(customer, seconds).step)).size).toBe(4);
     for (const customer of HELPERS) {
       const { verdict, refused } = invoiceAt(customer, seconds);
@@ -517,5 +519,5 @@ test('the line around the map button grows with the story, and the open map show
   await expect(page.locator('#map a').nth(now)).toHaveAttribute('aria-current', 'location');
   await goTo(1);
   await expect.poll(ring).toBe(1);
-  expect(new Set(await passed())).toEqual(new Set([1]));
+  await expect.poll(async () => new Set(await passed())).toEqual(new Set([1]));
 });

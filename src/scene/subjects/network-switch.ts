@@ -1,7 +1,7 @@
 import { checkedAt } from '../chapters/check';
-import { messagesThere, SAFETY, sentAt } from '../chapters/safety';
+import { lettersThere, SAFETY, sentAt } from '../chapters/safety';
 import { bump, ease, type Vec3 } from '../math';
-import { messageCordAt, SWITCH_LIGHT, type Message } from '../parts/patch';
+import { letterCordAt, SWITCH_LIGHT, type Letter } from '../parts/patch';
 import { SLOT } from '../parts/units';
 import type { Spots, Style, Subject } from '../stage';
 
@@ -15,20 +15,20 @@ export function placeNetwork({ add, spots }: Pick<Subject, 'add' | 'spots'>, sty
   add('patchCords', [0, 0, z], style);
   add('networkSwitch', [0, 0, z], { ...style, checked: checkedAt(safety, SAFETY.clicks) });
 
-  const there = messagesThere(safety);
+  const there = lettersThere(safety);
   // The event goes down into the switch, and the copies come up from it.
-  const message = (name: Message, down: boolean) => {
+  const place = (name: Letter, down: boolean) => {
     const sent = sentAt(name, seconds);
-    const [x, y, depth] = inRack(messageCordAt(name, down ? ease(sent) : 1 - ease(sent)));
+    const [x, y, depth] = inRack(letterCordAt(name, down ? ease(sent) : 1 - ease(sent)));
     const at: Vec3 = [x, y, depth + 1.2];
     const size = there * bump(sent, 0, 0.12, 0.88, 1);
     add(`${name}Cord`, [0, 0, z], { ...style, glow: 0.7 * size });
     if (size > 0) add('letter', at, { scale: 1.3 * size, glow: 0.35 }, `${name}Letter`);
     spots[`${name}Letter`] = at;
   };
-  message('event', true);
-  message('email', false);
-  message('notice', false);
+  place('event', true);
+  place('email', false);
+  place('notice', false);
 
   Object.assign(spots, {
     switchLight: inRack(SWITCH_LIGHT),

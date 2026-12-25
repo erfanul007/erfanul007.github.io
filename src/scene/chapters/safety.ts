@@ -1,5 +1,5 @@
 import { bump, clamp } from '../math';
-import type { Message } from '../parts/patch';
+import type { Letter } from '../parts/patch';
 import type { Chapter, Pointer } from './chapter';
 import { check } from './check';
 
@@ -14,17 +14,17 @@ const { work, clicks } = SAFETY;
 
 /** Seconds from one event to the next. */
 const ROUND = 7;
-/** Shares of a round in which each message is on its cord. The two copies leave once the event is in. */
-const ON_THE_WAY: Record<Message, readonly [number, number]> = { event: [0.05, 0.42], email: [0.46, 0.83], notice: [0.5, 0.87] };
+/** Shares of a round in which each letter is on its cord. The two copies leave once the event is in. */
+const ON_THE_WAY: Record<Letter, readonly [number, number]> = { event: [0.05, 0.42], email: [0.46, 0.83], notice: [0.5, 0.87] };
 
-/** How far a message has come on its cord, 0 to 1. It runs on the clock. */
-export function sentAt(message: Message, seconds: number) {
-  const [from, to] = ON_THE_WAY[message];
+/** How far a letter has come on its cord, 0 to 1. It runs on the clock. */
+export function sentAt(letter: Letter, seconds: number) {
+  const [from, to] = ON_THE_WAY[letter];
   return clamp(((seconds / ROUND + 0.65) % 1 - from) / (to - from));
 }
 
-/** How much of the messages is there, 0 to 1. */
-export const messagesThere = (time: number) => bump(time, ...work);
+/** How much of the letters is there, 0 to 1. */
+export const lettersThere = (time: number) => bump(time, ...work);
 
 const UPRIGHT = { reach: 2, lift: 0.3 };
 
@@ -47,8 +47,8 @@ export const safety: Chapter = {
     const event = sentAt('event', seconds);
     screen.dotted(28, 6, 60, 3);
     if (event < 1) envelope(6 + event * 48, 26);
-    for (const [message, name, y] of [['email', 'EMAIL', 15], ['notice', 'NOTICE', 35]] as const) {
-      const sent = sentAt(message, seconds);
+    for (const [letter, name, y] of [['email', 'EMAIL', 15], ['notice', 'NOTICE', 35]] as const) {
+      const sent = sentAt(letter, seconds);
       screen.dotted(y + 3, 64, 84, 3);
       if (sent > 0 && sent < 1) envelope(62 + sent * 16, y + 1);
       screen.say(name, y, { x: 88, hot: sent === 1, level: sent === 1 ? 1 : 0.6 });
@@ -58,16 +58,18 @@ export const safety: Chapter = {
 };
 
 const JOBS = [
-  { who: 0, message: 'event', name: 'Sending one event' },
-  { who: 1, message: 'email', name: 'Sending the email' },
-  { who: 2, message: 'notice', name: 'Sending the notification' },
+  { who: 0, letter: 'event', name: 'Sending one event' },
+  { who: 1, letter: 'email', name: 'Sending the email' },
+  { who: 2, letter: 'notice', name: 'Sending the notification' },
 ] as const;
 
-/** Each helper goes with its letter, and back for the next one. */
+/** Each helper goes with its letter, and waits while it has none. */
 function helpers(time: number, seconds: number): Pointer[] {
   if (time < work[1] || time > work[2]) return [];
-  return JOBS.map(({ who, message, name }) => {
-    const done = sentAt(message, seconds);
-    return { who, at: `${message}Letter`, name, state: 'working', task: { kind: 'carry', done }, pressed: done > 0 && done < 1 };
+  return JOBS.map(({ who, letter, name }) => {
+    const done = sentAt(letter, seconds);
+    const at = `${letter}Letter` as const;
+    if (done === 0 || done === 1) return { who, at, name: 'Waiting', state: 'waiting' };
+    return { who, at, name, state: 'working', task: { kind: 'carry', done }, pressed: true };
   });
 }

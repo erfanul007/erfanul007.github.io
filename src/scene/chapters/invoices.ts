@@ -1,5 +1,5 @@
 import { bump, clamp, ease } from '../math';
-import { HELPERS, type Chapter, type Helper, type Move, type Pointer, type Task } from './chapter';
+import { HELPERS, type Chapter, type Move, type Pointer, type Task } from './chapter';
 import { check } from './check';
 import { doneInSeries, type Series } from './series';
 
@@ -23,16 +23,20 @@ const STEPS: { name: string; kind: Task['kind'] }[] = [
   { name: 'Giving the verdict', kind: 'decide' },
 ];
 /** Seconds of one step. */
-const STEP_TAKES = 2.6;
+const STEP_TAKES = 2.2;
+/** Seconds until all eight invoices have been checked. */
+export const ROUND = 2 * STEPS.length * STEP_TAKES;
 /** The customer whose second invoice is refused, one of the eight. */
 const REFUSED = 2;
 
 /** The invoice on a customer's drive. It runs on the clock, and every drive is one step ahead of the one before, so all four helpers always have work. */
 export function invoiceAt(customer: number, seconds: number) {
-  const passed = seconds / STEP_TAKES + 0.5 + customer;
-  const step = Math.floor(passed) % STEPS.length;
+  const passed = seconds / STEP_TAKES + 0.5;
   const done = passed % 1;
-  const second = Math.floor(passed / STEPS.length) % 2 === 1;
+  // Added after rounding, so all drives change their step in the same frame.
+  const steps = Math.floor(passed) + customer;
+  const step = steps % STEPS.length;
+  const second = Math.floor(steps / STEPS.length) % 2 === 1;
   const stepDone = (i: number) => clamp(step - i + done);
   return {
     step,
@@ -40,8 +44,8 @@ export function invoiceAt(customer: number, seconds: number) {
     landed: clamp(stepDone(0) / 0.4),
     read: stepDone(0),
     reason: stepDone(2),
-    verdict: clamp((stepDone(3) - 0.3) / 0.12),
-    filed: clamp((stepDone(3) - 0.82) / 0.18),
+    verdict: clamp((stepDone(3) - 0.15) / 0.12),
+    filed: clamp((stepDone(3) - 0.85) / 0.15),
     refused: customer === REFUSED && second,
   };
 }
@@ -54,7 +58,7 @@ const PULLING_OUT: Move['says'] = [HEADING, 'PULLING OUT DRIVES'];
 const PUSHING_IN: Move['says'] = ['5 OF 5 - DONE', 'PUSHING THEM IN'];
 /** One drive after the other. */
 const eachDrive = ({ from, every }: Series, says: Move['says']) =>
-  HELPERS.map((customer): Move => ({ time: [from + customer * every, from + (customer + 1) * every], holds: `drive${customer}`, says }));
+  HELPERS.map((customer): Move => ({ time: [from + customer * every, from + (customer + 1) * every], holds: `customerDrive${customer}`, says }));
 
 const UPRIGHT = { reach: 2, lift: 0.3 };
 
@@ -93,6 +97,7 @@ function helpers(time: number, seconds: number): Pointer[] {
   if (time < work[1] || time > work[2]) return [];
   return HELPERS.map((customer) => {
     const { step, done } = invoiceAt(customer, seconds);
-    return { who: step as Helper, at: `invoice${customer}`, ...STEPS[step], state: 'working', task: { kind: STEPS[step].kind, done } };
+    const { name, kind } = STEPS[step];
+    return { who: HELPERS[step], at: `invoice${customer}`, name, state: 'working', task: { kind, done } };
   });
 }

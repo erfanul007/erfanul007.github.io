@@ -129,7 +129,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **Screen.** WHO NEEDS TO KNOW? One letter goes in, and copies go to EMAIL and NOTICE. 4 OF 5 - SAFETY.
 
-**Pointers.** Sending one event, Sending the email, Sending the notification. Orange: Erfanul, then Checked.
+**Pointers.** Sending one event, Sending the email, Sending the notification. A helper without a letter: Waiting. Orange: Erfanul, then Checked.
 
 ## Invoice checks
 
