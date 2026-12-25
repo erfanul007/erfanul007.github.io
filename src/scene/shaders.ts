@@ -265,16 +265,17 @@ void main() {
 uniform sampler2D from, to;
 uniform vec2 size;
 uniform vec3 ground;
-uniform float round, turned, shown, glow, shade;
+uniform vec3 written;
+uniform float round, turned, glow, shade;
 in vec2 at;
 out vec4 color;
 const vec3 GLASS = vec3(.035, .04, .045);
 void main() {
   vec2 corner = (abs(at - .5) - .5) * abs(size) + round;
   if (length(max(corner, 0.)) > round) discard;
-  vec3 page = mix(texture(from, at).rgb, texture(to, at).rgb, turned);
-  // Lines that are not written yet.
-  page = at.y > shown ? ground : page;
+  // The line that is being written: its top, its bottom and where it ends so far.
+  bool blank = at.y > written.y || (at.y > written.x && at.x > written.z);
+  vec3 page = mix(blank ? ground : texture(from, at).rgb, texture(to, at).rgb, turned);
   float slant = at.x - at.y * .5 + .1, sheen = smoothstep(0., .5, slant) * smoothstep(.75, .4, slant);
   color = vec4(mix(mix(GLASS, page, glow) + sheen * .018, ground, shade), 1);
 }`,

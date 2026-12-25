@@ -22,6 +22,7 @@ export const FACE_FLOATS = 8;
 export const LINE_FLOATS = 13;
 const UP: Vec3 = [0, 1, 0];
 const CORNER_STEPS = 4;
+const LATHE_SIDES = 56;
 /** Two sides that turn less than this share a smooth normal. */
 const SMOOTH = 0.8;
 
@@ -139,6 +140,24 @@ export class Mesh {
     this.prism(outline, y, y + height, material, { gap: radius, smooth: true, ...style });
   }
 
+  /** A round shape as from a lathe. `profile` is one side of it, as [radius, height], with the surface on its right hand. */
+  lathe(profile: Vec2[], material: Material) {
+    const rings = profile.map(([radius, y], i) => {
+      const [a, b] = [profile[Math.max(0, i - 1)], profile[Math.min(profile.length - 1, i + 1)]];
+      return { radius, y, out: unit([b[1] - a[1], a[0] - b[0], 0]) };
+    });
+    const point = ({ radius, y, out }: (typeof rings)[number], side: number) => {
+      const [c, s] = [Math.cos((side / LATHE_SIDES) * TURN), Math.sin((side / LATHE_SIDES) * TURN)];
+      this.vertex([radius * c, y, radius * s], [out[0] * c, out[1], out[0] * s], material);
+    };
+    rings.slice(1).forEach((above, i) =>
+      range(LATHE_SIDES).forEach((side) => {
+        const below = rings[i];
+        ([[below, side], [below, side + 1], [above, side + 1], [below, side], [above, side + 1], [above, side]] as const).forEach(([ring, at]) => point(ring, at));
+      }),
+    );
+  }
+
   /** A flat plate with a round hole in its middle. */
   ring([x, bottom, z]: Vec3, [w, height, d]: Vec3, hole: number, material: Material) {
     const top = bottom + height;
@@ -170,13 +189,15 @@ export class Mesh {
 
   /** A round bar or cable through a list of points. */
   tube(points: Vec3[], radius: number, material: Material, sides = 10) {
+    let side: Vec3 | undefined;
     const rings = points.map((point, i) => {
       const direction = unit(subtract(points[Math.min(i + 1, points.length - 1)], points[Math.max(i - 1, 0)]));
-      const side = unit(cross(direction, Math.abs(direction[1]) > 0.9 ? [1, 0, 0] : UP));
-      const other = cross(side, direction);
+      // Each ring keeps the turn of the one before it, or the bar would twist where it runs upright.
+      side = unit(cross(direction, side ? cross(side, direction) : Math.abs(direction[1]) > 0.9 ? [1, 0, 0] : UP));
+      const [across, other] = [side, cross(side, direction)];
       return range(sides).map((j) => {
         const [c, s] = [Math.cos((j / sides) * TURN), Math.sin((j / sides) * TURN)];
-        const normal = side.map((v, k) => v * c + other[k] * s) as Vec3;
+        const normal = across.map((v, k) => v * c + other[k] * s) as Vec3;
         return { at: point.map((v, k) => v + normal[k] * radius) as Vec3, normal };
       });
     });

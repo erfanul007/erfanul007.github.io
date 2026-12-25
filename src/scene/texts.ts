@@ -20,6 +20,8 @@ export class Texts {
   private readonly buttons: Button[];
   private readonly openMap = document.querySelector<HTMLElement>('.open-map')!;
   private mapButton: Box = NOWHERE;
+  /** Where the orange pointer waits: low on the email button, under its words. */
+  emailButton: Vec2 = [0, 0];
 
   constructor(stage: HTMLElement) {
     const section = (id: string) => stage.querySelector<HTMLElement>(`#${id}`)!;
@@ -50,6 +52,9 @@ export class Texts {
     }
     for (const button of this.buttons) button.size = [button.element.offsetWidth, button.element.offsetHeight];
     this.mapButton = this.openMap.getBoundingClientRect();
+    const { element, box } = this.texts[this.texts.length - 1];
+    const email = element.querySelector<HTMLElement>('.links > *')!;
+    this.emailButton = [box.left + email.offsetLeft + email.offsetWidth * 0.75, box.top + email.offsetTop + email.offsetHeight * 0.85];
   }
 
   /** Bottom of the start text in an upright window, in CSS pixels. */

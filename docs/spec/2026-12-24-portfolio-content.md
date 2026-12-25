@@ -221,7 +221,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 **Part.** The laptop, with the trophy and the badge beside it.
 
-**What happens.** The camera steps back to the whole desk. The laptop shows the terminal of the start again and types "say hello". The orange pointer waits at the email button.
+**What happens.** The camera steps back to the whole desk. The orange pointer clicks the first tab, and the terminal of the start types "say hello" and the two lines below it. Then the pointer waits at the email button.
 
 **Laptop.** say hello. Software Engineer. Berlin, available now.
 

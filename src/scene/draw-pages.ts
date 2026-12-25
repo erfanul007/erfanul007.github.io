@@ -1,13 +1,13 @@
 import { range } from './math';
 import { sheet } from './out-of-focus';
-import { ANSWER, HEADER, PAGE, TAB_BAR, TABS, TERMINAL_LINES, type PageName } from './pages';
+import { ANSWER, HEADER, HELLO, LETTER_WIDTH, PAGE, TAB_BAR, TABS, TERMINAL_LINES, type PageName } from './pages';
 import careerops from './pictures/careerops.webp?url';
 import expensexpert from './pictures/expensexpert.webp?url';
 import reonsight from './pictures/reonsight.webp?url';
 
 /** The product pictures show the real apps with made-up data. */
 const PICTURES = { careerops, reonsight, expensexpert } satisfies Partial<Record<PageName, string>>;
-export const PAGE_COUNT = 1 + Object.keys(PICTURES).length;
+export const PAGE_COUNT = 2 + Object.keys(PICTURES).length;
 
 const { width: WIDTH, height: HEIGHT } = PAGE;
 
@@ -20,6 +20,7 @@ export const loadPictures = () => Object.entries(PICTURES).map(([name, src]) => 
 /** Draws every page, and hands over each one as it is ready. A picture that does not load is left out. */
 export async function drawPages(pictures: ReturnType<typeof loadPictures>, ready: (name: PageName, page: HTMLCanvasElement) => void) {
   ready('terminal', browser(0, terminal));
+  ready('hello', browser(0, hello));
   await Promise.allSettled(pictures.map(async ({ name, image }) => {
     await image.decode();
     if (name === 'expensexpert') return ready(name, copy(image));
@@ -74,6 +75,15 @@ function terminal(g: Context, { ink, soft, hot, up }: Colors) {
   });
   say('$', 60, TERMINAL_LINES - 1 + 0.25, hot, 46);
   say('answer received', 110, TERMINAL_LINES - 1 + 0.25, ink, 46);
+}
+
+function hello(g: Context, { ink, soft, hot }: Colors) {
+  const font = (size: number) => `400 ${size}px "B612 Mono"`;
+  write(g, '$', 60, HELLO[0].y, font(HELLO[0].size), hot);
+  HELLO.forEach(({ words, x, y, size }, i) => write(g, words, x, y, font(size), i === HELLO.length - 1 ? soft : ink));
+  const { words, x, y, size } = HELLO[HELLO.length - 1];
+  g.fillStyle = hot;
+  g.fillRect(x + (words.length + 0.5) * LETTER_WIDTH * size, y - size * 0.75, size * 0.5, size * 0.9);
 }
 
 function write(g: Context, words: string, x: number, y: number, font: string, color: string) {

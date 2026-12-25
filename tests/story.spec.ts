@@ -6,11 +6,11 @@ import { rowAt, SKILL_ROWS, skills } from '../src/scene/chapters/skills';
 import { invoiceAt, ROUND } from '../src/scene/chapters/invoices';
 import { sentAt } from '../src/scene/chapters/safety';
 import type { Story } from '../src/scene/story';
-import { ANSWER } from '../src/scene/pages';
+import { ANSWER, HELLO, typedHello } from '../src/scene/pages';
 import { cordsOf, PANEL_LABELS } from '../src/scene/parts/patch';
 import { setStage } from '../src/scene/stage';
 import type { Model } from '../src/scene/renderer';
-import { landing, messageAt, pointersAt, startOf, stopTimes } from '../src/scene/timeline';
+import { landing, LENGTH, messageAt, pointersAt, startOf, stopTimes } from '../src/scene/timeline';
 import { SIZES } from './sizes';
 
 type StoryWindow = typeof globalThis & { story: Story };
@@ -33,7 +33,7 @@ test.describe('motion', () => {
   for (const [width, height] of [[1440, 836], [390, 844], [844, 390]]) {
     test(`nothing jumps, and both directions look the same at ${width}x${height}`, async ({ page }) => {
       await openStill(page, width, height);
-      const steps = Math.round((startOf('awards') + 0.3) * 100);
+      const steps = Math.round(LENGTH * 100);
       const { fast, different } = await page.evaluate(({ width, height, steps }) => {
         const LIMIT = 0.03;
         const { story } = globalThis as StoryWindow;
@@ -432,6 +432,32 @@ test('the plain page takes over when the graphics chip drops the scene', async (
   await expect(page.locator('html')).not.toHaveClass(/story/);
   await expect(page.getByRole('heading', { name: 'One sign-in for 100,000+ users' })).toBeInViewport();
   await expect(page.getByRole('button', { name: words.name, exact: true })).toBeHidden();
+});
+
+for (const [width, height] of [[1440, 836], [390, 844], [844, 390]]) {
+  test(`the orange pointer waits on the email button at ${width}x${height}`, async ({ page }) => {
+    await openStill(page, width, height);
+    await goTo(page, LENGTH);
+    const email = (await page.locator('#contact .links > *').first().boundingBox())!;
+    const [x, y] = await page.locator('.pointer.erfanul').evaluate((pointer) => {
+      const { e, f } = new DOMMatrix(getComputedStyle(pointer).transform);
+      return [e, f];
+    });
+    expect(x).toBeGreaterThan(email.x);
+    expect(x).toBeLessThan(email.x + email.width);
+    expect(y).toBeGreaterThan(email.y);
+    expect(y).toBeLessThan(email.y + email.height);
+  });
+}
+
+test('the terminal at Contact types its lines one letter after another', () => {
+  const [first, second] = HELLO;
+  const ends = (done: number[]) => typedHello(done)[2];
+  expect(ends([0, 0, 0])).toBeLessThan(ends([0.5, 0, 0]));
+  expect(ends([1 / first.words.length, 0, 0])).toBe(ends([1.9 / first.words.length, 0, 0]));
+  expect(typedHello([1, 0, 0])[0]).toBeGreaterThan(typedHello([0.99, 0, 0])[1] - 0.001);
+  expect(ends([1, 1 / second.words.length, 0])).toBeGreaterThan(ends([1, 0, 0]));
+  expect(typedHello([1, 1, 1])).toEqual([1, 1, 1]);
 });
 
 test('the screen fills one bar for each message and never blinks between two moves', () => {

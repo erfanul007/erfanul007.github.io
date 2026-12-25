@@ -1,5 +1,6 @@
 import type { Mesh } from '../mesh';
 import { range } from '../math';
+import { badge } from './badge';
 import { bladeEnclosure } from './blade-enclosure';
 import { cable } from './cable';
 import { desk, phoneShadow } from './desk';
@@ -18,6 +19,7 @@ import { core, heatSpreader, page, processor, processorCooler } from './processo
 import { rackFrame } from './rack';
 import { screenUnit } from './screen-unit';
 import { frontCover, lid, rails, thumbscrew, tray } from './server-case';
+import { trophy } from './trophy';
 import { wall } from './wall';
 
 type Draw = (m: Mesh) => void;
@@ -33,6 +35,6 @@ export const SERVER_PARTS = {
   graphicsCard, backPlate, copperPlate, coolingFins, blower, graphicsCover, knowledgeGraph, fact,
 };
 /** The way to the desk, and everything on it. */
-export const DESK_PARTS = { wall, desk, laptopBase, laptopLid, phoneShadow, phone, notebook, pen };
+export const DESK_PARTS = { wall, desk, laptopBase, laptopLid, phoneShadow, phone, notebook, pen, trophy, badge };
 
 export type PartName = keyof typeof SERVER_PARTS | keyof typeof DESK_PARTS | `${Numbered}${number}`;

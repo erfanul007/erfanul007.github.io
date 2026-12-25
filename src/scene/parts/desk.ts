@@ -3,6 +3,7 @@ import { mix, random, range, type Vec2 } from '../math';
 import { LAPTOP } from './laptop';
 import { NOTEBOOK } from './notebook';
 import { PHONE } from './phone';
+import { TROPHY } from './trophy';
 
 /** Height of the table top. The server's own slot is zero. */
 export const DESK_TOP = -2;
@@ -13,6 +14,7 @@ export const PLACE = {
   phone: [291, 9],
   notebook: [297, -23],
   pen: [314, -21],
+  trophy: [235, -25],
 } satisfies Record<string, Vec2>;
 
 const EDGE = { left: 200, right: 470, back: -46, front: 34 };
@@ -62,6 +64,7 @@ export function desk(m: Mesh) {
 
   shadow(m, PLACE.laptop, LAPTOP, 3.4, 0.95);
   shadow(m, PLACE.notebook, NOTEBOOK, 2.4, 0.95);
+  shadow(m, PLACE.trophy, TROPHY, 3, 0.9);
   shadow(m, PLACE.pen, [1.4, 14], 1, 0.6);
 }
 

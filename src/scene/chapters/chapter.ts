@@ -36,7 +36,8 @@ export type Helper = (typeof HELPERS)[number];
 type PointerState = 'working' | 'waiting' | 'failed' | 'checked' | 'erfanul';
 export type Pointer = {
   who: Helper | 'erfanul';
-  at: SpotName;
+  /** On a part, or on the first button of the Contact text. */
+  at: SpotName | 'emailButton';
   name: string;
   state: PointerState;
   task?: Task;

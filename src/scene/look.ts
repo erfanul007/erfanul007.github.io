@@ -12,13 +12,14 @@ const MATERIALS = {
   silicon: '#66758a',
   paper: '#a39c8c',
   wood: '#4a3527',
+  brass: '#b58c45',
 } as const;
 
 export type Material = keyof typeof MATERIALS;
 
 const names = Object.keys(MATERIALS) as Material[];
-/** Everything else is dull. Silicon is polished but not brushed like the metals. */
-const SHINE: Partial<Record<Material, number>> = { steel: 1, copper: 1, gold: 1, bright: 1, silicon: 0.55 };
+/** Everything else is dull. Silicon and brass are polished, not brushed like the other metals. */
+const SHINE: Partial<Record<Material, number>> = { steel: 1, copper: 1, gold: 1, bright: 1, silicon: 0.55, brass: 0.55 };
 
 export const materialIndex = (name: Material) => names.indexOf(name);
 const hex = (color: string) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255) as Vec3;

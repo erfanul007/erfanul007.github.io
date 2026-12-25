@@ -28,6 +28,7 @@ export type SpotName =
   | 'switchLight' | 'belowSwitchLeft' | 'belowSwitchRight' | `${Letter}Letter`
   | 'driveLight' | `customerDrive${number}` | `invoice${number}` | 'belowDrivesLeft' | 'belowDrivesMiddle' | 'belowDrivesRight'
   | `plug${number}` | 'careeropsTab' | 'reonsightTab' | 'score' | 'savedJobs' | 'laptopDeck' | 'phoneTop' | 'repayment' | 'besidePhone'
+  | 'erfanulTab' | 'badgeClip' | 'trophyRim' | 'belowBadge'
   | `screw${number}` | `group${number}`;
 export type Spots = Partial<Record<SpotName, Vec3>>;
 

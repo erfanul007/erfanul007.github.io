@@ -1,5 +1,5 @@
 import type { Mesh } from '../mesh';
-import { clamp, distance, mix3, ramp, range, TURN, type Vec3 } from '../math';
+import { clamp, distance, mix3, ramp, smooth, TURN, type Vec3 } from '../math';
 import { DESK_TOP, PLACE } from './desk';
 import { CABLE_PORT } from './laptop';
 
@@ -16,7 +16,7 @@ const WAY: Vec3[] = [
 ];
 export const PLUG = WAY[0];
 
-const curve = smooth(WAY);
+const curve = smooth(WAY, STEPS);
 const lengths = curve.map((_, i) => curve.slice(1, i + 1).reduce((sum, p, k) => sum + distance(p, curve[k]), 0));
 
 /** Points of the cable while it is pulled in: dense near the plug, where it bends most. */
@@ -63,16 +63,4 @@ export function onPulledCable(along: number, seconds: number): Vec3 {
 
 function plug(m: Mesh) {
   m.box([PLUG[0], PLUG[1] - 0.5, PLUG[2] - 0.1], [1.1, 1.1, 1], 'copper', { gap: 1 });
-}
-
-/** A smooth curve through every point (Catmull-Rom). */
-function smooth(points: Vec3[]): Vec3[] {
-  const bend = (p: number, a: number, b: number, n: number, t: number) =>
-    0.5 * (2 * a + (b - p) * t + (2 * p - 5 * a + 4 * b - n) * t * t + (3 * a - p - 3 * b + n) * t * t * t);
-  const spans = points.slice(1).flatMap((b, i) => {
-    const a = points[i];
-    const [before, after] = [points[i - 1] ?? a, points[i + 2] ?? b];
-    return range(STEPS).map((k) => a.map((_, axis) => bend(before[axis], a[axis], b[axis], after[axis], k / STEPS)) as Vec3);
-  });
-  return [...spans, points[points.length - 1]];
 }

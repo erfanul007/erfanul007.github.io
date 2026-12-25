@@ -1,6 +1,6 @@
 import { EXPENSEXPERT } from '../chapters/expensexpert';
 import { bump, type Vec3 } from '../math';
-import { ON_PAGE } from '../pages';
+import { ALL_WRITTEN, ON_PAGE } from '../pages';
 import { DESK_TOP, PLACE } from '../parts/desk';
 import { PHONE_GLASS } from '../parts/phone';
 import type { DeskSubject } from '../stage';
@@ -23,7 +23,7 @@ export function placePhone({ add, spots, displays, shade }: DeskSubject, time: n
   const spin: ['x', number] = ['x', TILT * up];
   add('phoneShadow', [0, 0, 0], { dim: 0.7 * up });
   add('phone', at, { spin, shade });
-  displays.push({ at, spin, ...PHONE_GLASS, from: 'expensexpert', to: 'expensexpert', turned: 0, shown: 1, glow: ASLEEP + (1 - ASLEEP) * bump(time, ...EXPENSEXPERT.wakes, ...EXPENSEXPERT.back), shade });
+  displays.push({ at, spin, ...PHONE_GLASS, from: 'expensexpert', to: 'expensexpert', turned: 0, written: ALL_WRITTEN, glow: ASLEEP + (1 - ASLEEP) * bump(time, ...EXPENSEXPERT.wakes, ...EXPENSEXPERT.back), shade });
 
   const on = onGlass(at, spin[1], PHONE_GLASS);
   Object.assign(spots, {

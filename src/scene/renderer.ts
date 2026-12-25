@@ -4,7 +4,7 @@ import { DRAWN_LINE, materialColors, materialShine, type PageColors } from './lo
 import { distance, mix3, type Matrix, type Vec2, type Vec3 } from './math';
 import { FACE_FLOATS, LINE_FLOATS, type Mesh } from './mesh';
 import type { RoomPicture } from './out-of-focus';
-import type { PageName } from './pages';
+import type { PageName, Written } from './pages';
 import { SCREEN_SEAT } from './parts/screen-unit';
 import { SHADERS } from './shaders';
 
@@ -54,8 +54,8 @@ export type Item = {
 export type Display = Glass & Shown & {
   at: Vec3;
   spin?: Item['spin'];
-  /** Share of the page that is written, from the top. */
-  shown: number;
+  /** How far the page `from` is written. The page `to` is always whole. */
+  written: Written;
   /** 0 is off, 1 is lit. */
   glow: number;
   shade: number;

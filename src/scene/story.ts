@@ -352,7 +352,7 @@ export class Story {
     const invited = this.hint.pointer;
     const pointers = this.jumping ? [] : [...(invited ? [invited] : []), ...pointersAt(position, this.seconds)];
     const busy = pointers.length ? [...buttons, ...texts.textBoxes(position), screen] : [];
-    this.pointers.update(pointers, { place: ({ at }) => spotAt(at), light, busy, layout, seconds: this.seconds }, dt);
+    this.pointers.update(pointers, { place: ({ at }) => (at === 'emailButton' ? texts.emailButton : spotAt(at)), light, busy, layout, seconds: this.seconds }, dt);
     this.map.follow(position);
   }
 

@@ -146,7 +146,7 @@ Every move that tells the story comes from the scroll. Scrolling back plays the 
 | Text fully still | At least 0.6 of a screen with proof rows, 0.4 without |
 | One thing at a time | The lead carries one heavy part at a time. A part it lets go of stays where it is, as in an exploded drawing |
 | Speed limit | No part moves across the window by more than 3% of the window's height for each 1% of a screen scrolled. Camera moves count |
-| Length | About 47 screens. A guide, not a limit: the story and its details come first |
+| Length | About 48 screens. A guide, not a limit: the story and its details come first |
 
 A jump from the map is a fast scroll. The story plays through on the way and nothing cuts.
 
@@ -288,7 +288,7 @@ Per slice:
 |---|---|
 | S0 | The plain page holds every stop, every window and the three full lists. Each old address leads to its stop. The person data passes the checker at validator.schema.org. The first visit downloads at most 150 KB, compressed with Brotli, fonts included |
 | S1 | The prototype has run on an iPhone in Safari, an Android phone and desktop Safari and Firefox, and the result is written into Decisions. A Playwright script steps from Start to the end of Dental platform by 1% of a screen, forwards and backwards, with loops and settling frozen. A test hook sets the story position directly and returns the middle of each visible part in pixels. No part breaks the speed limit, each text stands still as long as the Motion table says, and the same position gives the same picture in both directions. On the owner's phone, the page's own frame log shows nine of ten frames within 17 ms and none over 50 ms during one full scroll after the opening. The address ends in the current stop, and the back button leaves the site. The first visit, scene code included, downloads at most 200 KB with Brotli. Code and styles are at most 65 KB of that |
-| S2 to S5 | The same script and the same phone check pass through the slice's stops. Every window of the slice opens and closes by mouse, touch and keyboard. The first visit downloads at most 200 KB until S3 and at most 300 KB from S4, with the project pictures included. After S5 the story is about 47 screens long |
+| S2 to S5 | The same script and the same phone check pass through the slice's stops. Every window of the slice opens and closes by mouse, touch and keyboard. The first visit downloads at most 200 KB until S3 and at most 300 KB from S4, with the project pictures included. After S5 the story is about 48 screens long |
 | S6 | Each page shows a problem, the options, a decision and a result in 700 words at most with one diagram, and the owner has approved its text |
 | S7 | Every old address works on the new host, and `erfanul007.github.io` links still lead to the site. The share picture shows in a LinkedIn and a chat preview. Cloudflare Web Analytics counts a visit, and Google Tag Manager is gone |
 

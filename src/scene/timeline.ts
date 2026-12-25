@@ -1,9 +1,12 @@
 import { assistant } from './chapters/assistant';
+import { awards } from './chapters/awards';
 import { bid } from './chapters/bid';
 import { careerops } from './chapters/careerops';
 import type { CameraKey, Chapter, LightPlace, Move, Pointer, Span } from './chapters/chapter';
 import { closing } from './chapters/closing';
+import { contact } from './chapters/contact';
 import { dental } from './chapters/dental';
+import { education } from './chapters/education';
 import { experience } from './chapters/experience';
 import { expensexpert } from './chapters/expensexpert';
 import { invoices } from './chapters/invoices';
@@ -12,7 +15,6 @@ import { reonsight } from './chapters/reonsight';
 import { safety } from './chapters/safety';
 import { skills } from './chapters/skills';
 import { start } from './chapters/start';
-import { waiting } from './chapters/waiting';
 import { wayHome } from './chapters/way-home';
 import { mix } from './math';
 import type { SpotName } from './stage';
@@ -32,9 +34,9 @@ const CHAPTERS: Chapter[] = [
   careerops,
   reonsight,
   expensexpert,
-  waiting('awards', 'Verdict rules'),
-  waiting('education'),
-  waiting('contact'),
+  awards,
+  education,
+  contact,
 ];
 
 /** A chapter with the scroll position where it begins. */
