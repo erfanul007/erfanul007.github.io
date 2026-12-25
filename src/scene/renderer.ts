@@ -70,7 +70,7 @@ export type Shown = { from: PageName; to: PageName; turned: number };
 
 export type View = { matrix: Matrix; eye: Vec3; zoom: number };
 /** Which part of the two room pictures is seen, and where in the window one ends and the other begins. */
-type RoomView = { server: Rect; home: Rect; focus: number; seam: number };
+export type RoomView = { server: Rect; home: Rect; focus: number; seam: number };
 /** Left, top, width and height, as shares. */
 export type Rect = [number, number, number, number];
 type ScreenPose = { away: number; dock: Dock; tilt: Vec3; at: Vec3; dim: number };
@@ -185,6 +185,8 @@ export class Renderer {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     ([[softUnit, soft], [clearUnit, clear]] as const).forEach(([unit, image]) => {
       this.texture(unit);
+      // Beside the picture the room goes on in its mirror image, as the next row of racks.
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     });
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);

@@ -27,7 +27,7 @@ export type SpotName =
   | 'graphicsCoverEdge' | 'graphicsMemory' | 'graphicsContacts' | 'graphicsLight' | 'graphWalk' | `chip${keyof typeof NAMED_CHIPS}`
   | 'switchLight' | 'belowSwitchLeft' | 'belowSwitchRight' | `${Letter}Letter`
   | 'driveLight' | `customerDrive${number}` | `invoice${number}` | 'belowDrivesLeft' | 'belowDrivesMiddle' | 'belowDrivesRight'
-  | `plug${number}` | 'wall' | 'careeropsTab' | 'reonsightTab' | 'score' | 'savedJobs' | 'laptopDeck' | 'phoneTop' | 'repayment' | 'besidePhone'
+  | `plug${number}` | 'careeropsTab' | 'reonsightTab' | 'score' | 'savedJobs' | 'laptopDeck' | 'phoneTop' | 'repayment' | 'besidePhone'
   | `screw${number}` | `group${number}`;
 export type Spots = Partial<Record<SpotName, Vec3>>;
 
@@ -69,6 +69,7 @@ const SHADE = 0.72;
 const RACK_BACK = -95;
 /** Screens of the Skills stop. The wall is still outside the window then. */
 const DESK_FROM = 1;
+export const deskThere = (position: number) => timeIn('skills', position) > DESK_FROM;
 const LID_AT: Vec3 = [0, 8.85, -9.1];
 const COVER_AT: Vec3 = [0, 8.85, 23.9];
 const LID_HALF_DEPTH = 21.6;
@@ -88,7 +89,7 @@ export function setStage(moment: Moment, models: ReadonlyMap<string, Model>): St
   const state = stateAt(moment.position);
 
   const displays: Display[] = [];
-  const laptopLight = timeIn('skills', moment.position) > DESK_FROM ? placeDesk({ add, spots, displays }, moment.position) : null;
+  const laptopLight = deskThere(moment.position) ? placeDesk({ add, spots, displays }, moment.position) : null;
 
   const rack = placeRack(add, spots, state, moment.seconds);
   placeCase(add, spots, state, moment);

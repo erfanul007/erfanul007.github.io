@@ -1,7 +1,7 @@
 import { boxAt, NOWHERE } from './boxes';
 import { toWindow, viewOf } from './camera';
 import { DotScreen } from './dot-screen';
-import { frame, homeRect } from './framing';
+import { frame, roomsAtWall } from './framing';
 import { HANGS, HangingScreen, type Dock } from './hanging-screen';
 import { Labels } from './labels';
 import { readLayout, type Layout } from './layout';
@@ -21,7 +21,7 @@ import { paintServerRoom } from './server-room';
 import { SiteMap } from './site-map';
 import { SkillRows } from './skill-rows';
 import { SlowDevice } from './slow-device';
-import { setStage, spotIn, type SpotName } from './stage';
+import { deskThere, setStage, spotIn, type SpotName } from './stage';
 import { Terminal } from './terminal';
 import { Texts } from './texts';
 import { chapterAt, landing, LENGTH, messageAt, moveAt, pointersAt, stopTimes, timeIn } from './timeline';
@@ -319,7 +319,7 @@ export class Story {
     const sparks = this.allBuilt ? sparksAt(position, spots, shot.reach, opening.running ? opening : null, this.pointers.pulse) : [];
     this.renderer.draw({
       view,
-      room: { server: room, home: homeRect(shot, layout), focus: Math.max(1 - opening.turned, 0.8 * (1 - reading.amount)), seam: spots.wall ? toWindow(view, spots.wall, layout)[0] / layout.width : 1 },
+      room: { ...(deskThere(position) ? roomsAtWall(room, shot, view, layout) : { server: room, home: room, seam: 1 }), focus: Math.max(1 - opening.turned, 0.8 * (1 - reading.amount)) },
       items,
       displays,
       laptopLight,

@@ -1,10 +1,10 @@
-import { shotAt, type Shot } from './camera';
+import { shotAt, toWindow, type Shot } from './camera';
 import type { Layout } from './layout';
 import { clamp, mix, mix3, ramp } from './math';
 import type { Opening } from './opening';
 import { GAP_EDGE, VANISHING } from './server-room';
-import { PLACE } from './parts/desk';
-import type { Rect } from './renderer';
+import { WALL } from './parts/wall';
+import type { Rect, RoomView, View } from './renderer';
 
 /** The texts on the page as the camera sees them. */
 export type Reading = {
@@ -90,12 +90,25 @@ function roomRect({ turn, pitch }: Shot, layout: Layout, opening: Opening): Fram
   return [Math.max(0, middleX + (x - middleX) * away), Math.max(0, middleY + (y - middleY) * away), share * away, 0.8 * away];
 }
 
-/** The part of the warm room behind the window. The window with the city stands to the right of the laptop. */
-export function homeRect({ target, turn, pitch }: Shot, { kind, width, height }: Layout): Rect {
-  const tall = 0.62;
-  const wide = Math.min(0.8, (tall * width) / height / 2);
-  const x = 0.2 + (target[0] - PLACE.laptop[0]) * 0.0011 + (0.5 - wide) / 2 - turn * 0.08;
+/** Where the far edges of the wall meet the pictures of the two rooms, as shares of a picture. */
+const MEETS = { server: 1.05, home: 0.13 };
+/** The camera leaves the rack within this many centimetres, and the server room begins to pass by. */
+const LEAVES = 45;
+
+/** Both rooms from Skills on. Their pictures hold on to the far edges of the wall, so that they pass by together with it. */
+export function roomsAtWall(server: Rect, { target, pitch }: Shot, view: View, layout: Layout): Omit<RoomView, 'focus'> {
+  const { kind, width, height } = layout;
+  const share = (x: number, z: number) => toWindow(view, [x, 1, z], layout)[0] / width;
+  const [x, y, wide, tall] = server;
+  const passing = MEETS.server - share(WALL.left, WALL.back) * wide;
+
+  const homeTall = 0.62;
+  const homeWide = Math.min(0.8, (homeTall * width) / height / 2);
   // In an upright window the room shows below the table too, and the lamp light must not be there.
   const middle = kind === 'upright' ? 0.15 : 0.38;
-  return [clamp(x, 0, 1 - wide), clamp(middle - (pitch - 0.25) * 0.3, 0.02, 0.38), wide, tall];
+  return {
+    server: [mix(x, passing, ramp(target[0], 0, LEAVES)), y, wide, tall],
+    home: [MEETS.home - share(WALL.right, WALL.back) * homeWide, clamp(middle - (pitch - 0.25) * 0.3, 0.02, 0.38), homeWide, homeTall],
+    seam: share((WALL.left + WALL.right) / 2, WALL.cut),
+  };
 }
