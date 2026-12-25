@@ -31,7 +31,8 @@ const linkedin = { text: 'LinkedIn', href: 'https://linkedin.com/in/erfanul007' 
 const emailMe = { text: 'Email me', href: `mailto:${email}` };
 const allProjects = { text: 'All projects', href: '#all-projects' };
 const careerops = 'https://careerops.erfanul.com';
-const careeropsDesign = '/work/careerops/';
+const designPaths = { careerops: '/work/careerops/', invoices: '/work/invoice-checks/' };
+const systemDesign = (href: string) => ({ text: 'System design', href });
 const reonsight = 'https://github.com/erfanul007/ReonSightAI';
 const expensexpert = 'https://expensexpert.erfanul.com';
 const litmusDemo = 'https://youtu.be/UBt5ZFu-RE4';
@@ -227,6 +228,7 @@ export const stops: Stop[] = [
         label: 'Invoice checks / privacy',
         title: 'Tenant isolation in the database itself',
         lead: "Each customer gets its own PostgreSQL schema and role, so the database itself blocks access to another customer's data.",
+        link: systemDesign(designPaths.invoices),
       },
     ],
     windows: [
@@ -288,7 +290,7 @@ export const stops: Stop[] = [
       'Live, and I run my own job search on it. The agents prepare, and I decide where to apply.',
       tools.careerops,
     ),
-    links: [{ text: 'Open CareerOps', href: careerops }, { text: 'System design', href: careeropsDesign }],
+    links: [{ text: 'Open CareerOps', href: careerops }, systemDesign(designPaths.careerops)],
     windows: [
       detail(
         'AI agents',
@@ -423,11 +425,11 @@ export const stops: Stop[] = [
   },
 ];
 
-/** The drawing of a whole system: its parts, each with a name and notes, and the numbered steps through it. */
-export type SystemDrawing = {
+/** The words of a system drawing: its parts, each with a name and notes, and the numbered steps through it. */
+export type SystemWords = {
   alt: string;
-  nodes: Record<'web' | 'agent' | 'boards' | 'proxy' | 'rest' | 'oauth' | 'mcp' | 'services' | 'jobs' | 'resumes' | 'profile', string[]>;
-  groups: Record<'backend' | 'database', string>;
+  nodes: Record<string, string[]>;
+  groups: Record<string, string>;
   steps: string[];
 };
 export const diagramButton = { pause: 'Pause', play: 'Play' };
@@ -440,16 +442,27 @@ const decision = (title: string, problem: string, solution: string, value: strin
 type Section = {
   title: string;
   text?: string[];
-  system?: SystemDrawing;
+  system?: SystemWords;
   rows?: Row[];
   decisions?: Decision[];
   /** Boxes from left to right. Boxes in one step stand together. */
   flow?: [name: string, note: string][][];
 };
 
-/** The page behind the "System design" button at CareerOps. */
-export const systemDesign = {
-  path: careeropsDesign,
+type SystemDesign = {
+  id: 'careerops' | 'invoices';
+  path: string;
+  label: string;
+  title: string;
+  description: string;
+  lead: string;
+  sections: Section[];
+  links: Link[];
+};
+
+const careeropsDesign: SystemDesign = {
+  id: 'careerops',
+  path: designPaths.careerops,
   label: 'CareerOps, system design',
   title: 'A job tracker for people and their AI agents',
   description: 'System design of CareerOps, a job tracker in .NET, PostgreSQL and React that people share with their AI agents: architecture, user profile, key decisions and trade-offs.',
@@ -577,9 +590,136 @@ export const systemDesign = {
       title: 'Result',
       text: ["I use CareerOps every day for my own job search, and some of my friends use it too. I've tested it with ChatGPT, Claude, Gemini, Claude Code, Codex and OpenCode."],
     },
-  ] as Section[],
+  ],
   links: [{ text: 'Open CareerOps', href: careerops }, { text: 'Back to the portfolio', href: '/#careerops' }],
 };
+
+const invoicesDesign: SystemDesign = {
+  id: 'invoices',
+  path: designPaths.invoices,
+  label: 'Invoice checks, system design',
+  title: 'From proof of concept to multi-tenant product',
+  description: 'System design of an AI product for invoice checks, from proof of concept to a multi-tenant MVP: tenant isolation in PostgreSQL, Temporal workflows, a transactional outbox and memory-aware workers.',
+  lead: "It could already check an invoice. Next, several customers had to be able to use it at the same time, without seeing each other's data or losing work.",
+  sections: [
+    {
+      title: 'Where it started',
+      text: [
+        'The proof of concept had one database, no sign-in, and checks that ran inside the web server. One check makes many AI calls and takes several minutes, so any restart could interrupt it.',
+        'I worked on the product at InfinitiBit from August to October 2026 and designed the backend for the MVP. This page is about the engineering around the checks. How the checks work stays with the company.',
+      ],
+    },
+    {
+      title: 'High-level design',
+      text: ['This is one run, from the click to the saved result.'],
+      system: {
+        alt: "Diagram of the system. The web app calls the API, which starts a Temporal workflow. A worker takes each invoice, calls the AI models through a gateway and saves the result in the customer's own PostgreSQL schema. A relay sends events to RabbitMQ. The numbered steps are listed below.",
+        nodes: {
+          web: ['Web app', 'React'],
+          api: ['API', 'FastAPI'],
+          temporal: ['Temporal', 'Workflows'],
+          models: ['AI models', 'Pooled'],
+          gateway: ['AI gateway', 'Routes calls'],
+          worker: ['Worker', 'Memory-aware'],
+          services: ['Services', 'Notifications'],
+          broker: ['RabbitMQ', 'Events'],
+          relay: ['Relay', 'Reads outbox'],
+          first: ['Customer A', 'Own schema'],
+          second: ['Customer B', 'Own schema'],
+          third: ['Customer C', 'Own schema'],
+        },
+        groups: { database: 'PostgreSQL' },
+        steps: [
+          'A user starts a run. The API checks who they are and which customer they belong to.',
+          'The API starts a workflow with one task for each invoice.',
+          'A worker takes an invoice when it has the memory for it.',
+          'The AI calls go through a gateway.',
+          "Each result is saved in the customer's own schema.",
+          'When the run is done, other services hear about it.',
+        ],
+      },
+    },
+    {
+      title: 'Keeping customers apart',
+      decisions: [
+        decision(
+          'A schema and a role for each customer',
+          "In shared tables, one forgotten filter shows a customer someone else's invoices.",
+          'Each customer has a PostgreSQL schema and a role that only reaches that schema. Every request and background task is tied to one customer first. Without one, it fails.',
+          'A mistake in a query stays inside one customer.',
+        ),
+        decision(
+          'Migrations one customer at a time',
+          'With separate schemas, the same migration runs many times, and any of them can fail.',
+          'One command updates each schema on its own and carries on when one fails. Running it again skips the finished ones.',
+          "One customer's failed migration doesn't hold up the others.",
+        ),
+      ],
+    },
+    {
+      title: 'Not losing work',
+      decisions: [
+        decision(
+          'A simple queue first, Temporal later',
+          'A restart in the middle of a run failed the whole run, and the user had to start again.',
+          'For the first version we ruled out a workflow engine and used a job table in PostgreSQL. When the target became thousands of invoices from one click, I moved the runs to Temporal, with one activity for each invoice.',
+          'After a crash, only the invoices in progress are checked again.',
+        ),
+        decision(
+          'The database decides what is done',
+          'Temporal can run a task twice, and every AI call costs money.',
+          'The workflow only carries IDs. Each task looks in the database first and skips an invoice that is already finished.',
+          'A finished invoice is never checked or billed twice.',
+        ),
+        decision(
+          'Transactional outbox',
+          'A run could be saved as finished and the message about it lost.',
+          'The event is saved in the same transaction that finishes the run. A relay sends it to RabbitMQ and tries again until the broker confirms it.',
+          "Other services don't miss a finished run.",
+        ),
+      ],
+    },
+    {
+      title: 'Staying up under load',
+      decisions: [
+        decision(
+          'Workers that know their limit',
+          'Each worker took a fixed number of invoices and ran out of memory. An invoice needs about three times as much at the end as at the start.',
+          "Temporal's own tuner only looks at the memory in use now. I added a rule that reserves what each invoice will still need, learned from the ones before it.",
+          'Extra invoices wait in the queue, and the worker stays up.',
+        ),
+        decision(
+          'The memory leak behind it',
+          'In a load test, finished invoices stayed in memory. The third one in a row crashed the worker.',
+          "Pooled database connections still held a reference to the finished run. I changed how they're opened, so they hold nothing.",
+          'In the next test, 30 invoices in a row ran with steady memory.',
+        ),
+        decision(
+          'One gateway for AI calls',
+          'All AI calls went to one model deployment. When it was busy or down, everything stopped.',
+          'The gateway spreads the calls over several deployments and goes around one that fails.',
+          'We could add capacity in the configuration, without touching the application.',
+        ),
+      ],
+    },
+    {
+      title: 'Trade-offs',
+      rows: [
+        ['Schema per customer', 'The isolation is stronger, but every migration runs once for each customer.'],
+        ['Temporal', 'It is one more system to run. We accepted that because our other products need durable workflows too.'],
+        ['Memory reserve', 'A worker sometimes takes fewer invoices than it could. I prefer a slower run to a crash.'],
+      ],
+    },
+    {
+      title: 'Result',
+      text: ['The proof of concept became an MVP with single sign-on, separate customer data and billing, and real users worked with it. In a load test, the queue finished 1,000 simulated invoices without a failure. The design target is 10,000 from one click.'],
+    },
+  ],
+  links: [{ text: 'Back to the portfolio', href: '/#invoices' }],
+};
+
+/** The pages behind the "System design" buttons. */
+export const systemDesigns = [careeropsDesign, invoicesDesign];
 
 /** The words around the story itself. */
 export const story = {

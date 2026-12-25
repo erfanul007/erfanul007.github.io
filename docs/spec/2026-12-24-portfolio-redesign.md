@@ -32,7 +32,7 @@ Everything goes live in one release. Each slice ends with something the owner ca
 | S3 Invoice checks | The stop | S1 |
 | S4 Skills, the way home and Projects | The patch panel, the cable and the wall, the desk, the laptop and the phone, Projects and its three stops | S1 |
 | S5 Awards, Education and Contact | The badge and the trophy, the notebook and the end | S4 |
-| S6 Detail pages | Up to four pages, written with the owner. Can run beside S2 to S5 | S0 |
+| S6 Detail pages | Two pages, CareerOps and Invoice checks, written with the owner. Can run beside S2 to S5 | S0 |
 | S7 Release | Share picture, analytics, the move to Cloudflare Pages | all |
 
 S1 carries the first work stop on purpose. The scroll engine, the handover, a window and the motion test are proven on one stop before the others are built on them. Until a stop's scene is built, the map still lists it and its text shows over the closed rack, or over the desk once S4 has built it.

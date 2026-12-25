@@ -94,8 +94,6 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **On the parts.** ENTRA on the card's chip.
 
-**Link.** Read how it worked, to `/work/dental-platform`, if the page exists.
-
 ## Bid platform
 
 **Part.** The processor and the memory beside it.
@@ -120,8 +118,6 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **On the parts.** GPU 01, GRAPH RAG and LOCAL on the cover. FASTAPI, CREWAI and NEO4J on three chips.
 
-**Link.** Read how it worked, to `/work/ai-assistant`, if the page exists.
-
 ## Invoice checks
 
 **Part.** Four of the server's drives, in its front.
@@ -134,7 +130,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **On the parts.** CUSTOMER 1 to 4 on the drives.
 
-**Link.** Read how it worked, to `/work/invoice-checks`, if the page exists.
+**Link.** System design, to `/work/invoice-checks`. It stands under the text about tenant isolation, because the first text fills a small phone.
 
 ## Skills
 
@@ -259,11 +255,11 @@ Email, GitHub, LinkedIn and the resume file are the ones of the current site. Ea
 
 A page exists only if it can show a problem, the options, the decision and the result. Otherwise the stop keeps its windows and the link is left out. A page is as long as its decisions need, and each decision shows its problem, solution and value. The text is written with the owner in S6.
 
-The system drawing on the CareerOps page is our own SVG, because Mermaid cannot play numbered steps along a route. Each step lights its route and its parts, and one centred line under the drawing says what happens. Pressing a number jumps to its step, and a button pauses the drawing. With reduced motion it stands still, and all steps are listed. They are also listed without JavaScript. The drawing is as wide as the text, and phones get a second layout.
+The dental platform and the AI assistant have no page. Each has one decision to show, and its stop already tells it.
+
+The system drawing on each page is our own SVG, because Mermaid cannot play numbered steps along a route. Each step lights its route and its parts, and one centred line under the drawing says what happens. Pressing a number jumps to its step, and a button pauses the drawing. With reduced motion it stands still, and all steps are listed. They are also listed without JavaScript. The drawing is as wide as the text, and phones get a second layout.
 
 | Address | The decision it explains |
 |---|---|
-| `/work/dental-platform` | How to change the sign-in of 100,000+ users without one risky day |
-| `/work/ai-assistant` | How sending a task to the same running model cut the wait from 10 minutes to under 2 |
-| `/work/invoice-checks` | How to keep each customer's data apart, and keep a person in charge of the law |
+| `/work/invoice-checks` | How a proof of concept became a product for several customers. It covers isolation, durable work and load. How the checks work stays with the company. Built, and opened by the System design button at Invoice checks |
 | `/work/careerops` | How one backend serves people and their AI agents. The page covers the whole system. The user profile has its own section, because it decides how the agents work for each user. Built, and opened by the System design button at CareerOps |

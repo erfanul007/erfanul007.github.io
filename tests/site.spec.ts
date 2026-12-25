@@ -43,10 +43,9 @@ test.describe('without JavaScript', () => {
     expect(missing(words(notFound), await lost.text())).toEqual([]);
   });
 
-  test('the system design page holds all its words and leads back to its stop', async ({ page }) => {
-    const { path, title, ...rest } = content.systemDesign;
+  for (const { id, path, title, ...rest } of content.systemDesigns) test(`the system design page ${path} holds all its words and leads back to its stop`, async ({ page }) => {
     await page.goto('/');
-    await page.locator('#careerops').getByRole('link', { name: 'System design' }).click();
+    await page.locator(`#${id}`).getByRole('link', { name: 'System design' }).click();
     await expect(page).toHaveURL(path);
     await expect(page.locator('h1')).toHaveText(title);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', content.site.url + path);
@@ -55,7 +54,7 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', description);
     expect(words(shown).filter((w) => !text.includes(w))).toEqual([]);
     await page.getByRole('link', { name: 'Back to the portfolio' }).click();
-    await expect(page.locator('#careerops')).toBeInViewport();
+    await expect(page.locator(`#${id}`)).toBeInViewport();
   });
 
   test('the full lists, the windows and the map work', async ({ page }) => {
@@ -68,9 +67,9 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('the system diagram plays, stops and jumps to a step', async ({ page }) => {
+for (const { path } of content.systemDesigns) test(`the system diagram on ${path} plays, stops and jumps to a step`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto(content.systemDesign.path);
+  await page.goto(path);
   const system = page.locator('.system');
   const drawing = system.locator('.across svg');
   const line = system.locator('li.on');
@@ -94,9 +93,9 @@ test('the system diagram plays, stops and jumps to a step', async ({ page }) => 
   await expect(line).toHaveText(steps[2]);
 });
 
-test('the system diagram stands still with reduced motion and lists every step', async ({ page }) => {
+for (const { path } of content.systemDesigns) test(`the system diagram on ${path} stands still with reduced motion and lists every step`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(content.systemDesign.path);
+  await page.goto(path);
   await expect(page.locator('.system button:visible')).toHaveCount(0);
   await expect(page.locator('.system .now:visible')).toHaveCount(0);
   for (const step of await page.locator('.system li').all()) await expect(step).toHaveCSS('opacity', '1');
@@ -119,7 +118,7 @@ test('every link inside the page has a target, and a link to a full list opens i
   await expect(page.locator('#all-projects')).toBeInViewport();
 });
 
-for (const path of ['/', content.systemDesign.path]) for (const [width, height] of SIZES) {
+for (const path of ['/', ...content.systemDesigns.map((design) => design.path)]) for (const [width, height] of SIZES) {
   test(`no text overlaps or leaves the window on ${path} at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto(path);

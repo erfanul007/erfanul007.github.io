@@ -1,98 +1,24 @@
 ---
-import { diagramButton, type SystemDrawing } from '../content';
-type Props = SystemDrawing;
-const { alt, nodes, groups, steps } = Astro.props;
+import { diagramButton, type SystemWords } from '../content';
+import type { Box, Drawing } from './drawings';
+type Props = SystemWords & Drawing;
+const { alt, nodes, groups, steps, layouts, lit, icons } = Astro.props;
 
-type NodeId = keyof SystemDrawing['nodes'];
-type Box = [x: number, y: number, width: number, height: number];
-type Drawing = {
-  name: string;
-  size: [width: number, height: number];
-  boxes: Record<NodeId, Box>;
-  groups: Record<keyof SystemDrawing['groups'], Box>;
-  /** Where a group's name starts, clear of the routes. */
-  labelAt: number;
-  /** One path for each step, and the middle of its number. */
-  routes: { path: string; number: [x: number, y: number] }[];
-};
-
-const wide: Drawing = {
-  name: 'across',
-  size: [704, 314],
-  boxes: {
-    web: [1, 36, 129, 56], agent: [1, 140, 129, 56], boards: [1, 244, 129, 56],
-    proxy: [162, 36, 104, 264],
-    rest: [308, 36, 108, 56], oauth: [308, 140, 108, 56], mcp: [308, 244, 108, 56],
-    services: [436, 36, 122, 264],
-    jobs: [602, 36, 92, 56], resumes: [602, 140, 92, 56], profile: [602, 244, 92, 56],
-  },
-  groups: { backend: [296, 1, 274, 312], database: [592, 1, 111, 312] },
-  labelAt: 12,
-  routes: [
-    { path: 'M130 64H214V168H308', number: [12, 18] },
-    { path: 'M130 168H214V272H602', number: [12, 122] },
-    { path: 'M65 196V244', number: [84, 220] },
-    { path: 'M130 168H214V272H493V64H602', number: [46, 122] },
-    { path: 'M130 64H602', number: [46, 18] },
-    { path: 'M130 168H214V272H493V168H602', number: [80, 122] },
-    { path: 'M130 64H493V272H602', number: [80, 18] },
-  ],
-};
-const tall: Drawing = {
-  name: 'down',
-  size: [320, 610],
-  boxes: {
-    boards: [170, 1, 149, 54], agent: [170, 86, 149, 54], web: [1, 86, 149, 54],
-    proxy: [1, 188, 318, 54],
-    rest: [10, 306, 95, 54], oauth: [112, 306, 96, 54], mcp: [215, 306, 95, 54],
-    services: [10, 392, 300, 60],
-    jobs: [10, 542, 95, 54], resumes: [112, 542, 96, 54], profile: [215, 542, 95, 54],
-  },
-  groups: { backend: [1, 274, 318, 190], database: [1, 510, 318, 99] },
-  labelAt: 64,
-  routes: [
-    { path: 'M120 140V215H160V306', number: [14, 164] },
-    { path: 'M290 140V215H262V542', number: [184, 164] },
-    { path: 'M245 86V55', number: [268, 71] },
-    { path: 'M290 140V215H262V422H57V542', number: [218, 164] },
-    { path: 'M120 140V215H57V542', number: [48, 164] },
-    { path: 'M290 140V215H262V422H160V542', number: [252, 164] },
-    { path: 'M120 140V215H57V422H262V542', number: [82, 164] },
-  ],
-};
-
-/** The parts each step lights up. */
-const lit: NodeId[][] = [
-  ['web', 'proxy', 'oauth'],
-  ['agent', 'proxy', 'mcp', 'services', 'profile'],
-  ['agent', 'boards'],
-  ['agent', 'proxy', 'mcp', 'services', 'jobs'],
-  ['web', 'proxy', 'rest', 'services', 'jobs'],
-  ['agent', 'proxy', 'mcp', 'services', 'resumes'],
-  ['web', 'proxy', 'rest', 'services', 'profile'],
-];
-const icons: Partial<Record<NodeId, string>> = {
-  web: 'M1 2h12v10H1zM1 5h12',
-  agent: 'M7 1l1.6 4.4L13 7 8.6 8.6 7 13 5.4 8.6 1 7l4.4-1.6z',
-  boards: 'M6 1a5 5 0 1 0 0 10A5 5 0 1 0 6 1M9.6 9.6L13 13',
-  proxy: 'M7 1l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V3z',
-};
 /** The time one step has, enough to read its line. */
 const SECONDS = 4;
 const share = 1 / steps.length;
-const ids = Object.keys(nodes) as NodeId[];
 /** The place to press around a number, larger than the number itself. */
-const target = ([x, y]: [number, number], [width, height]: Drawing['size']) =>
+const target = ([x, y]: [number, number], [width, height]: [number, number]) =>
   `left: ${(x - 17) / width * 100}%; top: ${(y - 22) / height * 100}%; width: ${34 / width * 100}%; height: ${44 / height * 100}%`;
 const rect = ([x, y, width, height]: Box) => ({ x, y, width, height, rx: 7 });
 ---
 <div class="system" data-seconds={SECONDS}>
-  {[wide, tall].map(({ name, size, boxes, groups: around, labelAt, routes }) => (
+  {layouts.map(({ name, size, boxes, groups: around, labelAt, routes }) => (
     <div class={name}>
       <svg viewBox={`0 0 ${size.join(' ')}`} role="img" aria-label={alt}>
         <defs><marker id={`tip-${name}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l6 3-6 3" /></marker></defs>
-        {(['backend', 'database'] as const).map((id) => (
-          <><rect class="group" {...rect(around[id])} /><text class="of" x={around[id][0] + labelAt} y={around[id][1] + 21}>{groups[id]}</text></>
+        {Object.entries(groups).map(([id, group]) => (
+          <><rect class="group" {...rect(around[id])} /><text class="of" x={around[id][0] + labelAt} y={around[id][1] + 21}>{group}</text></>
         ))}
         {routes.map(({ path }) => <path class="way" d={path} marker-end={`url(#tip-${name})`} />)}
         {routes.map(({ path }, i) => (
@@ -102,9 +28,8 @@ const rect = ([x, y, width, height]: Box) => ({ x, y, width, height, rx: 7 });
             <animate attributeName="opacity" values="1;0" keyTimes={`0;${share}`} calcMode="discrete" dur={`${SECONDS * steps.length}s`} begin={`${i * SECONDS}s`} repeatCount="indefinite" />
           </g>
         ))}
-        {ids.map((id) => {
+        {Object.entries(nodes).map(([id, [title, ...notes]]) => {
           const [x, y, width, height] = boxes[id];
-          const [title, ...notes] = nodes[id];
           // A high box shows its notes as parts of their own.
           const inside = height > 100;
           const part = (height - 44) / notes.length;
