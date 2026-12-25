@@ -186,19 +186,19 @@ export class Pointers {
     cursor.size = [this.ruler.measureText(pointer.name).width + this.padding[0] + (icon ? ICON * textScale : 0), this.padding[1]];
   }
 
-  /** Puts the name on the first free side: right below, left below, right above, left above. It covers another arrow only when every other side is taken, and with no side free it is hidden. */
+  /** Puts the name on the first free side: right below, left below, right above, left above. With no side free it is hidden, so it never seems to belong to another arrow. */
   private placeTag(cursor: Cursor, taken: Box[], { width, height, textScale }: Layout) {
     const [w, h] = cursor.size;
     const onSide = (side: number) => boxAt(cursor.at[0] + (side % 2 ? -w - 2 * textScale : 13 * textScale), cursor.at[1] + (side > 1 ? -h - 3 * textScale : 15 * textScale), w, h);
     const arrows = this.cursors.filter((other) => other.out && other !== cursor).map(({ at: [x, y] }) => boxAt(x, y, ARROW * textScale, ARROW * textScale));
-    const free = (blocked: Box[]) => (side: number) => {
+    const blocked = [...taken, ...arrows];
+    const free = (side: number) => {
       const box = onSide(side);
       const inside = box.left >= 0 && box.right <= width && box.top >= 0 && box.bottom <= height;
       return inside && !blocked.some((other) => overlap(box, other));
     };
     // The side it is on comes first, so a tag does not flicker between two.
-    const sides = [cursor.side, 0, 1, 2, 3];
-    const side = sides.find(free([...taken, ...arrows])) ?? sides.find(free(taken));
+    const side = [cursor.side, 0, 1, 2, 3].find(free);
     cursor.tag.style.visibility = side === undefined ? 'hidden' : 'visible';
     if (side === undefined) return;
     cursor.side = side;
