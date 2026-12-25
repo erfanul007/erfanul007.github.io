@@ -115,8 +115,8 @@ Detail follows the lens. A part that fills the window has its screws, contacts, 
 - A screw has a head, a cross slot, a shaft and a hole where it goes.
 - Lines keep one width on screen at any distance, and fine patterns fade out before they can shimmer.
 - Text on metal is a single stroke, as if milled. It is a label, as on real hardware: the owner's name as the maker's mark, a unit's name, the tool a chip stands for, or what an award is for. The notebook is the one exception, with handwriting.
-- Logos appear in one place: the label strip of the patch panel, at the Skills stop. Each is one colour, engraved like the other labels, and sits beside its name. It turns orange only while its row is lit.
-- A logo goes in only if its owner's brand rules allow this use in one colour, checked on the day it is added. AWS and Azure stay as text.
+- The label strip of the patch panel names the tools in text, engraved like the other labels. A label turns orange only while its row is lit.
+- There are no tool logos. The brand rules of .NET, Python, React, RabbitMQ and PostgreSQL were checked on 2026-12-25. None clearly allows an engraved logo in one other colour, and RabbitMQ allows its name only.
 
 ## Camera and space
 
@@ -131,7 +131,7 @@ Detail follows the lens. A part that fills the window has its screws, contacts, 
 |---|---|---|---|---|---|
 | Laptop and up | Everything else | About a third of the width, left at the rack and right at the desk | Beside the text | Button, bottom right | Top right |
 | Upright | Not sideways, and at most 800 px wide or taller than wide | Bottom. On Start the text is at the top and the rack below it | Above the text | One button at the bottom | Top right, smaller |
-| Small phone | Upright and under 640 px tall | Bottom. The lead sentence is hidden where proof rows follow it. At Skills only the lit row shows. Until S4 lights the rows, here and on a sideways phone the title and the All skills button stand alone | Above | One button | Top right, smallest |
+| Small phone | Upright and under 640 px tall | Bottom. The lead sentence is hidden where proof rows follow it. At Skills only the lit row shows, here and on a sideways phone | Above | One button | Top right, smallest |
 | Sideways phone | At most 520 px tall and wider than tall. Checked first | Left, a bit over a third | Right | One button | Top right, smaller |
 
 On a very wide monitor the side margins grow, so everything stays near the middle.
@@ -193,7 +193,7 @@ A small arrow with a name tag under its right side. It scales with the text.
 | Checked | Up | Checked |
 | Erfanul | Hot | Erfanul, or an invitation |
 
-- A name is 32 characters at most. Where the text beside it has a word for the job, the name uses that word.
+- A name is 34 characters at most, the length of the longest skill row with its verb. Where the text beside it has a word for the job, the name uses that word.
 - At most four white pointers and the orange one at once. In an upright window helpers have no name tag where a button needs the room.
 - Two tags never overlap, and none leaves the window or covers a button.
 - They live in the orange light. A pointer leaves it small and orange, flies to its part with a short trail on a light spring with a slight curve, and turns to its own colour as it arrives after about half a second. Its name appears only then. Several leave one after another.
@@ -265,7 +265,6 @@ The story is one page. The address ends in the current stop's name in small lett
 | The story is too long for a busy reader | Facts on the first screen, map, the three full lists, plain page, 40 screen limit. The test with three people decides | Before release |
 | The prototype is the only record of the tuned shapes | With the owner's agreement, the local branch `prototype/portfolio` stays unpushed until every stop is rebuilt and approved, then it is deleted | S1 to S5 |
 | A detail page cannot show a problem, the options, a decision and a result | It stays a window, and the link is left out | S6 |
-| Tool logos clutter the panel or add little | The owner sees the patch panel with and without them and picks | S4 |
 | The trophy does not look like the real one | The owner gives a photo before S5 starts | S5 |
 | A product picture shows private data | Pictures use demo data only, and the owner checks each one | S4 |
 | The dot screen cannot be read on a small phone | Its words are in the page text | S1 |

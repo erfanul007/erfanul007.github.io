@@ -155,7 +155,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **Pointers.** One helper, named "Plugging in" and the tools of the lit row. Nothing is taken out here, so there is no check.
 
-**On the parts.** A label for each row on the panel's strip. Logos, if the owner picks them and the brand rules allow: .NET, Python, React, RabbitMQ, PostgreSQL.
+**On the parts.** A label for each row on the panel's strip: .NET, PYTHON, REACT, RABBITMQ, LLMS, POSTGRESQL, AZURE. No logos.
 
 ## The way home
 
@@ -177,7 +177,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 ## CareerOps
 
-**Part.** The laptop, with the real product in a browser. The browser has two tabs, CareerOps and ReonSight AI.
+**Part.** The laptop, with the real product in a browser. The browser has three tabs: erfanul.com with the terminal of the stop before, CareerOps and ReonSight AI.
 
 **What happens.** The orange pointer clicks the CareerOps tab. Two AI agents work in the page, one scoring a job and one saving jobs.
 
@@ -187,7 +187,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 ## ReonSight AI
 
-**Part.** The laptop, with the second tab.
+**Part.** The laptop, with the third tab.
 
 **What happens.** The orange pointer clicks the ReonSight AI tab and the page changes.
 
