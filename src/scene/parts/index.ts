@@ -1,25 +1,38 @@
 import type { Mesh } from '../mesh';
+import { range } from '../math';
 import { bladeEnclosure } from './blade-enclosure';
 import { cable } from './cable';
+import { desk, phoneShadow } from './desk';
 import { customerName, drive } from './drive';
 import { fanBlades, fanFrame } from './fan';
 import { backPlate, blower, coolingFins, copperPlate, graphicsCard, graphicsCover } from './graphics-card';
 import { fact, knowledgeGraph } from './knowledge-graph';
+import { laptopBase, laptopLid } from './laptop';
 import { mainboard, memory } from './mainboard';
 import { networkCard, networkCooler, userGroup } from './network-card';
-import { emailCord, eventCord, letter, networkSwitch, noticeCord, patchCords, patchPanel } from './patch';
+import { notebook, pen } from './notebook';
+import { cord, CORD_COUNT, letter, networkSwitch, PANEL_LABELS, panelLabel, patchPanel } from './patch';
+import { phone } from './phone';
 import { powerSupply } from './power-supply';
 import { core, heatSpreader, page, processor, processorCooler } from './processor';
 import { rackFrame } from './rack';
 import { screenUnit } from './screen-unit';
 import { frontCover, lid, rails, thumbscrew, tray } from './server-case';
+import { wall } from './wall';
 
-/** Every part of the scene, in the order they are built. */
-export const PARTS = {
-  rackFrame, screenUnit, patchPanel, networkSwitch, patchCords, eventCord, emailCord, noticeCord, letter, cable, bladeEnclosure,
-  tray, rails, lid, frontCover, thumbscrew, drive, customer1: customerName(1), customer2: customerName(2), customer3: customerName(3), customer4: customerName(4), fanFrame, fanBlades, powerSupply,
+type Draw = (m: Mesh) => void;
+/** Parts that differ only by a number, named `name0`, `name1` and so on. */
+type Numbered = 'cord' | 'panelLabel' | 'customer';
+const numbered = (name: Numbered, count: number, draw: (i: number) => Draw) => Object.fromEntries(range(count).map((i) => [`${name}${i}`, draw(i)])) as Record<never, Draw>;
+
+/** Every part of the rack, in the order they are built. */
+export const SERVER_PARTS = {
+  rackFrame, screenUnit, patchPanel, networkSwitch, ...numbered('cord', CORD_COUNT, cord), ...numbered('panelLabel', PANEL_LABELS.length, panelLabel), letter, cable, bladeEnclosure,
+  tray, rails, lid, frontCover, thumbscrew, drive, ...numbered('customer', 4, customerName), fanFrame, fanBlades, powerSupply,
   mainboard, memory, processor, core, heatSpreader, processorCooler, page, networkCard, networkCooler, userGroup,
   graphicsCard, backPlate, copperPlate, coolingFins, blower, graphicsCover, knowledgeGraph, fact,
-} satisfies Record<string, (m: Mesh) => void>;
+};
+/** The way to the desk, and everything on it. */
+export const DESK_PARTS = { wall, desk, laptopBase, laptopLid, phoneShadow, phone, notebook, pen };
 
-export type PartName = keyof typeof PARTS;
+export type PartName = keyof typeof SERVER_PARTS | keyof typeof DESK_PARTS | `${Numbered}${number}`;

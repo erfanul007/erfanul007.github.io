@@ -25,7 +25,7 @@ export function placeCustomerDrives({ add, spots }: Pick<Subject, 'add' | 'spots
     // The last drive keeps the light.
     spots.driveLight = [at[0] + DRIVE_LIGHT[0], at[1] + DRIVE_LIGHT[1], at[2] + DRIVE_LIGHT[2]];
     if (!out) continue;
-    add(`customer${(customer + 1) as 1 | 2 | 3 | 4}`, at);
+    add(`customer${customer}`, at);
     placeInvoice({ add, spots }, customer, [at[0], at[1] + DRIVE_TOP, at[2] + PAPER_AT], invoicesThere(time), seconds);
   }
   const [, y, z] = closed(0);

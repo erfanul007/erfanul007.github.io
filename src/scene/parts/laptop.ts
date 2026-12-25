@@ -1,0 +1,47 @@
+import { Mesh } from '../mesh';
+import type { Vec2, Vec3 } from '../math';
+
+// A 14-inch laptop is about 31 x 22 cm: https://support.apple.com/en-us/121552
+
+const [WIDTH, DEPTH] = [31, 22];
+const BASE = 1.45;
+const KEY = 1.86;
+/** One row of keys: distance from the middle, the width of each key, and how deep the row is. */
+const KEYS: [z: number, widths: number[], depth: number][] = [
+  [-8.2, Array(15).fill(1), 1.1],
+  [-6.7, [...Array(13).fill(1), 2], 1.62],
+  [-5, [1.5, ...Array(12).fill(1), 1.5], 1.62],
+  [-3.3, [1.8, ...Array(11).fill(1), 2.2], 1.62],
+  [-1.6, [2.4, ...Array(10).fill(1), 2.6], 1.62],
+  [0.2, [1, 1, 1, 1.3, 5.4, 1.3, 1, 1, 1, 1], 1.62],
+];
+
+/** Where the lid turns, from the middle of the base. */
+export const HINGE: Vec3 = [0, BASE + 0.05, -DEPTH / 2];
+/** The glass on the inside of the lid, in the lid's own coordinates. The closed lid lies on its face, so the page is turned around. */
+export const GLASS: { middle: Vec3; size: Vec2; round: number } = { middle: [0, -0.14, 11.125], size: [28.4, -18.15], round: 0.25 };
+
+export function laptopBase(m: Mesh) {
+  m.box([0, 0, 0], [WIDTH, BASE, DEPTH], 'steel', { round: 1.2 });
+  m.box([0, BASE - 0.06, -3.6], [28.4, 0.08, 10.6], 'plastic', { round: 0.5, gap: 3 });
+  for (const [z, widths, depth] of KEYS) {
+    let x = (-KEY * 15) / 2;
+    for (const share of widths) {
+      const width = share * KEY;
+      m.box([x + width / 2, BASE + 0.02, z], [width - 0.22, 0.16, depth - 0.2], 'chip', { round: 0.16, gap: 0.9 });
+      x += width;
+    }
+  }
+  m.box([0, BASE - 0.04, 6.3], [11, 0.06, 7], 'steel', { round: 0.5, gap: 3 });
+  for (const z of [4.4, 7.6]) m.box([-WIDTH / 2, 0.5, z], [0.06, 0.5, 1], 'chip', { gap: 0.8 });
+  for (const side of [-1, 1]) m.box([side * 9, 0.9, -DEPTH / 2 - 0.1], [6, 0.7, 0.8], 'plastic', { round: 0.2, gap: 1 });
+}
+
+/** The lid lies on its face when it is closed. Its hinge is at the origin. */
+export function laptopLid(m: Mesh) {
+  m.box([0, 0, 10.8], [WIDTH, 0.62, 21.6], 'steel', { round: 1.2 });
+  m.box([0, -0.05, 10.9], [30, 0.06, 20.4], 'plastic', { round: 0.7, gap: 3 });
+  m.box([0, -0.1, 11.1], [28.6, 0.06, 18.4], 'chip', { round: 0.2, gap: 3 });
+  m.cylinder([0, -0.12, 20.9], 0.16, 0.02, 'bright', { sides: 12, gap: 0.4 });
+  m.text('ERFANUL', [-Mesh.textWidth('ERFANUL', 1.7) / 2, 0.64, 9], 1.7);
+}

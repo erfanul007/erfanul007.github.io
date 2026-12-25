@@ -1,4 +1,5 @@
 import { mix, random, range, type Vec2, type Vec3 } from './math';
+import { outOfFocus, sheet, type RoomPicture } from './out-of-focus';
 
 // The aisle of a server room, drawn once and always out of focus.
 
@@ -25,7 +26,7 @@ const at = (side: Side, x: number, y: number, z: number): Vec2 => [
 const rgb = (r: number, g: number, b: number, alpha = 1) => `rgba(${r},${g},${b},${alpha})`;
 
 /** Paints the room on the page's own ground colour. */
-export function paintServerRoom(ground: Vec3): { soft: HTMLCanvasElement; clear: HTMLCanvasElement } {
+export function paintServerRoom(ground: Vec3): RoomPicture {
   const [canvas, g] = sheet(WIDTH, HEIGHT);
   const next = random(11);
   const dark = (alpha = 1) => rgb(...(ground.map((v) => Math.round(v * 255)) as Vec3), alpha);
@@ -50,7 +51,7 @@ export function paintServerRoom(ground: Vec3): { soft: HTMLCanvasElement; clear:
   ([[0, 0.3], [0.4, 0.12], [1, 0]] as Vec2[]).forEach(([stop, alpha]) => haze.addColorStop(stop, rgb(120, 150, 168, alpha)));
   g.fillStyle = haze;
   g.fillRect(0, 0, WIDTH, HEIGHT);
-  return { soft: outOfFocus(canvas, 512, 5.5, 0.3, dark), clear: outOfFocus(canvas, 768, 4.2, 0, dark) };
+  return { soft: behindGlass(canvas, 512, 5.5, 0.3, dark), clear: behindGlass(canvas, 768, 4.2, 0, dark) };
 }
 
 /** One rack: a door that catches the ceiling light, its units, and rows of small status lights. */
@@ -112,25 +113,12 @@ function upDown(g: Context, points: Vec2[], stops: [number, string][]) {
   return gradient;
 }
 
-/** A lens blur, made by averaging shifted copies. The edges get darker, more so with `shade`. */
-function outOfFocus(source: HTMLCanvasElement, width: number, radius: number, shade: number, dark: (alpha: number) => string) {
-  const COPIES = 64;
-  const [canvas, g] = sheet(width, width / 2);
-  g.imageSmoothingQuality = 'high';
-  range(COPIES).forEach((i) => {
-    const [angle, far] = [i * 2.4, Math.sqrt(i / COPIES) * radius];
-    g.globalAlpha = 1 / (i + 1);
-    g.drawImage(source, Math.cos(angle) * far - radius, Math.sin(angle) * far - radius, width + 2 * radius, width / 2 + 2 * radius);
-  });
-  g.globalAlpha = 1;
+/** The room out of focus. The edges get darker, more so with `shade`. */
+function behindGlass(source: HTMLCanvasElement, width: number, radius: number, shade: number, dark: (alpha: number) => string) {
+  const [canvas, g] = outOfFocus(source, width, radius);
   const edges = g.createLinearGradient(0, 0, width, 0);
   ([[0, 0.6], [0.3, 0.32], [0.5, 0.05], [0.8, 0.08], [1, 0.35]] as Vec2[]).forEach(([stop, alpha]) => edges.addColorStop(stop, dark(mix(alpha, 1, shade))));
   g.fillStyle = edges;
   g.fillRect(0, 0, width, width / 2);
   return canvas;
-}
-
-function sheet(width: number, height: number): [HTMLCanvasElement, Context] {
-  const canvas = Object.assign(document.createElement('canvas'), { width, height });
-  return [canvas, canvas.getContext('2d')!];
 }

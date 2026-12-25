@@ -21,6 +21,15 @@ const towed = curve.map((at, i) => ({ at, along: lengths[i] })).filter(({ along 
 export function cable(m: Mesh) {
   m.tube(curve, RADIUS, 'copper');
   plug(m);
+  const [x, y, z] = WAY[WAY.length - 1];
+  m.box([x - 1.6, y - 0.47, z + 0.1], [2.6, 0.9, 1.3], 'plastic', { round: 0.2, gap: 1 });
+}
+
+/** A place on the cable, 0 at the patch panel and 1 at the laptop. */
+export function onCable(share: number): Vec3 {
+  const along = clamp(share) * lengths[lengths.length - 1];
+  const i = Math.max(1, lengths.findIndex((length) => length >= along));
+  return mix3(curve[i - 1], curve[i], (along - lengths[i - 1]) / (lengths[i] - lengths[i - 1]));
 }
 
 /** Seconds of the opening between which the cable goes from tight to slack. */

@@ -1,7 +1,7 @@
 import { boxAt, NOWHERE } from './boxes';
 import { toWindow, viewOf } from './camera';
 import { DotScreen } from './dot-screen';
-import { frame } from './framing';
+import { frame, homeRect } from './framing';
 import { HANGS, HangingScreen, type Dock } from './hanging-screen';
 import { Labels } from './labels';
 import { readLayout, type Layout } from './layout';
@@ -10,7 +10,8 @@ import { pageColors } from './look';
 import { clamp, mix, type Vec2 } from './math';
 import { Mesh } from './mesh';
 import { Opening } from './opening';
-import { PARTS, type PartName } from './parts';
+import { drawPages, loadPictures, PAGE_COUNT } from './draw-pages';
+import { DESK_PARTS, SERVER_PARTS } from './parts';
 import { pulledCable } from './parts/cable';
 import { SCREEN_SEAT } from './parts/screen-unit';
 import { Pointers } from './pointers';
@@ -18,11 +19,13 @@ import { middleOf, Renderer, type Model } from './renderer';
 import { ScrollHint } from './scroll-hint';
 import { paintServerRoom } from './server-room';
 import { SiteMap } from './site-map';
+import { SkillRows } from './skill-rows';
 import { SlowDevice } from './slow-device';
 import { setStage, spotIn, type SpotName } from './stage';
 import { Terminal } from './terminal';
 import { Texts } from './texts';
 import { chapterAt, landing, LENGTH, messageAt, moveAt, pointersAt, stopTimes, timeIn } from './timeline';
+import { paintWarmRoom } from './warm-room';
 import { Windows } from './windows';
 
 /** How fast the picture follows the scroll, per second. */
@@ -41,8 +44,9 @@ const BUILD_FOR = 8;
 const READABLE = 110;
 /** Scrolling this far ends the opening. */
 const SCROLL_SKIPS = 0.02;
-/** Steps of the terminal besides the shaders and the parts. */
-const FONTS_AND_ROOM = 2;
+const ROOMS = 2;
+/** Everything the terminal waits for. */
+const STEPS = 1 + Renderer.programCount + ROOMS + Object.keys({ ...SERVER_PARTS, ...DESK_PARTS }).length + PAGE_COUNT;
 
 const nextFrame = () => new Promise(requestAnimationFrame);
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -71,10 +75,12 @@ export class Story {
   private readonly pointers: Pointers;
   private readonly texts: Texts;
   private readonly map = new SiteMap();
+  private readonly skillRows = new SkillRows();
   private readonly windows = new Windows();
   private readonly opening = new Opening();
   private readonly hint: ScrollHint;
-  private readonly terminal = new Terminal(FONTS_AND_ROOM + Renderer.programCount + Object.keys(PARTS).length);
+  private readonly terminal = new Terminal(STEPS);
+  private readonly pictures = loadPictures();
   private layout!: Layout;
   private pulled: Model | null = null;
   private frameId = 0;
@@ -113,31 +119,43 @@ export class Story {
     const light = terminal.step('light and materials', Renderer.programCount);
     await this.renderer.compile(nextFrame, light);
     await pause();
-    const room = terminal.step('server room');
+    const room = terminal.step('the two rooms', ROOMS);
     await nextFrame();
-    const { soft, clear } = paintServerRoom(this.colors.ground);
-    this.renderer.setRoom(soft, clear);
+    this.renderer.setRoom('server', paintServerRoom(this.colors.ground));
+    room();
+    await nextFrame();
+    this.renderer.setRoom('home', paintWarmRoom());
     room();
     await pause();
   }
 
-  /** Builds the parts one by one, a few in each frame. */
+  /** Builds everything the first picture can do without. */
   async build(hurry: () => boolean) {
-    const names = Object.keys(PARTS) as PartName[];
-    const built = this.terminal.step('server parts', names.length);
+    await this.buildParts('server parts', SERVER_PARTS, hurry);
+    await this.buildParts('desk parts', DESK_PARTS, hurry);
+    const page = this.terminal.step('project pictures', PAGE_COUNT);
+    await drawPages(this.pictures, (name, canvas) => {
+      this.renderer.setPage(name, canvas);
+      page();
+    });
+    this.allBuilt = true;
+    this.terminal.say('send the question');
+    if (!hurry()) await wait(READABLE * 4);
+  }
+
+  /** Builds parts one by one, a few in each frame. */
+  private async buildParts(step: string, parts: Record<string, (m: Mesh) => void>, hurry: () => boolean) {
+    const built = this.terminal.step(step, Object.keys(parts).length);
     let since = performance.now();
-    for (const name of names) {
+    for (const [name, draw] of Object.entries(parts)) {
       const mesh = new Mesh();
-      PARTS[name](mesh);
+      draw(mesh);
       this.renderer.models.set(name, this.renderer.upload(mesh));
       built();
       if (performance.now() - since < BUILD_FOR && hurry()) continue;
       await nextFrame();
       since = performance.now();
     }
-    this.allBuilt = true;
-    this.terminal.say('send the question');
-    if (!hurry()) await wait(READABLE * 4);
   }
 
   /** Starts the story, at a stop or where the page is scrolled to. */
@@ -161,6 +179,7 @@ export class Story {
     this.listeners?.abort();
     this.windows.close();
     this.texts.release();
+    this.skillRows.release();
     return this.map.release();
   }
 
@@ -290,7 +309,7 @@ export class Story {
     const reading = texts.reading(position, upright);
     const { shot, room, hiddenLeft } = frame(position, layout, reading, texts.startBottom, opening);
     const view = viewOf(shot, layout);
-    const { items, spots, rack } = setStage({ position, seconds: this.seconds, tug: this.hint.tug }, this.renderer.models);
+    const { items, spots, rack, displays, laptopLight } = setStage({ position, seconds: this.seconds, tug: this.hint.tug }, this.renderer.models);
     if (this.allBuilt) items.push({ model: this.cable(), name: 'cable', at: [0, 0, rack.z], dim: rack.dim });
 
     this.drawScreenDots(dt);
@@ -299,8 +318,10 @@ export class Story {
     const sparks = this.allBuilt ? sparksAt(position, spots, shot.reach, opening.running ? opening : null, this.pointers.pulse) : [];
     this.renderer.draw({
       view,
-      room: { rect: room, focus: Math.max(1 - opening.turned, 0.8 * (1 - reading.amount)) },
+      room: { server: room, home: homeRect(shot, layout), focus: Math.max(1 - opening.turned, 0.8 * (1 - reading.amount)), seam: spots.wall ? toWindow(view, spots.wall, layout)[0] / layout.width : 1 },
       items,
+      displays,
+      laptopLight,
       screen: { away, dock: this.dock, tilt: hanging.tilt(this.leaning), at: [0, 0, rack.z], dim: rack.dim * (1 - away) },
       sparks,
       hiddenLeft,
@@ -316,6 +337,7 @@ export class Story {
   private drawPage(spotAt: (name: SpotName) => Vec2, away: number, light: Vec2 | null, dt: number | null) {
     const { layout, opening, texts, position, dock } = this;
     texts.show(position, opening.text, layout);
+    this.skillRows.show(position);
     const hangs = away > HANGS;
     const screen = boxAt(dock.x - dock.halfWidth, dock.y - dock.halfHeight, dock.halfWidth * 2, dock.halfHeight * 2);
     const buttons = texts.placeButtons(position, spotAt, hangs ? screen : NOWHERE, layout);

@@ -10,9 +10,9 @@ import { BOARD_LIGHT, memorySlot, SOCKET } from './parts/mainboard';
 import type { PartName } from './parts';
 import type { NAMED_CHIPS } from './parts/graphics-card';
 import type { Letter } from './parts/patch';
-import { SLOT } from './parts/units';
-import type { Item, Model } from './renderer';
+import type { Display, Item, LaptopLight, Model } from './renderer';
 import { graphicsCardOut, placeGraphicsCard } from './subjects/graphics-card';
+import { placeDesk } from './subjects/desk';
 import { drivesNear, placeCustomerDrives } from './subjects/customer-drives';
 import { networkCardOut, placeNetworkCard } from './subjects/network-card';
 import { placeNetwork, switchNear } from './subjects/network-switch';
@@ -27,7 +27,7 @@ export type SpotName =
   | 'graphicsCoverEdge' | 'graphicsMemory' | 'graphicsContacts' | 'graphicsLight' | 'graphWalk' | `chip${keyof typeof NAMED_CHIPS}`
   | 'switchLight' | 'belowSwitchLeft' | 'belowSwitchRight' | `${Letter}Letter`
   | 'driveLight' | `customerDrive${number}` | `invoice${number}` | 'belowDrivesLeft' | 'belowDrivesMiddle' | 'belowDrivesRight'
-  | 'panelFront'
+  | `plug${number}` | 'wall' | 'careeropsTab' | 'reonsightTab' | 'score' | 'savedJobs' | 'laptopDeck' | 'phoneTop' | 'repayment' | 'besidePhone'
   | `screw${number}` | `group${number}`;
 export type Spots = Partial<Record<SpotName, Vec3>>;
 
@@ -46,7 +46,7 @@ type Moment = {
   /** How far the orange pointer pulls the server out as an invitation, in centimetres. */
   tug: number;
 };
-export type Stage = { items: Item[]; spots: Spots; /** Where the rack stands and how far it has faded. */ rack: { z: number; dim: number } };
+export type Stage = { items: Item[]; spots: Spots; /** Where the rack stands and how far it has faded. */ rack: { z: number; dim: number }; displays: Display[]; laptopLight: LaptopLight | null };
 
 export type Style = Omit<Item, 'model' | 'name' | 'at'>;
 type Add = (part: PartName, at: Vec3, style?: Style, name?: string) => void;
@@ -60,10 +60,15 @@ export type Subject = {
   dim: number;
 };
 
+/** What a thing on the desk gets to place itself. */
+export type DeskSubject = Pick<Subject, 'add' | 'spots'> & { displays: Display[]; shade: number };
+
 const FADED = 0.9;
 /** How dark the rack gets around a part at its front. */
 const SHADE = 0.72;
 const RACK_BACK = -95;
+/** Screens of the Skills stop. The wall is still outside the window then. */
+const DESK_FROM = 1;
 const LID_AT: Vec3 = [0, 8.85, -9.1];
 const COVER_AT: Vec3 = [0, 8.85, 23.9];
 const LID_HALF_DEPTH = 21.6;
@@ -82,6 +87,9 @@ export function setStage(moment: Moment, models: ReadonlyMap<string, Model>): St
   };
   const state = stateAt(moment.position);
 
+  const displays: Display[] = [];
+  const laptopLight = timeIn('skills', moment.position) > DESK_FROM ? placeDesk({ add, spots, displays }, moment.position) : null;
+
   const rack = placeRack(add, spots, state, moment.seconds);
   placeCase(add, spots, state, moment);
   if (state.lid > 0) {
@@ -92,7 +100,7 @@ export function setStage(moment: Moment, models: ReadonlyMap<string, Model>): St
     placeProcessor({ add, spots, apart, dim: dims.processor }, socket, bid, moment.seconds);
     placeGraphicsCard({ add, spots, apart, dim: dims.graphicsCard }, assistant, moment.seconds);
   }
-  return { items, spots, rack };
+  return { items, spots, rack, displays, laptopLight };
 }
 
 type State = ReturnType<typeof stateAt>;
@@ -106,6 +114,7 @@ function stateAt(position: number) {
   const closing = timeIn('closing', position);
   const safety = timeIn('safety', position);
   const invoices = timeIn('invoices', position);
+  const skills = timeIn('skills', position);
   const { pull, unscrew, lid, apart, together } = EXPERIENCE;
   const [networkCard, processor, graphicsCard] = [networkCardOut(dental), processorOpen(bid), graphicsCardOut(assistant)];
   const [networkSwitch, drives] = [switchNear(safety), drivesNear(invoices)];
@@ -116,6 +125,7 @@ function stateAt(position: number) {
     assistant,
     safety,
     invoices,
+    skills,
     pulled: ramp(opening, ...pull) * (1 - ramp(closing, ...CLOSING.push)),
     lid: ramp(opening, ...lid) * (1 - ramp(closing, ...CLOSING.lid)),
     apart: bump(opening, ...apart, ...together),
@@ -141,14 +151,13 @@ function stateAt(position: number) {
 /** Lets parts leave one after another, `order` 0 first. */
 const inTurn = (amount: number, order: number) => ease(clamp(amount * 1.5 - order * 0.5));
 
-function placeRack(add: Add, spots: Spots, { pulled, safety, shades }: State, seconds: number) {
+function placeRack(add: Add, spots: Spots, { pulled, safety, skills, shades }: State, seconds: number) {
   const z = RACK_BACK * pulled;
   const dim = ramp(pulled, 0.45, 1);
   for (const part of ['rackFrame', 'screenUnit', 'bladeEnclosure'] as const) add(part, [0, 0, z], { dim, shade: shades.others });
-  placeNetwork({ add, spots }, { dim, shade: shades.network }, z, safety, seconds);
+  placeNetwork({ add, spots }, { dim, shade: shades.network }, z, { safety, skills }, seconds);
   Object.assign(spots, {
     port: [PLUG[0], PLUG[1], PLUG[2] + z],
-    panelFront: [-14, SLOT.patchPanel, 34 + z],
   } satisfies Spots);
   return { z, dim };
 }

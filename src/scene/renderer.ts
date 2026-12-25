@@ -3,6 +3,8 @@ import type { Dock } from './hanging-screen';
 import { DRAWN_LINE, materialColors, materialShine, type PageColors } from './look';
 import { distance, mix3, type Matrix, type Vec2, type Vec3 } from './math';
 import { FACE_FLOATS, LINE_FLOATS, type Mesh } from './mesh';
+import type { RoomPicture } from './out-of-focus';
+import type { PageName } from './pages';
 import { SCREEN_SEAT } from './parts/screen-unit';
 import { SHADERS } from './shaders';
 
@@ -44,10 +46,37 @@ export type Item = {
   failed?: number;
   /** How far along its path a light has come, in centimetres. */
   followed?: number;
+  /** Turns the drawn lines orange. */
+  lit?: number;
 };
 
+/** The glass of the laptop or the phone, with a page on it. */
+export type Display = {
+  at: Vec3;
+  spin?: Item['spin'];
+  /** Its middle and size on the part. A negative depth turns the page around. */
+  middle: Vec3;
+  size: Vec2;
+  /** Radius of its corners. */
+  round: number;
+  /** The page it shows, and the one it turns to. */
+  from: PageName;
+  to: PageName;
+  turned: number;
+  /** Share of the page that is written, from the top. */
+  shown: number;
+  /** 0 is off, 1 is lit. */
+  glow: number;
+  shade: number;
+};
+/** The light that falls out of the laptop's display. */
+export type LaptopLight = { at: Vec3; facing: Vec3; from: PageName; to: PageName; turned: number; power: number };
+
 export type View = { matrix: Matrix; eye: Vec3; zoom: number };
-type RoomView = { rect: [number, number, number, number]; focus: number };
+/** Which part of the two room pictures is seen, and where in the window one ends and the other begins. */
+type RoomView = { server: Rect; home: Rect; focus: number; seam: number };
+/** Left, top, width and height, as shares. */
+export type Rect = [number, number, number, number];
 type ScreenPose = { away: number; dock: Dock; tilt: Vec3; at: Vec3; dim: number };
 export type Spark = { at: Vec3; size: number; dim: number };
 type Picture = {
@@ -55,6 +84,8 @@ type Picture = {
   room: RoomView;
   items: Item[];
   screen: ScreenPose;
+  displays: Display[];
+  laptopLight: LaptopLight | null;
   /** The orange light with its tail. The first one lights the parts around it. */
   sparks: Spark[];
   /** Everything left of this share of the window is hidden behind the neighbour racks. */
@@ -63,6 +94,8 @@ type Picture = {
 };
 
 const LAMP_POWER = 2.3;
+/** Texture units of the pages on a display. The rooms take 1 to 4. */
+const [FROM_UNIT, TO_UNIT] = [5, 6];
 /** `FINEST_GAP` for a slow device. */
 const COARSE_GAP = 5;
 
@@ -75,6 +108,7 @@ export class Renderer {
   private readonly spark: WebGLVertexArrayObject;
   private readonly glass: WebGLVertexArrayObject;
   private readonly dotTexture: WebGLTexture;
+  private readonly pages = new Map<PageName, { texture: WebGLTexture; color: Vec3 }>();
   private pixelRatio = 1;
   private page: Vec2 = [1, 1];
 
@@ -143,14 +177,27 @@ export class Renderer {
     model.buffers.forEach((buffer) => this.gl.deleteBuffer(buffer));
   }
 
-  setRoom(soft: TexImageSource, clear: TexImageSource) {
+  setRoom(room: 'server' | 'home', { soft, clear }: RoomPicture) {
     const { gl } = this;
+    const [softUnit, clearUnit] = room === 'server' ? [gl.TEXTURE1, gl.TEXTURE2] : [gl.TEXTURE3, gl.TEXTURE4];
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    ([[gl.TEXTURE1, soft], [gl.TEXTURE2, clear]] as const).forEach(([unit, image]) => {
+    ([[softUnit, soft], [clearUnit, clear]] as const).forEach(([unit, image]) => {
       this.texture(unit);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     });
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  }
+
+  /** Stores a page for the displays, in every size, so its small print does not shimmer. */
+  setPage(name: PageName, page: HTMLCanvasElement) {
+    const { gl } = this;
+    const texture = this.texture(gl.TEXTURE0 + FROM_UNIT);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    this.pages.set(name, { texture, color: averageColor(page) });
   }
 
   setDots(dots: Uint8Array) {
@@ -185,6 +232,7 @@ export class Renderer {
     const solid = visible.filter(({ dim = 0 }) => dim === 0);
     const fading = visible.filter(({ dim = 0 }) => dim > 0);
     this.drawFaces(picture, solid);
+    this.drawDisplays(picture);
     gl.enable(gl.BLEND);
     this.drawLines(picture, solid);
     this.drawLights(picture, solid);
@@ -223,7 +271,7 @@ export class Renderer {
     const { ground, hot, up, bad } = this.colors;
     const [head] = picture.sparks;
     const program = this.use(picture, 'faces');
-    program.set({ ground, materials: materialColors, shines: materialShine, lamp: head ? [...head.at, LAMP_POWER] : [0, 0, 0, 0] });
+    program.set({ ground, materials: materialColors, shines: materialShine, lamp: head ? [...head.at, LAMP_POWER] : [0, 0, 0, 0], ...this.laptopValues(picture.laptopLight) });
     gl.enable(gl.POLYGON_OFFSET_FILL);
     for (const item of items) {
       if (!item.model.faces) continue;
@@ -234,6 +282,30 @@ export class Renderer {
     gl.disable(gl.POLYGON_OFFSET_FILL);
   }
 
+  private laptopValues(light: LaptopLight | null): Record<string, Value> {
+    const [from, to] = [light && this.pages.get(light.from), light && this.pages.get(light.to)];
+    if (!light || !from || !to) return { laptop: [0, 0, 0, 0] };
+    return { laptop: [...light.at, light.power], laptopFacing: light.facing, laptopColor: mix3(from.color, to.color, light.turned) };
+  }
+
+  private drawDisplays(picture: Picture) {
+    const { gl } = this;
+    const program = this.use(picture, 'display');
+    program.set({ from: FROM_UNIT, to: TO_UNIT, ground: this.colors.ground });
+    gl.bindVertexArray(null);
+    for (const { at, spin, from, to, ...values } of picture.displays) {
+      const pages = [this.pages.get(from), this.pages.get(to)];
+      // A page that did not load leaves the glass dark.
+      const glow = pages.every(Boolean) ? values.glow : 0;
+      pages.forEach((page, i) => {
+        gl.activeTexture(gl.TEXTURE0 + FROM_UNIT + i);
+        gl.bindTexture(gl.TEXTURE_2D, page?.texture ?? this.dotTexture);
+      });
+      program.set({ ...values, glow, place: placement({ at, spin }) });
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  }
+
   private drawLines(picture: Picture, items: Item[]) {
     const { gl } = this;
     const program = this.use(picture, 'lines');
@@ -242,7 +314,7 @@ export class Renderer {
     for (const item of items) {
       const count = this.visibleLines(item, picture.view);
       if (!item.model.lines || !count) continue;
-      program.set({ place: placement(item), dim: hiddenShare(item), followed: item.followed ?? 0 });
+      program.set({ place: placement(item), dim: hiddenShare(item), followed: item.followed ?? 0, lit: item.lit ?? 0 });
       gl.bindVertexArray(item.model.lines);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     }
@@ -303,9 +375,13 @@ export class Renderer {
       hot: this.colors.hot,
       canvas: [gl.canvas.width, gl.canvas.height],
       seconds,
-      roomSoft: 1,
-      roomClear: 2,
-      roomView: room.rect,
+      serverSoft: 1,
+      serverClear: 2,
+      homeSoft: 3,
+      homeClear: 4,
+      serverView: room.server,
+      homeView: room.home,
+      seam: room.seam,
       roomFocus: room.focus,
     });
     return program;
@@ -388,6 +464,15 @@ function setterFor(gl: WebGL2RenderingContext, type: number, at: WebGLUniformLoc
     case gl.SAMPLER_2D: return (value) => gl.uniform1i(at, value as number);
     default: return (value) => (typeof value === 'number' ? gl.uniform1f(at, value) : gl.uniform1fv(at, list(value)));
   }
+}
+
+/** The light a page gives off, 0 to 1 for red, green and blue. */
+function averageColor(page: HTMLCanvasElement): Vec3 {
+  const g = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(page, 0, 0, 1, 1);
+  const [r, green, b] = g.getImageData(0, 0, 1, 1).data;
+  return [r / 255, green / 255, b / 255];
 }
 
 /** How much of an item's lines and lights cannot be seen, 0 to 1. */

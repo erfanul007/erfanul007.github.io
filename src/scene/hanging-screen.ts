@@ -25,7 +25,7 @@ const TOP = { wide: 69, upright: 59, lying: 58 };
 const WIDTH = { wide: 256, upright: 192, lying: 192, small: 120 };
 /** Screens of the story, and screens of the Skills stop. */
 const LEAVES_SEAT: Vec2 = [1, 1.65];
-const COMES_HOME: Vec2 = [0.05, 0.95];
+const COMES_HOME: Vec2 = [0.05, 0.72];
 /** This far out of its seat the screen hangs on the lead. */
 export const HANGS = 0.95;
 

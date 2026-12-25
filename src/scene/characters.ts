@@ -56,6 +56,11 @@ const CHARACTERS: Record<Task['kind'], { icon: string; pose: (done: number) => P
     icon: '<path d="M3.4 1.4h3.2L6 5.2h2.4v1.6H1.6V5.2H4zM1.6 8.8h6.8"/>',
     pose: (done) => ({ turn: 0, lift: done < 0.15 ? Math.sin((done / 0.15) * Math.PI) * 9 : 0 }),
   },
+  /** Pushes a plug into its port. */
+  plug: {
+    icon: '<path d="M3.2 1v2.4M6.8 1v2.4M2 3.4h6v2.2a3 3 0 0 1-6 0zM5 8.6v1"/>',
+    pose: (done) => ({ turn: 0, lift: Math.sin(done * Math.PI) * -3 }),
+  },
 };
 const CHECK = '<path class="tick" pathLength="1" d="M1.6 5.4l2.4 2.4 4.6-5.4"/>';
 

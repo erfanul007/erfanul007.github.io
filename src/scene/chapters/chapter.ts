@@ -19,11 +19,14 @@ export type CameraKey = {
   upright: { reach: number; lift: number };
 };
 
+/** Where the orange light is: at a part, at a point, or on the cable, from 0 at the rack to 1 at the laptop. */
+export type LightPlace = SpotName | Vec3 | { cable: number };
+
 /** The lead moves something heavy. The screen says it in two lines, and moves without a gap that use the same `says` constant fill one bar. */
 export type Move = { time: Span; holds: SpotName; says: [string, string] };
 
 /** What a helper does, and how far it is, 0 to 1. */
-export type Task = { kind: 'screw' | 'guide' | 'read' | 'ask' | 'run' | 'search' | 'follow' | 'carry' | 'write' | 'decide'; done: number };
+export type Task = { kind: 'screw' | 'guide' | 'read' | 'ask' | 'run' | 'search' | 'follow' | 'carry' | 'write' | 'decide' | 'plug'; done: number };
 
 export const HELPERS = [0, 1, 2, 3] as const;
 export type Helper = (typeof HELPERS)[number];
@@ -49,7 +52,7 @@ export type Chapter = {
   texts: Span[];
   camera: CameraKey[];
   /** Places the orange light passes. */
-  light?: [time: number, at: SpotName | Vec3][];
+  light?: [time: number, at: LightPlace][];
   moves?: Move[];
   points?: Record<string, Point>;
   /** Draws the dot screen while no heavy move is going on. */

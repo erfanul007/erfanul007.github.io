@@ -59,6 +59,13 @@ export class DotScreen {
     });
   }
 
+  /** Two large words, with all systems done. */
+  announce(first: string, second: string) {
+    this.say(first, 7, { size: 2, hot: true });
+    this.say(second, 27, { size: 2 });
+    range(SYSTEMS).forEach((i) => this.fill(LEFT + i * 24, 50, 20, 3));
+  }
+
   nameplate() {
     this.say('ERFANUL', 5, { x: 3, size: 3 });
     this.say('SOFTWARE ENGINEER', 36, { x: 13, hot: true });

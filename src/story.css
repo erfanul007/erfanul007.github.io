@@ -37,11 +37,18 @@
 .story :is(#start, .stop) { padding: 0; border: 0 }
 .story .text { position: absolute; left: var(--pad); top: 50%; z-index: 2; width: min(28.75rem, 36vw); margin: 0; opacity: 0; pointer-events: none }
 .story .text.on { pointer-events: auto }
+/* At the desk the text stands on the other side. */
+.story :is(#projects, #projects ~ .stop) .text { left: auto; right: var(--pad) }
 /* A soft dark ground behind the words, so a bright part never runs into them. */
 .story .text::before { content: ''; position: absolute; z-index: -1; inset: -3rem -3rem -3rem calc(var(--pad) * -1); background: linear-gradient(90deg, var(--ground) 70%, transparent); opacity: .82; mask: linear-gradient(transparent, #000 3rem calc(100% - 3rem), transparent) }
+.story :is(#projects, #projects ~ .stop) .text::before { inset: -3rem calc(var(--pad) * -1) -3rem -3rem; background: linear-gradient(-90deg, var(--ground) 70%, transparent) }
 /* Until the scene is ready the words stand there alone. */
 .story:not(.running) #start .text, .story:not(.running) section:target > .text:first-child { opacity: 1; transform: translateY(-50%) }
 .story:not(.running):has(section:target) #start .text { opacity: 0 }
+
+/* The rows of the skills light up with their cords. */
+.running #skills .text > .rows > div > * { transition: opacity .25s }
+.running #skills .text > .rows > div:not(.lit) > * { opacity: .62 }
 
 /* The full lists are buttons in the text, and the windows are buttons on the parts. */
 .story .fold { border: 0; background: none }
@@ -176,10 +183,10 @@
 /* Phones and upright windows: the text is below the part, and the map button is closer to the corner. */
 @media not ((min-width: 801px) and (min-height: 521px) and (orientation: landscape)) {
   .story { --pad: 1.25rem }
-  .story .text { top: auto; bottom: 4rem; right: var(--pad); width: auto; max-width: 30rem }
+  .story .text, .story :is(#projects, #projects ~ .stop) .text { top: auto; bottom: 4rem; left: var(--pad); right: var(--pad); width: auto; max-width: 30rem }
   .story #start .text { top: 4.25rem; bottom: auto }
   .story:not(.running) #start .text, .story:not(.running) section:target > .text:first-child { transform: none }
-  .story .text::before { inset: -2.5rem auto -5rem calc(var(--pad) * -1); width: 100vw; background: var(--ground) }
+  .story .text::before, .story :is(#projects, #projects ~ .stop) .text::before { inset: -2.5rem auto -5rem calc(var(--pad) * -1); width: 100vw; background: var(--ground) }
   .story #start .text::before { inset: -5rem auto -2rem calc(var(--pad) * -1) }
   .story .rows { margin-top: .8rem; padding-top: .8rem }
   .story .part-label { padding: .1875rem .5rem; border: 1px solid var(--line); border-radius: .375rem; background: var(--surface); font-size: .75rem; line-height: 1.4; white-space: nowrap }
@@ -195,16 +202,22 @@
   .story .folds > .fold > summary { min-height: 2.5rem }
   .story .rows { font-size: .8125rem }
 }
-/* The whole list of skills does not fit here. It is in the window. */
+/* The whole list of skills does not fit here, so the rows share one place and only the lit one shows. */
 @media (max-height: 520px) and (orientation: landscape), (max-height: 639px) and (orientation: portrait) {
-  .story #skills .rows { display: none }
+  .running #skills .text > .rows > div > * { grid-row: 1 }
+  .running #skills .text > .rows > div > dt { grid-column: 1 }
+  .running #skills .text > .rows > div > dd { grid-column: 2 }
+  .running #skills .text > .rows > div:is(:not(.lit), :has(~ .lit)) > * { opacity: 0 }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .story { --pad: clamp(1.25rem, 4.4vw, 4rem) }
   .story .text, .story #start .text { top: 54%; bottom: auto; right: auto; width: 42% }
+  /* Far enough from the edge that its buttons stand beside the map button. */
+  .story :is(#projects, #projects ~ .stop) .text { --edge: calc(var(--pad) + 2.5rem); top: 52%; bottom: auto; left: auto; right: var(--edge); width: 45% }
   .story #start .text { width: 44% }
   .story:not(.running) #start .text, .story:not(.running) section:target > .text:first-child { transform: translateY(-50%) }
   .story .text::before, .story #start .text::before { inset: -1rem -2rem -1rem calc(var(--pad) * -1); width: auto; background: linear-gradient(90deg, var(--ground) 70%, transparent) }
+  .story :is(#projects, #projects ~ .stop) .text::before { inset: -1rem calc(var(--edge) * -1) -1rem -2rem; width: auto; background: linear-gradient(-90deg, var(--ground) 70%, transparent) }
   .story .rows { margin-top: .5rem; padding-top: .5rem }
   .story .text > .fold > summary { font-size: .8125rem }
   .story .part-label { padding: 0; border: 0; background: none }

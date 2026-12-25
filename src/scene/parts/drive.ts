@@ -17,8 +17,8 @@ export function drive(m: Mesh) {
 }
 
 /** The label on top of a customer's drive. It shows once the drive is out. */
-export const customerName = (number: number) => (m: Mesh) => {
-  const words = `CUSTOMER ${number}`;
+export const customerName = (customer: number) => (m: Mesh) => {
+  const words = `CUSTOMER ${customer + 1}`;
   m.box([0, DRIVE_TOP, -3.1], [6.9, 0.03, 1.5], 'chip', { round: 0.15 });
   m.text(words, [-Mesh.textWidth(words, 0.85) / 2, DRIVE_TOP + 0.05, -3.5], 0.85);
 };

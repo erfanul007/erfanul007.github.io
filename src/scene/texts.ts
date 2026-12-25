@@ -11,7 +11,7 @@ const FADE = { in: 0.25, out: 0.22 };
 const STEP_BACK = 0.6;
 const DRIFT = 18;
 
-type TextBlock = { element: HTMLElement; time: Span; first: boolean; width: number; height: number; box: Box };
+type TextBlock = { element: HTMLElement; time: Span; first: boolean; width: number; height: number; box: Box; onRight: boolean };
 type Button = { element: HTMLElement; spot: SpotName; time: Span; size: Vec2; shown: boolean };
 
 /** The texts and buttons that already are in the page, shown at their time in the story. */
@@ -25,7 +25,7 @@ export class Texts {
     const section = (id: string) => stage.querySelector<HTMLElement>(`#${id}`)!;
     this.texts = stopTimes.flatMap(({ id, texts }) => {
       const blocks = [...section(id).querySelectorAll<HTMLElement>('.text')];
-      return texts.map((time, i) => ({ element: blocks[i], time, first: id === 'start', width: 0, height: 0, box: NOWHERE }));
+      return texts.map((time, i) => ({ element: blocks[i], time, first: id === 'start', width: 0, height: 0, box: NOWHERE, onRight: false }));
     });
     this.buttons = stopTimes.flatMap(({ id, points }) => {
       const folds = [...section(id).querySelectorAll<HTMLElement>('.folds > .fold')];
@@ -40,11 +40,12 @@ export class Texts {
   }
 
   /** Reads every size once, so that no frame has to ask the page for its layout. */
-  measure({ kind }: Layout) {
+  measure({ kind, width }: Layout) {
     for (const text of this.texts) {
       const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = text.element;
       text.width = offsetWidth;
       text.height = offsetHeight;
+      text.onRight = kind !== 'upright' && offsetLeft > width / 2 - offsetWidth / 2;
       text.box = boxAt(offsetLeft, kind === 'upright' ? offsetTop : offsetTop - offsetHeight / 2, offsetWidth, offsetHeight);
     }
     for (const button of this.buttons) button.size = [button.element.offsetWidth, button.element.offsetHeight];
@@ -65,7 +66,7 @@ export class Texts {
     });
     const total = weights.reduce((a, b) => a + b, 0);
     const average = (size: 'width' | 'height') => (total ? this.texts.reduce((sum, text, i) => sum + text[size] * weights[i], 0) / total : 0);
-    return { amount: Math.min(1, total), width: average('width'), height: average('height') };
+    return { amount: Math.min(1, total), width: average('width'), height: average('height'), onRight: this.texts.some(({ onRight }, i) => onRight && weights[i] > 0) };
   }
 
   /** Shows the texts of this moment. */

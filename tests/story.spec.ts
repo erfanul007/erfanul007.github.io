@@ -2,9 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { stops, story as words } from '../src/content';
 import { HELPERS } from '../src/scene/chapters/chapter';
 import { LABELS } from '../src/scene/chapters/experience';
+import { rowAt, SKILL_ROWS, skills } from '../src/scene/chapters/skills';
 import { invoiceAt, ROUND } from '../src/scene/chapters/invoices';
 import { sentAt } from '../src/scene/chapters/safety';
 import type { Story } from '../src/scene/story';
+import { cordsOf, PANEL_LABELS } from '../src/scene/parts/patch';
 import { setStage } from '../src/scene/stage';
 import type { Model } from '../src/scene/renderer';
 import { landing, messageAt, pointersAt, startOf, stopTimes } from '../src/scene/timeline';
@@ -30,7 +32,7 @@ test.describe('motion', () => {
   for (const [width, height] of [[1440, 836], [390, 844]]) {
     test(`nothing jumps, and both directions look the same at ${width}x${height}`, async ({ page }) => {
       await openStill(page, width, height);
-      const steps = Math.round(startOf('skills') * 100);
+      const steps = Math.round((startOf('awards') + 0.3) * 100);
       const { fast, different } = await page.evaluate(({ width, height, steps }) => {
         const LIMIT = 0.03;
         const { story } = globalThis as StoryWindow;
@@ -107,7 +109,7 @@ for (const [width, height] of SIZES) {
         document.querySelectorAll('.text').forEach((text) => {
           if (!seen(text)) return;
           text.querySelectorAll(':is(h1, h2, h3, p, dt, dd, .links > *, summary)').forEach((element) => {
-            if (!element.closest('.in') && element.getClientRects().length) boxes.push({ name: element.textContent!.trim().slice(0, 24), box: element.getBoundingClientRect(), words: true });
+            if (!element.closest('.in') && seen(element)) boxes.push({ name: element.textContent!.trim().slice(0, 24), box: element.getBoundingClientRect(), words: true });
           });
         });
         add('.bar a', true);
@@ -294,11 +296,11 @@ test('a window opens from a part, closes three ways and gives the focus back', a
   await expect(page.locator('#dental .folds .in')).toHaveCount(2);
 });
 
-test('every window of the jobs after the dental platform opens and closes', async ({ page }) => {
+test('every window from the bid platform to the projects opens and closes', async ({ page }) => {
   await page.goto('/');
   await page.waitForSelector('.running');
-  const windows = stopTimes.filter(({ id }) => ['bid', 'assistant', 'safety', 'invoices'].includes(id)).flatMap(({ id, points }) => Object.keys(points).map((name) => [id, name]));
-  expect(windows).toHaveLength(9);
+  const windows = stopTimes.filter(({ id }) => ['bid', 'assistant', 'safety', 'invoices', 'careerops', 'reonsight', 'expensexpert'].includes(id)).flatMap(({ id, points }) => Object.keys(points).map((name) => [id, name]));
+  expect(windows).toHaveLength(12);
   for (const [stop, name] of windows) {
     const button = page.locator(`#${stop} .folds summary`, { hasText: name });
     await button.focus();
@@ -405,7 +407,7 @@ test('a browser without WebGL gets the plain page', async ({ page }) => {
   await expect(page.locator('#mode')).toBeHidden();
 });
 
-test('the first visit stays under 200 KB, and its code and styles under 65 KB', async ({ page, browserName }) => {
+test('the first visit stays under 300 KB, and its code and styles under 65 KB', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'the same files in every browser');
   // Gzip is a little larger than the Brotli the host sends, so this errs on the safe side.
   const zip = async (body: Uint8Array<ArrayBuffer>) => (await new Response(new Blob([body]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()).byteLength;
@@ -418,7 +420,7 @@ test('the first visit stays under 200 KB, and its code and styles under 65 KB', 
   const [bytes, code] = [sum(loaded), sum(loaded.filter(({ url }) => /\.(js|css)$/.test(url)))];
   test.info().annotations.push({ type: 'first visit', description: `${bytes} bytes, code and styles ${code}` });
   expect(bytes).toBeGreaterThan(80_000);
-  expect(bytes).toBeLessThan(200_000);
+  expect(bytes).toBeLessThan(300_000);
   expect(code).toBeLessThan(65_000);
 });
 
@@ -499,6 +501,15 @@ test('the names on the open server say the same as their stops', () => {
     const { label } = stops.find(({ id }) => id === stop)!;
     for (const word of `${name} ${when}`.split(/,? /)) expect(label, `${name}, ${when}`).toContain(word);
   }
+});
+
+test('the patch panel has the rows of the Skills list, and each row gets its own two cords and its turn', () => {
+  const { rows } = stops.find(({ id }) => id === 'skills')!;
+  expect(SKILL_ROWS).toEqual(rows!.map(([name]) => name));
+  PANEL_LABELS.forEach((label, row) => expect(SKILL_ROWS[row].toUpperCase()).toContain(label));
+  expect(new Set(SKILL_ROWS.flatMap((_, row) => cordsOf(row))).size).toBe(14);
+  const turns = Array.from({ length: Math.round(skills.length * 100) }, (_, i) => rowAt(i / 100)).filter((row) => row !== null);
+  expect([...new Set(turns)]).toEqual(SKILL_ROWS.map((_, row) => row));
 });
 
 test('the line around the map button grows with the story, and the open map shows the same', async ({ page }) => {

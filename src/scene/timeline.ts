@@ -1,14 +1,20 @@
 import { assistant } from './chapters/assistant';
 import { bid } from './chapters/bid';
-import type { CameraKey, Chapter, Move, Pointer, Span } from './chapters/chapter';
+import { careerops } from './chapters/careerops';
+import type { CameraKey, Chapter, LightPlace, Move, Pointer, Span } from './chapters/chapter';
 import { closing } from './chapters/closing';
 import { dental } from './chapters/dental';
 import { experience } from './chapters/experience';
+import { expensexpert } from './chapters/expensexpert';
 import { invoices } from './chapters/invoices';
+import { projects } from './chapters/projects';
+import { reonsight } from './chapters/reonsight';
 import { safety } from './chapters/safety';
+import { skills } from './chapters/skills';
 import { start } from './chapters/start';
 import { waiting } from './chapters/waiting';
-import { mix, type Vec3 } from './math';
+import { wayHome } from './chapters/way-home';
+import { mix } from './math';
 import type { SpotName } from './stage';
 
 const CHAPTERS: Chapter[] = [
@@ -20,11 +26,12 @@ const CHAPTERS: Chapter[] = [
   closing,
   safety,
   invoices,
-  waiting('skills'),
-  waiting('projects'),
-  waiting('careerops', 'AI agents'),
-  waiting('reonsight', 'Open risks'),
-  waiting('expensexpert', 'How it is built'),
+  skills,
+  wayHome,
+  projects,
+  careerops,
+  reonsight,
+  expensexpert,
   waiting('awards', 'Verdict rules'),
   waiting('education'),
   waiting('contact'),
@@ -48,8 +55,8 @@ export const startOf = (id: string) => begin[id];
 export const timeIn = (id: string, position: number) => position - begin[id];
 
 export const cameraKeys: CameraKey[] = placed.flatMap(({ camera, from }) => camera.map((key) => ({ ...key, time: key.time + from })));
-export const lightPath: [number, SpotName | Vec3][] = placed.flatMap(({ light = [], from }) =>
-  light.map(([time, at]): [number, SpotName | Vec3] => [time + from, at]),
+export const lightPath: [number, LightPlace][] = placed.flatMap(({ light = [], from }) =>
+  light.map(([time, at]): [number, LightPlace] => [time + from, at]),
 );
 
 const during = ([from, to]: Span, by: number): Span => [from + by, to + by];

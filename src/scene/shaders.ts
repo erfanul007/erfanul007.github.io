@@ -14,14 +14,19 @@ uniform float dim, seconds;
 uniform float zoom;
 `;
 
-/** The server room behind everything, in a soft and a clearer version. The dot screen fades back by turning into it. */
+/** The two rooms behind everything, each in a soft and a clearer version. The dot screen fades back by turning into them. */
 const ROOM = `
-uniform sampler2D roomSoft, roomClear;
-uniform vec4 roomView;
+uniform sampler2D serverSoft, serverClear, homeSoft, homeClear;
+uniform vec4 serverView, homeView;
 uniform float roomFocus;
+/** Share of the window where the server room ends and the warm room begins. The wall stands in front of it. */
+uniform float seam;
 vec3 behind() {
-  vec2 at = gl_FragCoord.xy / canvas * roomView.zw + roomView.xy;
-  return mix(texture(roomSoft, at).rgb, texture(roomClear, at).rgb, roomFocus);
+  vec2 at = gl_FragCoord.xy / canvas;
+  vec2 server = at * serverView.zw + serverView.xy, home = at * homeView.zw + homeView.xy;
+  return at.x < seam
+    ? mix(texture(serverSoft, server).rgb, texture(serverClear, server).rgb, roomFocus)
+    : mix(texture(homeSoft, home).rgb, texture(homeClear, home).rgb, roomFocus);
 }
 `;
 
@@ -56,7 +61,8 @@ void main() {
   fragment: `${HEAD}
 in vec3 facing, world, base, local;
 in float light, shine;
-uniform vec4 lamp;
+uniform vec4 lamp, laptop;
+uniform vec3 laptopFacing, laptopColor;
 uniform float glow, shade;
 uniform vec3 glowing, ground;
 out vec4 color;
@@ -86,6 +92,11 @@ void main() {
   vec3 toLamp = lamp.xyz - world;
   float reach = dot(toLamp, toLamp);
   c += (min(base, vec3(.26)) + .02) * hot * lamp.w * max(dot(n, normalize(toLamp)) * .75 + .25, 0.) / (1. + reach / 14.);
+
+  // So does the page on the laptop, on whatever lies in front of it.
+  vec3 toLaptop = laptop.xyz - world;
+  float before = max(dot(n, normalize(toLaptop)), 0.) * max(dot(normalize(-toLaptop), laptopFacing), 0.);
+  c += (base + .015) * laptopColor * laptop.w * before / (1. + dot(toLaptop, toLaptop) / 260.);
 
   c = mix(mix(c, glowing, glow), ground, shade);
   color = vec4(c, 1. - dim);
@@ -135,9 +146,13 @@ void main() {
   alpha *= style.y >= 0. ? .45 : .3 + .7 * spark;
   if (style.w == float(${LINE.printed})) alpha *= 1.6;
   tone = style.w == float(${LINE.contact}) ? mix(ink, vec3(.85, .62, .28), .7) : ink;
+  if (style.w == float(${LINE.dark})) {
+    alpha = min(alpha * 3., .9);
+    tone = vec3(.09, .06, .045);
+  }
 }`,
   fragment: `${HEAD}${STROKE}
-uniform float pixelRatio, followed;
+uniform float pixelRatio, followed, lit;
 in float side, along, alpha;
 flat in float path;
 in vec3 tone;
@@ -145,13 +160,13 @@ out vec4 color;
 void main() {
   float reach = mix(HALF_WIDTH, PATH_HALF_WIDTH, path) * pixelRatio, edge = abs(side) * (reach + FEATHER);
   float cover = 1. - smoothstep(reach - .35, reach + .75, edge);
-  vec3 c = tone;
-  float a = alpha;
+  vec3 c = mix(tone, hot, lit);
+  float a = alpha * (1. + lit);
   if (path > 0.) {
     // Lit as far as it has been followed, brightest at that point.
-    float lit = step(along, followed);
-    c = mix(tone, hot, lit);
-    a = mix(.35, 1., lit) + exp(-abs(along - followed) * 2.4) * step(.001, followed);
+    float passed = step(along, followed);
+    c = mix(tone, hot, passed);
+    a = mix(.35, 1., passed) + exp(-abs(along - followed) * 2.4) * step(.001, followed);
   } else if (along >= 0.) {
     float pulse = smoothstep(.9, 1., fract(along * .07 - seconds * .22));
     c = mix(c, hot, pulse);
@@ -234,4 +249,33 @@ void main() {
 }`,
 };
 
-export const SHADERS = { room, faces, lines, lights, screen };
+/** A page on the glass of the laptop or the phone, lying flat on its part. */
+const display: Source = {
+  vertex: `${HEAD}
+uniform vec3 middle;
+uniform vec2 size;
+out vec2 at;
+void main() {
+  at = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+  gl_Position = view * place * vec4(middle + vec3((at.x - .5) * size.x, 0, (at.y - .5) * size.y), 1);
+}`,
+  fragment: `${HEAD}
+uniform sampler2D from, to;
+uniform vec2 size;
+uniform vec3 ground;
+uniform float round, turned, shown, glow, shade;
+in vec2 at;
+out vec4 color;
+const vec3 GLASS = vec3(.035, .04, .045), BLANK = vec3(.047, .055, .063);
+void main() {
+  vec2 corner = (abs(at - .5) - .5) * abs(size) + round;
+  if (length(max(corner, 0.)) > round) discard;
+  vec3 page = mix(texture(from, at).rgb, texture(to, at).rgb, turned);
+  // Lines that are not written yet.
+  page = at.y > shown ? BLANK : page;
+  float slant = at.x - at.y * .5 + .1, sheen = smoothstep(0., .5, slant) * smoothstep(.75, .4, slant);
+  color = vec4(mix(mix(GLASS, page, glow) + sheen * .018, ground, shade), 1);
+}`,
+};
+
+export const SHADERS = { room, faces, lines, lights, screen, display };

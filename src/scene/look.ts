@@ -11,6 +11,7 @@ const MATERIALS = {
   bright: '#667178',
   silicon: '#66758a',
   paper: '#a39c8c',
+  wood: '#4a3527',
 } as const;
 
 export type Material = keyof typeof MATERIALS;

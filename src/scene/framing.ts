@@ -3,6 +3,7 @@ import type { Layout } from './layout';
 import { clamp, mix, mix3, ramp } from './math';
 import type { Opening } from './opening';
 import { GAP_EDGE, VANISHING } from './server-room';
+import type { Rect } from './renderer';
 
 /** The texts on the page as the camera sees them. */
 export type Reading = {
@@ -10,6 +11,8 @@ export type Reading = {
   amount: number;
   width: number;
   height: number;
+  /** It stands on the right side of the window, as at the desk. */
+  onRight: boolean;
 };
 
 const APPROACH = 1.22;
@@ -17,7 +20,7 @@ const APPROACH = 1.22;
 const IN_ROW = { target: [0, 7.5, -1], turn: -1.4, pitch: 0.02, reach: 72, halfWidth: 40, lift: 0.21 } as const;
 const LEAST_SIZE = 0.5;
 
-type Frame = { shot: Shot; room: [number, number, number, number]; hiddenLeft: number };
+type Frame = { shot: Shot; room: Rect; hiddenLeft: number };
 
 /** Where the camera stands, so that the part fills the space the text leaves free. */
 export function frame(position: number, layout: Layout, reading: Reading, startHeight: number, opening: Opening): Frame {
@@ -44,9 +47,10 @@ export function frame(position: number, layout: Layout, reading: Reading, startH
   };
 }
 
-/** Laptop and sideways phone: the part stands to the right of the text. */
-function beside(path: Shot, { kind, width, height, textScale, margin }: Layout, { amount, width: textWidth }: Reading): Shot {
+/** Laptop and sideways phone: the part stands beside the text. */
+function beside(path: Shot, { kind, width, height, textScale, margin }: Layout, { amount, width: textWidth, onRight }: Reading): Shot {
   const lying = kind === 'lying';
+  const side = onRight ? -1 : 1;
   const roomy = lying ? 1.25 : Math.max(1, (1.55 * height) / width);
   const left = margin + textWidth + 32 * textScale;
   const right = width - margin - (lying ? 40 : 56) * textScale;
@@ -54,7 +58,7 @@ function beside(path: Shot, { kind, width, height, textScale, margin }: Layout, 
   return {
     ...path,
     reach: (path.reach * roomy) / mix(1, size, amount),
-    shift: mix(path.shift + (lying ? 0.08 : 0), (left + right) / width - 1, amount),
+    shift: mix(path.shift + (lying ? 0.08 : 0) * side, ((left + right) / width - 1) * side, amount),
     lift: 0,
   };
 }
@@ -75,7 +79,7 @@ function above(path: Shot, uprightReach: number, position: number, { width, heig
   };
 }
 
-/** The part of the room picture behind the window. It drifts a little against the camera. */
+/** The part of the server room behind the window. It drifts a little against the camera. */
 function roomRect({ turn, pitch }: Shot, layout: Layout, opening: Opening): Frame['room'] {
   const share = Math.min(0.8, (0.42 * layout.width) / layout.height);
   const x = (1 - share) / 2 + clamp(turn * 0.09, -0.1, 0.1);
@@ -83,4 +87,17 @@ function roomRect({ turn, pitch }: Shot, layout: Layout, opening: Opening): Fram
   const away = mix(APPROACH, 1, opening.arrived);
   const [middleX, middleY] = [VANISHING[0], 1 - VANISHING[1]];
   return [Math.max(0, middleX + (x - middleX) * away), Math.max(0, middleY + (y - middleY) * away), share * away, 0.8 * away];
+}
+
+/** The desk, which the warm room is painted around. */
+const DESK_X = 262;
+
+/** The part of the warm room behind the window. The window with the city stands to the right of the laptop. */
+export function homeRect({ target, turn, pitch }: Shot, { kind, width, height }: Layout): Rect {
+  const tall = 0.62;
+  const wide = Math.min(0.8, (tall * width) / height / 2);
+  const x = 0.2 + (target[0] - DESK_X) * 0.0011 + (0.5 - wide) / 2 - turn * 0.08;
+  // In an upright window the room shows below the table too, and the lamp light must not be there.
+  const middle = kind === 'upright' ? 0.15 : 0.38;
+  return [clamp(x, 0, 1 - wide), clamp(middle - (pitch - 0.25) * 0.3, 0.02, 0.38), wide, tall];
 }

@@ -3,13 +3,14 @@ import type { Chapter, Span } from './chapter';
 const LENGTH = 1.3;
 const HOLD: Span = [0.35, 1.05];
 
-/** A stop whose scene is not built yet. Its text and its window show beside the closed rack. */
+/** A stop whose scene is not built yet. Its text and its window show over the desk. */
 export function waiting(id: string, window?: string): Chapter {
   return {
     id,
     length: LENGTH,
     texts: [HOLD],
-    camera: [{ time: LENGTH / 2, target: [0, 8, 14], turn: -0.42, pitch: 0.18, reach: 44, shift: 0.1, upright: { reach: 1.75, lift: 0.1 } }],
-    points: window ? { [window]: { spot: 'panelFront', time: HOLD } } : {},
+    camera: [{ time: LENGTH / 2, target: [270, 6, -7], turn: 0.05, pitch: 0.24, reach: 21, shift: -0.05, upright: { reach: 1.9, lift: 0.3 } }],
+    light: [[0, { cable: 1 }]],
+    points: window ? { [window]: { spot: 'laptopDeck', time: HOLD } } : {},
   };
 }
