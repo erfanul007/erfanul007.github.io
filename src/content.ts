@@ -41,11 +41,11 @@ const detail = (name: string, title: string, problem: string, solution: string, 
   rows: [['Problem', problem], ['Solution', solution], ['Result', result]],
 });
 export const builtWith = 'Built with';
-const proof = (problem: string, did: string, result: string, tools: string[]): Row[] => [
+const proof = (problem: string, did: string, result: string, names: string[]): Row[] => [
   ['Problem', problem],
   ['What I did', did],
   ['Result', result],
-  [builtWith, { tools }],
+  [builtWith, { tools: names }],
 ];
 
 /** The same tools stand at a stop and in the full lists. */

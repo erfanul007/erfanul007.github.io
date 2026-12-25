@@ -1,8 +1,8 @@
 import { SYSTEMS } from '../dot-screen';
 import { range } from '../math';
 import type { SpotName } from '../stage';
-import type { Chapter } from './chapter';
-import { screwdrivers } from './screwdrivers';
+import { HELPERS, type Chapter, type Pointer } from './chapter';
+import { doneInSeries } from './series';
 
 /** The moves of the open server, shared with the stage. */
 export const EXPERIENCE = {
@@ -43,8 +43,18 @@ export const experience: Chapter = {
     screen.fill(8 + ((seconds * 26) % 112), 30, 3, 3, { hot: true });
     screen.say('FOLLOW THE LIGHT', 55, { level: 0.75 });
   },
-  pointers: (time) => screwdrivers('Undoing', time, unscrew),
+  pointers: screwdrivers,
 };
+
+/** The four screws of the lid turn one after another, while a helper stands at each. */
+function screwdrivers(time: number): Pointer[] {
+  const [come, go] = unscrew.helpers;
+  if (time <= come || time >= go) return [];
+  return HELPERS.map((i) => {
+    const done = doneInSeries(i, time, unscrew);
+    return { who: i, at: `screw${i}`, name: `Undoing screw ${i + 1}`, state: 'working', task: { kind: 'screw', done }, pressed: done > 0 && done < 1 };
+  });
+}
 
 /** The systems inside the server. The label is a link to the stop, and stands at a side, at a share of the window's height. */
 export const LABELS: { stop: string; spot: SpotName; name: string; when: string; side: 'left' | 'right'; height: number }[] = [

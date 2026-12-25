@@ -1,4 +1,4 @@
-import { systemHeading } from '../dot-screen';
+import { systemAt } from '../dot-screen';
 import { clamp, ease, ramp, range } from '../math';
 import type { SpotName } from '../stage';
 import type { Chapter, Helper, Move, Pointer, Span, Task } from './chapter';
@@ -26,9 +26,9 @@ const LAYERS = 4;
 export const layersOffAt = (time: number) =>
   range(LAYERS).map((i) => ease(doneInSeries(i, time, layersOff)) * (1 - ramp(time, ...closes)));
 
-const HEADING = systemHeading(3, 'ASSISTANT');
-const TAKING_OUT: Move['says'] = [HEADING, 'TAKING OUT ITS PART'];
-const PUTTING_BACK: Move['says'] = [systemHeading(3, 'DONE'), 'PUTTING IT BACK'];
+const SYSTEM = systemAt(3, 'ASSISTANT');
+const TAKING_OUT: Move['says'] = [SYSTEM.heading, 'TAKING OUT ITS PART'];
+const PUTTING_BACK: Move['says'] = [SYSTEM.done, 'PUTTING IT BACK'];
 
 /** Minutes for one answer, drawn to scale. */
 const BEFORE = 10;
@@ -65,7 +65,7 @@ export const assistant: Chapter = {
     'Data pipeline': { spot: 'graphicsContacts', time: [2.4, 4] },
   },
   screen(screen, _time, seconds) {
-    screen.system('HOW LONG TO ANSWER?', 2, HEADING);
+    screen.system('HOW LONG TO ANSWER?', SYSTEM);
     const width = 116;
     const minutes = (seconds * 2.4) % (BEFORE + 2);
     const bar = (y: number, length: number, hot: boolean) => {

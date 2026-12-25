@@ -1,4 +1,4 @@
-import { systemHeading } from '../dot-screen';
+import { systemAt } from '../dot-screen';
 import { ease, mix, range } from '../math';
 import { HELPERS, type Chapter, type Move, type Pointer } from './chapter';
 import { check } from './check';
@@ -17,9 +17,9 @@ export const DENTAL = {
 } as const;
 const { lift, coolerOff, groups, coolerOn, back, clicks } = DENTAL;
 
-const HEADING = systemHeading(1, 'DENTAL');
-const TAKING_OUT: Move['says'] = [HEADING, 'TAKING OUT ITS PART'];
-const PUTTING_BACK: Move['says'] = [systemHeading(1, 'DONE'), 'PUTTING IT BACK'];
+const SYSTEM = systemAt(1, 'DENTAL');
+const TAKING_OUT: Move['says'] = [SYSTEM.heading, 'TAKING OUT ITS PART'];
+const PUTTING_BACK: Move['says'] = [SYSTEM.done, 'PUTTING IT BACK'];
 
 /** How far a group of users has moved to the new sign-in, 0 to 1. */
 export const groupMoved = (i: number, time: number) => ease(doneInSeries(i, time, groups));
@@ -47,7 +47,7 @@ export const dental: Chapter = {
     'Legacy migration': { spot: 'cardEdge', time: [1.2, 3] },
   },
   screen(screen, time) {
-    screen.system('WHO MAY COME IN?', 0, HEADING);
+    screen.system('WHO MAY COME IN?', SYSTEM);
     for (const x of [63, 66]) for (const y of [12, 32]) screen.fill(x, y, 1, 9);
     range(GROUPS).forEach((i) => {
       const moved = groupMoved(i, time);

@@ -63,7 +63,7 @@ h2, h3 { font-size: 1.65rem; letter-spacing: -.02em }
 
 /* Flat and quiet, so they do not look like buttons. */
 .tools { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: .1875rem 0 0 }
-.tools li { padding: .3125rem; border-radius: .25rem; background: rgb(255 255 255 / .07); font: 400 .6875rem/1 var(--mono); color: var(--soft); overflow-wrap: anywhere }
+.tools li { padding: .3125rem .25rem; border-radius: .25rem; background: rgb(255 255 255 / .07); font: 400 .75rem/1 var(--mono); letter-spacing: -.03em; color: var(--soft); overflow-wrap: anywhere }
 
 .links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem }
 .links > * { font: inherit; font-size: .875rem; color: inherit; padding: .5rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); text-decoration: none; cursor: pointer; display: grid; align-items: center }

@@ -198,6 +198,8 @@ This is a move between two stops. It has no text and is not on the map.
 
 **What happens.** The camera moves in on the badge and the light stops at its clip. The trophy behind it stays dim.
 
+**Text.** The hackathon's row is followed by the tools of LitmusAI.
+
 **On the parts.** AGENTIC BERLIN, LITMUS AI and 1ST on the badge.
 
 ## Education

@@ -6,7 +6,7 @@ Four words are used throughout. A stop is one place in the story and on the map.
 
 ## Pitch
 
-A hiring manager opens the link after reading the CV and has a few minutes. Today they get an empty page until the script runs, skill percentages and a list of cards that looks like many others. The redesign is one story. A question is sent from a terminal and travels as an orange light along a cable into a working server rack. It passes five systems the owner worked on, and each one shows the problem, what was done and the result. The answer leaves the rack, runs through a wall and arrives on the laptop at the owner's desk, where the projects, awards and degree are. Role, place, availability and resume are on the first screen, and the whole page can also be read as a plain document. It worked if a visitor can name two pieces of work after two minutes and find the resume in five seconds. The biggest risk is that the motion gets in the way of the facts.
+A hiring manager opens the link after reading the CV and has a few minutes. Today they get an empty page until the script runs, skill percentages and a list of cards that looks like many others. The redesign is one story. A question is sent from a terminal and travels as an orange light along a cable into a working server rack. It passes four systems the owner worked on, and each one shows the problem, what was done and the result. The answer leaves the rack, runs through a wall and arrives on the laptop at the owner's desk, where the projects, awards and degree are. Role, place, availability and resume are on the first screen, and the whole page can also be read as a plain document. It worked if a visitor can name two pieces of work after two minutes and find the resume in five seconds. The biggest risk is that the motion gets in the way of the facts.
 
 ## The story
 
@@ -100,7 +100,7 @@ The base size is `clamp(100%, .375rem + .35vw + .65vh, 200%)`. It grows with the
 
 On a small phone the proof rows are .8125. No page text is smaller than .75rem. A title takes two lines at most, three on a small phone.
 
-A text block has four pieces. The label is the small mono line on top. The title follows. The lead is the one or two grey sentences under it. At the start it is a bio of two. The proof rows are Problem, What I did and Result. The facts on Start are set like proof rows. At Awards and Education the rows are named after what they hold.
+A text block has four pieces. The label is the small mono line on top. The title follows. The lead is the one or two grey sentences under it. At the start it is a bio of two. The proof rows are Problem, What I did, Result and Built with. The facts on Start are set like proof rows. At Awards and Education the rows are named after what they hold.
 
 ## Real parts
 
@@ -264,7 +264,7 @@ The story is one page. The address ends in the current stop's name in small lett
 | Some moves in the prototype reach 4% instead of 3% on the speed limit | Each is slowed down when its stop is rebuilt. The most in S1 is 2.9% | S2 to S5 |
 | The terminal holds a visitor on a slow phone, or lowers the Lighthouse score | Measure both on the built site. If a phone regularly needs more than 3 seconds, the desk parts and pictures load after the opening | S1, S4 |
 | Ten of the 16 texts between Start and Contact stand still too briefly in the prototype. The project, award and education texts hold for about 0.2 of a screen | They get the time the Motion table gives. That adds 3 screens to the 36.5 of the prototype | S2 to S5 |
-| The story is too long for a busy reader | Facts on the first screen, map, the three full lists, plain page, 40 screen limit. The test with three people decides | Before release |
+| The story is too long for a busy reader | Facts on the first screen, map, the three full lists, plain page, about 44 screens. The test with three people decides | Before release |
 | The prototype is the only record of the tuned shapes | With the owner's agreement, the local branch `prototype/portfolio` stays unpushed until every stop is rebuilt and approved, then it is deleted | S1 to S5 |
 | A detail page cannot show a problem, the options, a decision and a result | It stays a window, and the link is left out | S6 |
 | The trophy does not look like the real one | The owner gives a photo before S5 starts | S5 |

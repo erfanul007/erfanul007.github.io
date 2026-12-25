@@ -1,4 +1,4 @@
-import { systemHeading } from '../dot-screen';
+import { systemAt } from '../dot-screen';
 import { bump, clamp, ease } from '../math';
 import { HELPERS, type Chapter, type Move, type Pointer, type Task } from './chapter';
 import { check } from './check';
@@ -54,9 +54,9 @@ export function invoiceAt(customer: number, seconds: number) {
 /** How much of the invoices is there, 0 to 1. */
 export const invoicesThere = (time: number) => bump(time, ...work);
 
-const HEADING = systemHeading(4, 'INVOICES');
-const PULLING_OUT: Move['says'] = [HEADING, 'PULLING OUT DRIVES'];
-const PUSHING_IN: Move['says'] = [systemHeading(4, 'DONE'), 'PUSHING THEM IN'];
+const SYSTEM = systemAt(4, 'INVOICES');
+const PULLING_OUT: Move['says'] = [SYSTEM.heading, 'PULLING OUT DRIVES'];
+const PUSHING_IN: Move['says'] = [SYSTEM.done, 'PUSHING THEM IN'];
 /** One drive after the other. */
 const eachDrive = ({ from, every }: Series, says: Move['says']) =>
   HELPERS.map((customer): Move => ({ time: [from + customer * every, from + (customer + 1) * every], holds: `customerDrive${customer}`, says }));
@@ -80,7 +80,7 @@ export const invoices: Chapter = {
     'Tracing and cost': { spot: 'belowDrivesRight', time: [1, 2.6] },
   },
   screen(screen, _time, seconds) {
-    screen.system('IS THIS INVOICE OK?', 3, HEADING);
+    screen.system('IS THIS INVOICE OK?', SYSTEM);
     HELPERS.forEach((customer) => {
       const y = 13 + customer * 9;
       const { read, reason, verdict, refused } = invoiceAt(customer, seconds);
