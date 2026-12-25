@@ -1,5 +1,5 @@
 import type { CameraKey } from './chapters/chapter';
-import { clamp, cross, dot, multiply, subtract, unit, type Vec3 } from './math';
+import { clamp, cross, dot, multiply, unit, type Vec3 } from './math';
 import type { View } from './renderer';
 import { cameraKeys } from './timeline';
 
@@ -16,6 +16,7 @@ export type Shot = {
   reach: number;
   shift: number;
   lift: number;
+  level: number;
 };
 
 /** The camera's one smooth path through every key. It never overshoots a key. */
@@ -41,6 +42,7 @@ export function shotAt(position: number): Shot & { uprightReach: number } {
     shift: at((key) => key.shift),
     uprightReach: at((key) => key.upright.reach),
     lift: at((key) => key.upright.lift),
+    level: at((key) => key.level ?? 0),
   };
 }
 
@@ -50,14 +52,17 @@ const steady = (a: number, b: number) => (a * b <= 0 ? 0 : (2 * a * b) / (a + b)
 /** The window. The canvas can be taller than the layout, because a phone hides its address bar while scrolling. */
 export type Viewport = { width: number; height: number; canvasHeight: number };
 
-export function viewOf({ target, turn, pitch, reach, shift, lift }: Shot, window: Viewport): View {
+export function viewOf({ target, turn, pitch, reach, shift, lift, level }: Shot, window: Viewport): View {
   const far = reach * LENS;
   const eye: Vec3 = [
     target[0] + far * Math.sin(turn) * Math.cos(pitch),
     target[1] + far * Math.sin(pitch),
     target[2] + far * Math.cos(turn) * Math.cos(pitch),
   ];
-  const forward = unit(subtract(target, eye));
+  // A level camera looks past the target, and the lens brings the target back to the middle.
+  const down = pitch * (1 - level);
+  const forward: Vec3 = [-Math.sin(turn) * Math.cos(down), -Math.sin(down), -Math.cos(turn) * Math.cos(down)];
+  const raised = lift + LENS * Math.tan(pitch - down);
   const side = unit(cross(forward, [0, 1, 0]));
   const up = cross(side, forward);
   const [near, end] = [Math.max(0.5, far * 0.08), far * 4 + 160];
@@ -72,7 +77,7 @@ export function viewOf({ target, turn, pitch, reach, shift, lift }: Shot, window
   const lens = [
     (LENS * window.height) / window.width, 0, 0, 0,
     0, LENS * crop, 0, 0,
-    -shift, -lift * crop - (1 - crop), (end + near) / (near - end), -1,
+    -shift, -raised * crop - (1 - crop), (end + near) / (near - end), -1,
     0, 0, (2 * end * near) / (near - end), 0,
   ];
   return { matrix: multiply(lens, look), eye, zoom: (LENS * window.height) / 2 };

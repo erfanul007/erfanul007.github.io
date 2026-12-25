@@ -15,6 +15,8 @@ export type CameraKey = {
   reach: number;
   /** Moves the picture sideways, in half windows. */
   shift: number;
+  /** 1 keeps upright lines upright while the camera stands higher than what it shows, as a shift lens does. Without it, 0. */
+  level?: number;
   /** For an upright window: how many times farther it reaches, and how high the picture is lifted, in half windows. */
   upright: { reach: number; lift: number };
 };
