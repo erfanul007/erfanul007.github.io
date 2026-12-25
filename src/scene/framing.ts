@@ -91,31 +91,35 @@ function roomRect({ turn, pitch }: Shot, layout: Layout, opening: Opening): Fram
   return [Math.max(0, middleX + (x - middleX) * away), Math.max(0, middleY + (y - middleY) * away), share * away, 0.8 * away];
 }
 
-/** Where the wall meets the pictures of the two rooms, as shares of a picture: the server room at the cut, the warm room at the far edge. */
+/** The rooms stand this far behind the cut, in centimetres. */
+const BEHIND = 60;
+/** Where the edges of the wall are on the pictures of the two rooms, as shares. */
 const MEETS = { server: 1.05, home: 0.13 };
 /** The camera leaves the rack within this many centimetres, and the server room begins to pass by. */
 const LEAVES = 45;
 /** Far enough to be the horizon, in centimetres. */
 const FAR_AWAY = 1e5;
 
-/** Both rooms from Skills on. Their pictures hold on to the edges of the wall, so that they pass by together with it. */
+/** Both rooms from Skills on. Their pictures stand still behind the wall, so they pass by and grow with it when the camera moves. */
 export function roomsAtWall(server: Rect, { target, pitch }: Shot, view: View, layout: Layout): Omit<RoomView, 'focus'> {
-  const { kind, width, height } = layout;
+  const { width, height } = layout;
+  const upright = layout.kind === 'upright';
   const share = (x: number, z: number) => toWindow(view, [x, 1, z], layout)[0] / width;
-  const [x, y, wide, tall] = server;
-  const passes = ramp(target[0], 0, LEAVES);
-  const passing = MEETS.server - share(WALL.left, WALL.cut) * wide;
+  const behind = WALL.cut - BEHIND;
+  const centimetre = share(WALL.left + 1, behind) - share(WALL.left, behind);
+  /** Width and height of the part that is seen. A picture is twice as wide as high. */
+  const wide = Math.min(1, (upright ? 0.0035 : 0.0055) / centimetre);
+  const tall = Math.min(0.9, (1.9 * wide * height) / width);
+
   // The racks and the wall have one horizon, at the height of the camera.
   const horizon = 1 - toWindow(view, [view.eye[0], view.eye[1], -FAR_AWAY], layout)[1] / height;
-  const level = Math.max(0, 1 - VANISHING[1] - horizon * tall);
-
-  const homeTall = 0.62;
-  const homeWide = Math.min(0.8, (homeTall * width) / height / 2);
+  const passes = ramp(target[0], 0, LEAVES);
+  const passing: Rect = [MEETS.server - share(WALL.left, behind) * wide, clamp(1 - VANISHING[1] - horizon * tall, 0, 1 - tall), wide, tall];
   // In an upright window the room shows below the table too, and the lamp light must not be there.
-  const middle = kind === 'upright' ? 0.15 : 0.38;
+  const middle = (upright ? 0.46 : 0.69) - (pitch - 0.25) * 0.3;
   return {
-    server: [mix(x, passing, passes), mix(y, level, passes), wide, tall],
-    home: [MEETS.home - share(WALL.right, WALL.back) * homeWide, clamp(middle - (pitch - 0.25) * 0.3, 0.02, 0.38), homeWide, homeTall],
+    server: server.map((value, i) => mix(value, passing[i], passes)) as Rect,
+    home: [MEETS.home - share(WALL.right, behind) * wide, clamp(middle - tall / 2, 0, 1 - tall), wide, tall],
     seam: share((WALL.left + WALL.right) / 2, WALL.cut),
   };
 }

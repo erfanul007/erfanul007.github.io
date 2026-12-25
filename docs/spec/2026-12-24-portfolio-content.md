@@ -163,7 +163,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 **Part.** The orange cable, from the patch panel to the laptop.
 
-**What happens.** The light leaves through the patch panel. The camera follows it along the cable, down the rack and through the wall between the two rooms. The wall is cut open and hatched like a drawing in section, so the cable inside it shows. Its layers are plaster, concrete, insulation and brick. Both rooms pass by together with the wall. Behind it is a warm room. The light arrives at the laptop and the lid opens.
+**What happens.** The light leaves through the patch panel. The camera follows it along the cable, down the rack and through the wall between the two rooms. The wall is cut open and hatched like a drawing in section, so the cable inside it shows. Its layers are plaster, concrete, insulation and brick. The camera looks level, moves in on the cable before the wall, stays close to the light inside it, and moves out with a slight turn at the desk. So the wall is never seen as a tall slab that slides past. Both rooms stand still behind the wall. Behind it is a warm room. The light arrives at the laptop and the lid opens.
 
 **Screen.** ANSWER SENT.
 
