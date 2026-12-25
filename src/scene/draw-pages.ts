@@ -12,9 +12,9 @@ export const PAGE_COUNT = 1 + Object.keys(PICTURES).length;
 const { width: WIDTH, height: HEIGHT } = PAGE;
 
 type Context = CanvasRenderingContext2D;
-type Colors = Record<'ink' | 'soft' | 'hot' | 'up', string>;
+type Colors = Record<'ground' | 'ink' | 'soft' | 'hot' | 'up', string>;
 
-/** Starts to load the product pictures. */
+
 export const loadPictures = () => Object.entries(PICTURES).map(([name, src]) => ({ name: name as keyof typeof PICTURES, image: Object.assign(new Image(), { src }) }));
 
 /** Draws every page, and hands over each one as it is ready. A picture that does not load is left out. */
@@ -41,14 +41,14 @@ function browser(current: number, draw: (g: Context, colors: Colors) => void) {
   const [canvas, g] = sheet(WIDTH, HEIGHT);
   const css = getComputedStyle(document.documentElement);
   const read = (name: string) => css.getPropertyValue(`--${name}`).trim();
-  const colors: Colors = { ink: read('ink'), soft: read('soft'), hot: read('hot'), up: read('up') };
+  const colors: Colors = { ground: read('ground'), ink: read('ink'), soft: read('soft'), hot: read('hot'), up: read('up') };
   const card = (x: number, y: number, width: number, height: number, radius: number, color: string) => {
     g.fillStyle = color;
     g.beginPath();
     g.roundRect(x, y, width, height, radius);
     g.fill();
   };
-  card(0, 0, WIDTH, HEIGHT, 0, '#0c0e10');
+  card(0, 0, WIDTH, HEIGHT, 0, colors.ground);
   draw(g, colors);
   card(0, 0, WIDTH, TAB_BAR, 0, '#14181a');
   card(0, TAB_BAR - 2, WIDTH, HEADER - TAB_BAR + 2, 0, '#23292c');

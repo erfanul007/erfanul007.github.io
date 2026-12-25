@@ -133,12 +133,13 @@ export class Story {
   async build(hurry: () => boolean) {
     await this.buildParts('server parts', SERVER_PARTS, hurry);
     await this.buildParts('desk parts', DESK_PARTS, hurry);
+    // The story can start now. The terminal still waits for the pictures, 6 seconds at the most.
+    this.allBuilt = true;
     const page = this.terminal.step('project pictures', PAGE_COUNT);
     await drawPages(this.pictures, (name, canvas) => {
       this.renderer.setPage(name, canvas);
       page();
     });
-    this.allBuilt = true;
     this.terminal.say('send the question');
     if (!hurry()) await wait(READABLE * 4);
   }

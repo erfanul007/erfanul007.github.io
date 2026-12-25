@@ -94,9 +94,11 @@ void main() {
   c += (min(base, vec3(.26)) + .02) * hot * lamp.w * max(dot(n, normalize(toLamp)) * .75 + .25, 0.) / (1. + reach / 14.);
 
   // So does the page on the laptop, on whatever lies in front of it.
-  vec3 toLaptop = laptop.xyz - world;
-  float before = max(dot(n, normalize(toLaptop)), 0.) * max(dot(normalize(-toLaptop), laptopFacing), 0.);
-  c += (base + .015) * laptopColor * laptop.w * before / (1. + dot(toLaptop, toLaptop) / 260.);
+  if (laptop.w > 0.) {
+    vec3 toLaptop = laptop.xyz - world;
+    float before = max(dot(n, normalize(toLaptop)), 0.) * max(dot(normalize(-toLaptop), laptopFacing), 0.);
+    c += (base + .015) * laptopColor * laptop.w * before / (1. + dot(toLaptop, toLaptop) / 260.);
+  }
 
   c = mix(mix(c, glowing, glow), ground, shade);
   color = vec4(c, 1. - dim);
@@ -266,13 +268,13 @@ uniform vec3 ground;
 uniform float round, turned, shown, glow, shade;
 in vec2 at;
 out vec4 color;
-const vec3 GLASS = vec3(.035, .04, .045), BLANK = vec3(.047, .055, .063);
+const vec3 GLASS = vec3(.035, .04, .045);
 void main() {
   vec2 corner = (abs(at - .5) - .5) * abs(size) + round;
   if (length(max(corner, 0.)) > round) discard;
   vec3 page = mix(texture(from, at).rgb, texture(to, at).rgb, turned);
   // Lines that are not written yet.
-  page = at.y > shown ? BLANK : page;
+  page = at.y > shown ? ground : page;
   float slant = at.x - at.y * .5 + .1, sheen = smoothstep(0., .5, slant) * smoothstep(.75, .4, slant);
   color = vec4(mix(mix(GLASS, page, glow) + sheen * .018, ground, shade), 1);
 }`,

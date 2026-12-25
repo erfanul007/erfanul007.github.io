@@ -1,5 +1,8 @@
 import { LINE, type Mesh } from '../mesh';
 import { mix, random, range, type Vec2 } from '../math';
+import { LAPTOP } from './laptop';
+import { NOTEBOOK } from './notebook';
+import { PHONE } from './phone';
 
 /** Height of the table top. The server's own slot is zero. */
 export const DESK_TOP = -2;
@@ -57,10 +60,10 @@ export function desk(m: Mesh) {
     }
   });
 
-  shadow(m, PLACE.laptop, [31, 22], 3.4, 0.95);
-  shadow(m, PLACE.notebook, [30.4, 21.6], 2.4, 0.95);
+  shadow(m, PLACE.laptop, LAPTOP, 3.4, 0.95);
+  shadow(m, PLACE.notebook, NOTEBOOK, 2.4, 0.95);
   shadow(m, PLACE.pen, [1.4, 14], 1, 0.6);
 }
 
 /** On its own, because it fades when the phone is lifted. */
-export const phoneShadow = (m: Mesh) => shadow(m, PLACE.phone, [7.2, 15.2], 1.8, 0.8);
+export const phoneShadow = (m: Mesh) => shadow(m, PLACE.phone, PHONE, 1.8, 0.8);

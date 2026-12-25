@@ -51,18 +51,9 @@ export type Item = {
 };
 
 /** The glass of the laptop or the phone, with a page on it. */
-export type Display = {
+export type Display = Glass & Shown & {
   at: Vec3;
   spin?: Item['spin'];
-  /** Its middle and size on the part. A negative depth turns the page around. */
-  middle: Vec3;
-  size: Vec2;
-  /** Radius of its corners. */
-  round: number;
-  /** The page it shows, and the one it turns to. */
-  from: PageName;
-  to: PageName;
-  turned: number;
   /** Share of the page that is written, from the top. */
   shown: number;
   /** 0 is off, 1 is lit. */
@@ -70,7 +61,12 @@ export type Display = {
   shade: number;
 };
 /** The light that falls out of the laptop's display. */
-export type LaptopLight = { at: Vec3; facing: Vec3; from: PageName; to: PageName; turned: number; power: number };
+export type LaptopLight = Shown & { at: Vec3; facing: Vec3; power: number };
+
+/** Middle and size of a glass on its part, and the radius of its corners. A negative depth turns the page around. */
+export type Glass = { middle: Vec3; size: Vec2; round: number };
+/** The page a display shows, and the one it turns to. */
+export type Shown = { from: PageName; to: PageName; turned: number };
 
 export type View = { matrix: Matrix; eye: Vec3; zoom: number };
 /** Which part of the two room pictures is seen, and where in the window one ends and the other begins. */
@@ -99,6 +95,8 @@ const [FROM_UNIT, TO_UNIT] = [5, 6];
 /** `FINEST_GAP` for a slow device. */
 const COARSE_GAP = 5;
 
+type Page = { texture: WebGLTexture; color: Vec3 };
+
 export class Renderer {
   readonly models = new Map<string, Model>();
   /** Set on slow devices: far lines and small lights are left out. */
@@ -108,9 +106,11 @@ export class Renderer {
   private readonly spark: WebGLVertexArrayObject;
   private readonly glass: WebGLVertexArrayObject;
   private readonly dotTexture: WebGLTexture;
-  private readonly pages = new Map<PageName, { texture: WebGLTexture; color: Vec3 }>();
+  private readonly pages = new Map<PageName, Page>();
+  /** Stands in for a page that did not load. */
+  private readonly emptyPage: Page;
   private pixelRatio = 1;
-  private page: Vec2 = [1, 1];
+  private size: Vec2 = [1, 1];
 
   constructor(
     private readonly gl: WebGL2RenderingContext,
@@ -119,6 +119,8 @@ export class Renderer {
     this.spark = this.vertexArray(this.buffer([0, 0, 0, -1]), [4]);
     this.glass = this.vertexArray(this.buffer(SCREEN_SEAT.corners), [4]);
     this.dotTexture = this.texture(gl.TEXTURE0);
+    this.emptyPage = { texture: this.texture(gl.TEXTURE0 + FROM_UNIT), color: [0, 0, 0] };
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.polygonOffset(1, 1);
@@ -148,7 +150,7 @@ export class Renderer {
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     this.pixelRatio = pixelRatio;
-    this.page = [width, height];
+    this.size = [width, height];
   }
 
   upload(mesh: Pick<Mesh, 'faces' | 'lines' | 'lights'>): Model {
@@ -261,7 +263,7 @@ export class Renderer {
     const { away, dock, tilt, at, dim } = screen;
     const { glass, unlit, ink } = this.colors;
     const program = this.use(picture, 'screen');
-    program.set({ dots: 0, away, dock: [dock.x, dock.y, dock.halfWidth, dock.halfHeight], tilt, dim, glass, unlit, lit: ink, page: this.page, seatZ: SCREEN_SEAT.z, place: placement({ at }) });
+    program.set({ dots: 0, away, dock: [dock.x, dock.y, dock.halfWidth, dock.halfHeight], tilt, dim, glass, unlit, lit: ink, page: this.size, seatZ: SCREEN_SEAT.z, place: placement({ at }) });
     gl.bindVertexArray(this.glass);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -283,9 +285,12 @@ export class Renderer {
   }
 
   private laptopValues(light: LaptopLight | null): Record<string, Value> {
-    const [from, to] = [light && this.pages.get(light.from), light && this.pages.get(light.to)];
-    if (!light || !from || !to) return { laptop: [0, 0, 0, 0] };
-    return { laptop: [...light.at, light.power], laptopFacing: light.facing, laptopColor: mix3(from.color, to.color, light.turned) };
+    if (!light) return { laptop: [0, 0, 0, 0] };
+    return { laptop: [...light.at, light.power], laptopFacing: light.facing, laptopColor: mix3(this.pageOf(light.from).color, this.pageOf(light.to).color, light.turned) };
+  }
+
+  private pageOf(name: PageName) {
+    return this.pages.get(name) ?? this.emptyPage;
   }
 
   private drawDisplays(picture: Picture) {
@@ -294,14 +299,11 @@ export class Renderer {
     program.set({ from: FROM_UNIT, to: TO_UNIT, ground: this.colors.ground });
     gl.bindVertexArray(null);
     for (const { at, spin, from, to, ...values } of picture.displays) {
-      const pages = [this.pages.get(from), this.pages.get(to)];
-      // A page that did not load leaves the glass dark.
-      const glow = pages.every(Boolean) ? values.glow : 0;
-      pages.forEach((page, i) => {
+      [from, to].forEach((name, i) => {
         gl.activeTexture(gl.TEXTURE0 + FROM_UNIT + i);
-        gl.bindTexture(gl.TEXTURE_2D, page?.texture ?? this.dotTexture);
+        gl.bindTexture(gl.TEXTURE_2D, this.pageOf(name).texture);
       });
-      program.set({ ...values, glow, place: placement({ at, spin }) });
+      program.set({ ...values, place: placement({ at, spin }) });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
   }

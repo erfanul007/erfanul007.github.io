@@ -149,7 +149,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **Part.** The patch panel, where every cord of the rack is plugged in and labelled.
 
-**What happens.** The screen returns to its seat. The camera moves to the patch panel. The seven rows of the list light up one after another. With each row, one helper plugs in that row's two cords and they glow.
+**What happens.** The screen returns to its seat. The camera moves to the patch panel. The seven rows of the list light up one after another. With each row, one helper plugs in that row's two cords and they glow. At the end all rows and cords light up together, and the light leaves.
 
 **Screen.** ALL FIVE / CHECKED.
 

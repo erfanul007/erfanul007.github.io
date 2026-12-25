@@ -3,6 +3,7 @@ import type { Layout } from './layout';
 import { clamp, mix, mix3, ramp } from './math';
 import type { Opening } from './opening';
 import { GAP_EDGE, VANISHING } from './server-room';
+import { PLACE } from './parts/desk';
 import type { Rect } from './renderer';
 
 /** The texts on the page as the camera sees them. */
@@ -58,7 +59,7 @@ function beside(path: Shot, { kind, width, height, textScale, margin }: Layout, 
   return {
     ...path,
     reach: (path.reach * roomy) / mix(1, size, amount),
-    shift: mix(path.shift + (lying ? 0.08 : 0) * side, ((left + right) / width - 1) * side, amount),
+    shift: mix(path.shift + (lying ? 0.08 : 0), ((left + right) / width - 1) * side, amount),
     lift: 0,
   };
 }
@@ -89,14 +90,11 @@ function roomRect({ turn, pitch }: Shot, layout: Layout, opening: Opening): Fram
   return [Math.max(0, middleX + (x - middleX) * away), Math.max(0, middleY + (y - middleY) * away), share * away, 0.8 * away];
 }
 
-/** The desk, which the warm room is painted around. */
-const DESK_X = 262;
-
 /** The part of the warm room behind the window. The window with the city stands to the right of the laptop. */
 export function homeRect({ target, turn, pitch }: Shot, { kind, width, height }: Layout): Rect {
   const tall = 0.62;
   const wide = Math.min(0.8, (tall * width) / height / 2);
-  const x = 0.2 + (target[0] - DESK_X) * 0.0011 + (0.5 - wide) / 2 - turn * 0.08;
+  const x = 0.2 + (target[0] - PLACE.laptop[0]) * 0.0011 + (0.5 - wide) / 2 - turn * 0.08;
   // In an upright window the room shows below the table too, and the lamp light must not be there.
   const middle = kind === 'upright' ? 0.15 : 0.38;
   return [clamp(x, 0, 1 - wide), clamp(middle - (pitch - 0.25) * 0.3, 0.02, 0.38), wide, tall];

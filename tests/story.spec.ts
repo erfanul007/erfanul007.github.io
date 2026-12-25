@@ -6,6 +6,7 @@ import { rowAt, SKILL_ROWS, skills } from '../src/scene/chapters/skills';
 import { invoiceAt, ROUND } from '../src/scene/chapters/invoices';
 import { sentAt } from '../src/scene/chapters/safety';
 import type { Story } from '../src/scene/story';
+import { ANSWER } from '../src/scene/pages';
 import { cordsOf, PANEL_LABELS } from '../src/scene/parts/patch';
 import { setStage } from '../src/scene/stage';
 import type { Model } from '../src/scene/renderer';
@@ -29,7 +30,7 @@ test.describe('motion', () => {
   test.use({ deviceScaleFactor: 0.25 });
   test.setTimeout(360_000);
 
-  for (const [width, height] of [[1440, 836], [390, 844]]) {
+  for (const [width, height] of [[1440, 836], [390, 844], [844, 390]]) {
     test(`nothing jumps, and both directions look the same at ${width}x${height}`, async ({ page }) => {
       await openStill(page, width, height);
       const steps = Math.round((startOf('awards') + 0.3) * 100);
@@ -501,6 +502,11 @@ test('the names on the open server say the same as their stops', () => {
     const { label } = stops.find(({ id }) => id === stop)!;
     for (const word of `${name} ${when}`.split(/,? /)) expect(label, `${name}, ${when}`).toContain(word);
   }
+});
+
+test('the terminal on the laptop lists the five jobs of the story', () => {
+  const jobs = stops.filter(({ parent }) => parent === 'experience').map(({ name }) => name.toLowerCase());
+  expect(ANSWER.systems.map((system) => system.toLowerCase())).toEqual(jobs);
 });
 
 test('the patch panel has the rows of the Skills list, and each row gets its own two cords and its turn', () => {

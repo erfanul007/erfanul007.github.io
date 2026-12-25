@@ -23,7 +23,7 @@ export function rowAt(time: number) {
 export function rowLit(row: number, time: number) {
   const from = ROWS.from + row * ROWS.every;
   const own = bump(time, from - 0.03, from + 0.03, from + ROWS.every - 0.03, from + ROWS.every + 0.03);
-  return Math.max(own, bump(time, ALL_LIT, ALL_LIT + 0.12, ENDS - 0.05, ENDS + 0.15));
+  return Math.max(own, bump(time, ALL_LIT - 0.03, ALL_LIT + 0.03, ENDS - 0.05, ENDS + 0.15));
 }
 
 /** How far the upper plugs of a row are out, first and second, 0 to 1. */
@@ -39,7 +39,7 @@ export const skills: Chapter = {
   ],
   light: [[0.6, { cable: 0 }], [2.7, { cable: 0 }]],
   screen: (screen) => screen.announce('ALL FIVE', 'CHECKED'),
-  pointers: (time) => plugging(time),
+  pointers: plugging,
 };
 
 /** One helper takes both cords of the lit row, one after the other. */

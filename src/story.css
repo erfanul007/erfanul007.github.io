@@ -208,6 +208,8 @@
   .running #skills .text > .rows > div > dt { grid-column: 1 }
   .running #skills .text > .rows > div > dd { grid-column: 2 }
   .running #skills .text > .rows > div:is(:not(.lit), :has(~ .lit)) > * { opacity: 0 }
+  /* Before the first cord the first row stands there already. */
+  .running #skills .text > .rows:not(:has(.lit)) > div:first-child > * { opacity: 1 }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .story { --pad: clamp(1.25rem, 4.4vw, 4rem) }

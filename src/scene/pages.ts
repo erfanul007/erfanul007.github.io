@@ -29,4 +29,4 @@ export const ANSWER = { top: 176, line: 58, systems: ['dental platform', 'bid pl
 /** Lines the terminal writes one after another: the question, the five systems and the answer. */
 export const TERMINAL_LINES = ANSWER.systems.length + 2;
 /** Share of the terminal's page that is written after this many lines. */
-export const writtenAfter = (lines: number) => (lines >= TERMINAL_LINES ? 1 : (ANSWER.top - 42 + Math.floor(lines) * ANSWER.line) / PAGE.height);
+export const writtenAfter = (lines: number) => (lines >= TERMINAL_LINES ? 1 : (ANSWER.top - 42 + lines * ANSWER.line) / PAGE.height);

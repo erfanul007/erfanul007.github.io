@@ -10,7 +10,7 @@ import { phoneUp, placePhone } from './phone';
 /** How dark the desk gets around the thing that is the subject. */
 const SHADE = 0.5;
 
-/** The owner's room: the wall that the cable comes through, the table and what lies on it. Returns the light of the laptop. */
+/** The owner's room: the wall that the cable comes through, the table and what lies on it. */
 export function placeDesk(subject: Omit<DeskSubject, 'shade'>, position: number): LaptopLight | null {
   const { add, spots } = subject;
   const onTable = ([x, z]: readonly [number, number]): [number, number, number] => [x, DESK_TOP, z];

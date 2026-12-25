@@ -1,9 +1,13 @@
 import type { Mesh } from '../mesh';
-import type { Vec2, Vec3 } from '../math';
+import type { Vec2 } from '../math';
+import type { Glass } from '../renderer';
 
-const [WIDTH, HEIGHT, DEPTH] = [7.2, 0.78, 15.2];
-/** The glass, in the phone's own coordinates. */
-export const PHONE_GLASS: { middle: Vec3; size: Vec2; round: number } = { middle: [0, HEIGHT + 0.06, 0], size: [6.68, 14.68], round: 0.95 };
+// A Pixel 8a is 72.7 x 152.1 x 8.9 mm: https://support.google.com/pixelphone/answer/7158570
+
+export const PHONE: Vec2 = [7.27, 15.21];
+const [WIDTH, DEPTH] = PHONE;
+const HEIGHT = 0.89;
+export const PHONE_GLASS: Glass = { middle: [0, HEIGHT + 0.06, 0], size: [6.68, 14.68], round: 0.95 };
 
 /** A phone on its back, with its top away from the visitor. */
 export function phone(m: Mesh) {

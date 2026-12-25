@@ -1,6 +1,9 @@
 import { LINE, type Mesh } from '../mesh';
 import { mix, range, type Vec2, type Vec3 } from '../math';
 
+// The pages are A5, 14.8 x 21 cm, as ISO 216 sets it.
+
+export const NOTEBOOK: Vec2 = [30.4, 21.8];
 const PAPER = 0.73;
 const ON_PAPER = PAPER + 0.02;
 const RULE = 0.7;
@@ -9,8 +12,8 @@ const INK = { gap: 3, kind: LINE.dark };
 /** An open notebook with rings. The origin is the middle of its spine. */
 export function notebook(m: Mesh) {
   for (const side of [-1, 1]) {
-    m.box([side * 7.6, 0, 0], [15.2, 0.18, 21.8], 'chip', { round: 0.5, gap: 4 });
-    m.box([side * 7.45, 0.18, 0], [14.7, PAPER - 0.18, 21], 'paper', { gap: 5 });
+    m.box([side * 7.6, 0, 0], [NOTEBOOK[0] / 2, 0.18, NOTEBOOK[1]], 'chip', { round: 0.5, gap: 4 });
+    m.box([side * 7.5, 0.18, 0], [14.8, PAPER - 0.18, 21], 'paper', { gap: 5 });
     range(3).forEach((i) => m.line([side * 0.2, 0.3 + i * 0.14, 10.51], [side * 14.7, 0.3 + i * 0.14, 10.51], { gap: 0.5, facing: [0, 0, 1] }));
     range(27).forEach((i) => m.line([side * 0.9, ON_PAPER, -9 + i * RULE], [side * 14, ON_PAPER, -9 + i * RULE], { gap: RULE }));
   }
