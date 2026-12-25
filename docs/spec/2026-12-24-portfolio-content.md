@@ -76,7 +76,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **Labels on the open server.** Dental platform, Enosis, 2022 to 2024. Bid platform, InfinitiBit, 2024 to 2025. AI assistant, InfinitiBit, 2025 to 2026. Invoice checks, InfinitiBit, 2026.
 
-**Screen.** MY WORK IN 4 SYSTEMS, four boxes with the numbers 1 to 4, FOLLOW THE LIGHT. During the moves: PULLING OUT / THE SERVER, LIFTING OFF / THE LID.
+**Screen.** SELECTED WORK, four boxes with the numbers 1 to 4, FOLLOW THE LIGHT. During the moves: PULLING OUT / THE SERVER, LIFTING OFF / THE LID.
 
 **Pointers.** Undoing screw 1 to 4.
 
@@ -88,7 +88,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The lead picks up the network card and lifts off its small cooler. Eight groups of users stand at the card's ports. Four helpers take turns and move them across the sign-in chip, one group after another. The orange pointer checks the card. The cooler and the card go back.
 
-**Screen.** WHO MAY COME IN? Groups passing a gate. 1 OF 4 - DENTAL. While the card and its cooler come out: 1 OF 4 - DENTAL / TAKING OUT ITS PART. While they go back: 1 OF 4 - DONE / PUTTING IT BACK. Each has one progress bar.
+**Screen.** WHO MAY COME IN? Groups passing a gate. DENTAL PLATFORM. While the card and its cooler come out: DENTAL PLATFORM / TAKING OUT ITS PART. While they go back: DENTAL - DONE / PUTTING IT BACK. Each has one progress bar.
 
 **Pointers.** Moving group 1 to 8. Orange: Erfanul, then Checked.
 
@@ -102,7 +102,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The lead lifts the big cooler off the processor. Under it are four cores. Documents wait in a queue on the memory. Each of four helpers takes one document at a time to its core, and finished ones leave at the back. Then one core fails and turns red. The others wait, and no new document starts. The core recovers and the queue moves again. The orange pointer checks the processor. The cooler goes back.
 
-**Screen.** WHO READS THE BIDS? A queue of documents and four readers, each BUSY or WAITING. 2 OF 4 - BIDS. While the cooler comes off: 2 OF 4 - BIDS / OPENING ITS PART. While it goes back: 2 OF 4 - DONE / CLOSING IT AGAIN.
+**Screen.** WHO READS THE BIDS? A queue of documents and four readers, each BUSY or WAITING. BID PLATFORM. While the cooler comes off: BID PLATFORM / OPENING ITS PART. While it goes back: BIDS - DONE / CLOSING IT AGAIN.
 
 **Pointers.** Reading document 1 to 4. While the core is down: Failed on one, Waiting on the others. Orange: Erfanul, then Checked.
 
@@ -114,7 +114,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The lead picks up the graphics card and opens it layer by layer: cover, fans, cooling fins, copper plate. The bare board shows three named chips, and one helper stands at each. Above the main chip a small web of facts appears. One helper follows its links, and only the linked facts light up. The orange pointer checks the card. All layers come back and close in one move, and the card goes back. The lead puts the lid on, whose screws turn in on the way down, and pushes the server back into the rack.
 
-**Screen.** HOW LONG TO ANSWER? A long bar with 10 MIN, then a short one with UNDER 2 MIN. 3 OF 4 - ASSISTANT. While the card comes out and opens: 3 OF 4 - ASSISTANT / TAKING OUT ITS PART. While it closes and goes back: 3 OF 4 - DONE / PUTTING IT BACK. Then CLOSING / THE LID and PUSHING IN / THE SERVER.
+**Screen.** HOW LONG TO ANSWER? A long bar with 10 MIN, then a short one with UNDER 2 MIN. AI ASSISTANT. While the card comes out and opens: AI ASSISTANT / TAKING OUT ITS PART. While it closes and goes back: ASSISTANT - DONE / PUTTING IT BACK. Then CLOSING / THE LID and PUSHING IN / THE SERVER.
 
 **Pointers.** Taking the question, Running AI agents, Looking up facts. Later: Following links. Orange: Erfanul, then Checked.
 
@@ -128,7 +128,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The lead pulls four drives out of the server's front, one for each customer. An invoice lands on each drive. Helpers read it, find the law and write the reason. Invoices keep landing, two on each drive. One of the eight turns red and the others green. The screen shows a verdict and a line for its reason. Every invoice goes into its own customer's drive and into no other. The orange pointer checks the drives and the lead pushes them in.
 
-**Screen.** IS THIS INVOICE OK? Invoices, each OK or NO. 4 OF 4 - INVOICES. While the drives come out: 4 OF 4 - INVOICES / PULLING OUT DRIVES. While they go back: 4 OF 4 - DONE / PUSHING THEM IN.
+**Screen.** IS THIS INVOICE OK? Invoices, each OK or NO. INVOICE CHECKS. While the drives come out: INVOICE CHECKS / PULLING OUT DRIVES. While they go back: INVOICES - DONE / PUSHING THEM IN.
 
 **Pointers.** Reading, Finding the law, Writing the reason, Giving the verdict. Orange: Erfanul, then Checked.
 
@@ -142,7 +142,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The screen returns to its seat. The camera moves to the patch panel. The seven rows of the list light up one after another. With each row, one helper plugs in that row's two cords and they glow. At the end all rows and cords light up together, and the light leaves.
 
-**Screen.** ALL FOUR / CHECKED.
+**Screen.** ALL / CHECKED.
 
 **Pointers.** One helper, named "Plugging in" and the tools of the lit row. Nothing is taken out here, so there is no check.
 
@@ -206,7 +206,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 **What happens.** The camera looks down from the trophy to the notebook, and the light stops at its rings.
 
-**On the parts.** A circle through three points on the left page. HALLO, GENAU, DOCH and FEIERABEND on the right page.
+**On the parts.** A circle through three points on the left page. On the right page, the shortest way through a graph, with A TO E = 2+1+2 = 5.
 
 ## Contact
 

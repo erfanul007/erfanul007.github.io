@@ -172,7 +172,7 @@ Two kinds of things run on a clock instead. None of them moves text or changes t
 A dot screen of 128 by 64 dots in the rack's top 5 units. It leaves its seat when the story starts, hangs in the corner on its lead for the four systems, and returns when Skills begins. It does not come to the desk. Clicking it opens All my jobs, and on a laptop a line under it says so.
 
 - Capitals only, 21 letters a line at most.
-- From top to bottom: one or two lines of words, one picture, four bars that fill as the systems are checked, and one bottom line that says which of the four this is, for example "1 OF 4 - DENTAL".
+- From top to bottom: one or two lines of words, one picture, four bars that fill as the systems are checked, and one bottom line with the name of the system, for example "DENTAL PLATFORM". No words give a number of systems, because the story shows a selection.
 - At a system the top line is the question the stop answers.
 - During a heavy move it says what it does in two lines with a bar, for example "LIFTING OFF / THE LID". Every way out has one way back: pulling out and pushing in, lifting off and putting back, picking up and putting back, opening and closing.
 - Dots change one by one over a moment, so a new picture settles and never flashes.

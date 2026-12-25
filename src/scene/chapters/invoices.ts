@@ -1,4 +1,4 @@
-import { systemAt } from '../dot-screen';
+import { doneLine, type System } from '../dot-screen';
 import { bump, clamp, ease } from '../math';
 import { HELPERS, type Chapter, type Move, type Pointer, type Task } from './chapter';
 import { check } from './check';
@@ -54,9 +54,9 @@ export function invoiceAt(customer: number, seconds: number) {
 /** How much of the invoices is there, 0 to 1. */
 export const invoicesThere = (time: number) => bump(time, ...work);
 
-const SYSTEM = systemAt(4, 'INVOICES');
-const PULLING_OUT: Move['says'] = [SYSTEM.heading, 'PULLING OUT DRIVES'];
-const PUSHING_IN: Move['says'] = [SYSTEM.done, 'PUSHING THEM IN'];
+const SYSTEM: System = { place: 4, name: 'INVOICE CHECKS', short: 'INVOICES' };
+const PULLING_OUT: Move['says'] = [SYSTEM.name, 'PULLING OUT DRIVES'];
+const PUSHING_IN: Move['says'] = [doneLine(SYSTEM), 'PUSHING THEM IN'];
 /** One drive after the other. */
 const eachDrive = ({ from, every }: Series, says: Move['says']) =>
   HELPERS.map((customer): Move => ({ time: [from + customer * every, from + (customer + 1) * every], holds: `customerDrive${customer}`, says }));

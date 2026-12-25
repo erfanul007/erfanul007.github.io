@@ -1,4 +1,4 @@
-import { systemAt } from '../dot-screen';
+import { doneLine, type System } from '../dot-screen';
 import { clamp, ease, ramp, range } from '../math';
 import type { SpotName } from '../stage';
 import type { Chapter, Helper, Move, Pointer, Span, Task } from './chapter';
@@ -26,9 +26,9 @@ const LAYERS = 4;
 export const layersOffAt = (time: number) =>
   range(LAYERS).map((i) => ease(doneInSeries(i, time, layersOff)) * (1 - ramp(time, ...closes)));
 
-const SYSTEM = systemAt(3, 'ASSISTANT');
-const TAKING_OUT: Move['says'] = [SYSTEM.heading, 'TAKING OUT ITS PART'];
-const PUTTING_BACK: Move['says'] = [SYSTEM.done, 'PUTTING IT BACK'];
+const SYSTEM: System = { place: 3, name: 'AI ASSISTANT', short: 'ASSISTANT' };
+const TAKING_OUT: Move['says'] = [SYSTEM.name, 'TAKING OUT ITS PART'];
+const PUTTING_BACK: Move['says'] = [doneLine(SYSTEM), 'PUTTING IT BACK'];
 
 /** Minutes for one answer, drawn to scale. */
 const BEFORE = 10;

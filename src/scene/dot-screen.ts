@@ -10,9 +10,9 @@ const COUNT = DOTS.width * DOTS.height;
 export const SYSTEMS = ANSWER.systems.length;
 /** Dots from one system's bar to the next, and the length of one. */
 const BAR = { step: 30, length: 26 };
-/** A system by its place in the story, 1 first, with the lines the screen has for it. */
-type System = { place: number; heading: string; done: string };
-export const systemAt = (place: number, name: string): System => ({ place, heading: `${place} OF ${SYSTEMS} - ${name}`, done: `${place} OF ${SYSTEMS} - DONE` });
+/** A system by its place in the story, 1 first. Its full name with DONE is too long for a line, so that takes the short one. */
+export type System = { place: number; name: string; short: string };
+export const doneLine = ({ short }: System) => `${short} - DONE`;
 
 /** The picture on the dot screen. Dots change one by one, so a new picture settles and never flashes. */
 export class DotScreen {
@@ -48,10 +48,10 @@ export class DotScreen {
   }
 
   /** The screen of a system: its question, how many systems are done, and which one this is. */
-  system(question: string, { place, heading }: System) {
+  system(question: string, { place, name }: System) {
     this.say(question, 3, { hot: true });
     range(SYSTEMS).forEach((i) => this.fill(LEFT + i * BAR.step, 49, BAR.length, 2, { level: i < place ? 1 : 0.3, hot: i === place - 1 }));
-    this.say(heading, 55, { level: 0.75 });
+    this.say(name, 55, { level: 0.75 });
   }
 
   /** What the lead is doing right now, and how far it is. */

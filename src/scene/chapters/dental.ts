@@ -1,4 +1,4 @@
-import { systemAt } from '../dot-screen';
+import { doneLine, type System } from '../dot-screen';
 import { ease, mix, range } from '../math';
 import { HELPERS, type Chapter, type Move, type Pointer } from './chapter';
 import { check } from './check';
@@ -17,9 +17,9 @@ export const DENTAL = {
 } as const;
 const { lift, coolerOff, groups, coolerOn, back, clicks } = DENTAL;
 
-const SYSTEM = systemAt(1, 'DENTAL');
-const TAKING_OUT: Move['says'] = [SYSTEM.heading, 'TAKING OUT ITS PART'];
-const PUTTING_BACK: Move['says'] = [SYSTEM.done, 'PUTTING IT BACK'];
+const SYSTEM: System = { place: 1, name: 'DENTAL PLATFORM', short: 'DENTAL' };
+const TAKING_OUT: Move['says'] = [SYSTEM.name, 'TAKING OUT ITS PART'];
+const PUTTING_BACK: Move['says'] = [doneLine(SYSTEM), 'PUTTING IT BACK'];
 
 /** How far a group of users has moved to the new sign-in, 0 to 1. */
 export const groupMoved = (i: number, time: number) => ease(doneInSeries(i, time, groups));

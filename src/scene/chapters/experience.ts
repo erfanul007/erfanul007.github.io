@@ -33,7 +33,7 @@ export const experience: Chapter = {
     { time: lid, holds: 'latch', says: ['LIFTING OFF', 'THE LID'] },
   ],
   screen(screen, _time, seconds) {
-    screen.say(`MY WORK IN ${SYSTEMS} SYSTEMS`, 5, { hot: true });
+    screen.say('SELECTED WORK', 5, { hot: true });
     range(SYSTEMS).forEach((i) => {
       const x = 6 + i * 32;
       screen.fill(x, 24, 20, 14, { level: 0.35 });

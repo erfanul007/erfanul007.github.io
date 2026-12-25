@@ -21,7 +21,7 @@ export function notebook(m: Mesh) {
   }
   range(20).forEach((i) => m.tube([[-0.5, 0.7, -9.5 + i], [-0.3, 1.15, -9.5 + i], [0.3, 1.15, -9.5 + i], [0.5, 0.7, -9.5 + i]], 0.07, 'bright', 6));
   circle(m);
-  ['HALLO', 'GENAU', 'DOCH', 'FEIERABEND'].forEach((word, i) => m.text(word, [1.6, ON_PAPER, -8 + i * 4.4], 1.4, LINE.dark));
+  shortestPath(m);
 }
 
 /** Left page: a circle through three points, and its middle is equally far from all of them. */
@@ -44,6 +44,38 @@ function circle(m: Mesh) {
   write('B', corners[1][0] + 0.5, corners[1][1] - 0.3);
   write('C', corners[2][0] - 1.4, corners[2][1] + 0.2);
   write('OA = OB = OC', -12.4, 5.6);
+}
+
+/** Right page: the shortest way from A to E through a graph. Its edges are drawn twice. */
+function shortestPath(m: Mesh) {
+  const RING = 0.95;
+  const places: Record<string, Vec2> = { A: [2.6, -2.4], B: [6.2, -6.4], C: [6.2, 1.8], D: [10, -4.8], E: [13, 0.4] };
+  const edges: { ends: [string, string]; length: string; shortest?: true }[] = [
+    { ends: ['A', 'B'], length: '4' },
+    { ends: ['A', 'C'], length: '2', shortest: true },
+    { ends: ['B', 'D'], length: '3' },
+    { ends: ['C', 'D'], length: '1', shortest: true },
+    { ends: ['C', 'E'], length: '7' },
+    { ends: ['D', 'E'], length: '2', shortest: true },
+  ];
+  const middle = ([x, z]: Vec2, words: string, height: number) => m.text(words, [x - height / 4, ON_PAPER, z - height / 2], height, LINE.dark);
+  for (const { ends, length, shortest } of edges) {
+    const [from, to] = ends.map((name) => places[name]);
+    const [dx, dz] = [to[0] - from[0], to[1] - from[1]];
+    const far = Math.hypot(dx, dz);
+    // `along` runs from one end to the other, `beside` away from the edge.
+    const at = (along: number, beside: number): Vec2 => [from[0] + (dx * along - dz * beside) / far, from[1] + (dz * along + dx * beside) / far];
+    for (const beside of shortest ? [-0.13, 0.13] : [0]) {
+      const [a, b] = [at(RING, beside), at(far - RING, beside)];
+      m.line([a[0], ON_PAPER, a[1]], [b[0], ON_PAPER, b[1]], INK);
+    }
+    middle(at(far / 2, -1), length, 0.9);
+  }
+  for (const [name, [x, z]] of Object.entries(places)) {
+    m.outline(range(24).map((i) => [x + RING * Math.cos((i / 12) * Math.PI), z + RING * Math.sin((i / 12) * Math.PI)]), ON_PAPER, INK);
+    middle([x, z], name, 0.9);
+  }
+  m.text('A TO E = 2+1+2 = 5', [1.5, ON_PAPER, 5.8], 0.95, LINE.dark);
 }
 
 export function pen(m: Mesh) {
