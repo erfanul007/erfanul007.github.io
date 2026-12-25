@@ -474,7 +474,7 @@ export const systemDesign = {
           proxy: ['nginx', 'Reverse proxy', 'Rate limits'],
           rest: ['REST API', 'Browser'],
           oauth: ['OAuth 2.1', 'Sign-in'],
-          mcp: ['MCP server', 'Three tools'],
+          mcp: ['MCP server', 'Guides, data'],
           services: ['Shared services', 'Validation', 'Scoring', 'Approvals', 'User filter'],
           jobs: ['Jobs', 'Status, score'],
           resumes: ['Resumes', 'PDF'],

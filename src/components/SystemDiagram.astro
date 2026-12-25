@@ -128,6 +128,7 @@ const rect = ([x, y, width, height]: Box) => ({ x, y, width, height, rx: 7 });
       ))}
     </svg>
   ))}
+  <p class="step" aria-hidden="true"></p>
   <button type="button" data-play={diagramButton.play} data-pause={diagramButton.pause} hidden>{diagramButton.pause}</button>
   <ol>{steps.map((step) => <li>{step}</li>)}</ol>
 </div>
@@ -137,10 +138,14 @@ const rect = ([x, y, width, height]: Box) => ({ x, y, width, height, rx: 7 });
     const button = system.querySelector('button')!;
     const drawings = system.querySelectorAll('svg');
     const steps = system.querySelectorAll('li');
+    // On a phone the list is out of sight while the drawing is in view.
+    const caption = system.querySelector('.step')!;
     const seconds = Number(system.dataset.seconds);
     setInterval(() => {
       const now = Math.floor(drawings[0].getCurrentTime() / seconds) % steps.length;
+      if (steps[now].classList.contains('on')) return;
       steps.forEach((step, i) => step.classList.toggle('on', i === now));
+      caption.textContent = `${now + 1}. ${steps[now].textContent}`;
     }, 100);
     button.hidden = false;
     button.addEventListener('click', () => {

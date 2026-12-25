@@ -259,7 +259,7 @@ Email, GitHub, LinkedIn and the resume file are the ones of the current site. Ea
 
 A page exists only if it can show a problem, the options, the decision and the result. Otherwise the stop keeps its windows and the link is left out. A page is as long as its decisions need, and each decision shows its problem, solution and value. The text is written with the owner in S6.
 
-The system drawing on the CareerOps page is our own SVG, because Mermaid cannot play numbered steps along a route. Each step lights its route, its parts and its line in the list. A button pauses it, and with reduced motion it stands still. It has a second layout for phones.
+The system drawing on the CareerOps page is our own SVG, because Mermaid cannot play numbered steps along a route. Each step lights its route, its parts and its line in the list. A button pauses it, and with reduced motion it stands still. It is as wide as the text. Phones get a second layout, with the current step written under the drawing.
 
 | Address | The decision it explains |
 |---|---|

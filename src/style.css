@@ -122,7 +122,6 @@ summary::-webkit-details-marker { display: none }
 /* The drawing of a system. It has one layout across the page and one down a phone. */
 .system { position: relative; margin-top: 1.25rem }
 .system svg { display: block; width: 100%; height: auto; font-family: Barlow, system-ui, sans-serif }
-.system .across { --wide: min(60rem, 100vw - 2 * var(--pad)); width: var(--wide); margin-left: calc((100% - var(--wide)) / 2) }
 .system .down { max-width: 26rem; margin: auto }
 .system rect, .system path { fill: none; stroke: var(--line) }
 .system .group { fill: var(--glass) }
@@ -141,16 +140,21 @@ summary::-webkit-details-marker { display: none }
 .system .now :is(path, rect) { stroke: var(--hot); stroke-width: 1.5 }
 .system .now circle { fill: var(--hot) }
 .system .now .ring { fill: none; stroke: var(--hot); stroke-width: 3 }
+.system .step { display: none; min-height: 3.1em; margin-top: .75rem }
 .system button { all: unset; display: block; margin: .5rem 0 0 auto; padding: .5rem 0; font: 400 .75rem var(--mono); color: var(--soft); cursor: pointer }
 .system button:hover { color: var(--hot) }
 .system button:focus-visible { outline: 2px solid var(--hot) }
 .system ol { list-style: decimal; padding-left: 1.5rem }
-.system li { padding: .1875rem 0 .1875rem .25rem; color: var(--soft); text-wrap: pretty }
+.system li { padding: .1875rem 0 .1875rem .25rem; text-wrap: pretty }
 .system li::marker { color: var(--hot); font: 400 .75rem var(--mono) }
 @media (min-width: 780px) { .system .down { display: none } }
-@media (max-width: 779.98px) { .system .across { display: none } }
-@media (prefers-reduced-motion: reduce) { .system :is(.now, button) { display: none } }
-@media (prefers-reduced-motion: no-preference) { .system li.on { color: var(--ink) } }
+@media (max-width: 779.98px) {
+  .system .across { display: none }
+  .system .step:where(:not(:empty)) { display: block; max-width: 26rem; margin-inline: auto }
+  .system button { padding: 1rem .5rem; margin-right: -.5rem }
+}
+@media (prefers-reduced-motion: reduce) { .system :is(.now, .step, button) { display: none } }
+@media (prefers-reduced-motion: no-preference) { .system:has(.on) li:not(.on) { color: var(--soft) } }
 
 /* The way of a request, from left to right, and downwards on a phone. */
 .flow { display: flex; gap: 1.75rem; margin-top: 1.5rem }

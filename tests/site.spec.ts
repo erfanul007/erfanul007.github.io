@@ -76,11 +76,17 @@ test('the system diagram plays, and its button stops it', async ({ page }) => {
   expect(await paused()).toBe(false);
   await expect(drawing).toHaveAccessibleName(/^Diagram of the system/);
   await expect(page.locator('.system li.on')).toHaveCount(1);
+  const width = (selector: string) => page.locator(selector).evaluate((element) => Math.round(element.getBoundingClientRect().width));
+  expect(await width('.system svg.across')).toBe(await width('.system'));
   await page.getByRole('button', { name: 'Pause' }).click();
   expect(await paused()).toBe(true);
   await page.getByRole('button', { name: 'Play' }).click();
   expect(await paused()).toBe(false);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.system .step')).toBeVisible();
+  await expect(page.locator('.system .step')).toHaveText(/^[1-7]\. /);
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.system .step')).toBeHidden();
   await expect(page.locator('.system button')).toBeHidden();
   await expect(page.locator('.system .now').first()).toBeHidden();
 });
