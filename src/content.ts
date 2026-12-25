@@ -460,7 +460,7 @@ export const systemDesign = {
       title: 'User profile',
       text: [
         "I think of the app as an interface and the user's profile as its implementation. The guides that tell an agent how to search, score and write are the same for everyone. The profile holds one user's facts, preferences, writing rules and scoring criteria, and every agent reads the same one.",
-        'It has to keep up with the user. Facts change often, so an agent can update them at once. A preference is the user\'s call, so it needs their yes. The app shows an agent's change as a diff, and the last change can be undone.',
+        "It has to keep up with the user. Facts change often, so an agent can update them at once. A preference is the user's call, so it needs their yes. The app shows an agent's change as a diff, and the last change can be undone.",
       ],
       flow: [
         [['Agent', 'Learns something new']],
