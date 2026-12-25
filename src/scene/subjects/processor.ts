@@ -45,12 +45,12 @@ function placeDocuments({ add, spots, dim }: Omit<Subject, 'apart'>, [x, y, z]: 
     const out: Vec3 = [x + (core - 1.5) * 1.6, y + 1.2, z - 9];
     const onTheWay = left > 0 ? mix3(inCore, out, ease(left)) : mix3(waits, inCore, ease(going));
     if (!left) onTheWay[1] += ARC * Math.sin(ease(going) * Math.PI);
-    // When the queue stops, a document that is away shrinks there and grows again in its place in the queue.
+    // When the queue stops, a document that is away or still growing shrinks and grows again in its place.
     const isBack = moves < 0.5;
     const at = isBack ? waits : onTheWay;
     spots[`document${i}`] = at;
     const seen = left > 0 ? ramp(left, 0, 0.3) * (1 - ramp(left, 0.75, 1)) : queued * (1 - ramp(going, 0.75, 1));
-    const swap = mix(1, ramp(Math.abs(moves * 2 - 1), 0.15, 1), clamp(going * 8));
+    const swap = mix(1, ramp(Math.abs(moves * 2 - 1), 0.15, 1), clamp(Math.max(going, 1 - queued) * 8));
     const size = there * swap * (isBack ? 1 : seen);
     if (size > 0.01) add('bidPage', at, { dim, scale: size * 0.8, glow: left > 0 && !isBack ? 0.8 : 0 }, `document${i}`);
   });

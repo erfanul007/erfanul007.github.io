@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { story as words } from '../src/content';
+import { stops, story as words } from '../src/content';
 import { LABELS } from '../src/scene/chapters/experience';
 import type { Story } from '../src/scene/story';
+import { setStage } from '../src/scene/stage';
+import type { Model } from '../src/scene/renderer';
 import { landing, messageAt, pointersAt, startOf, stopTimes } from '../src/scene/timeline';
 import { SIZES } from './sizes';
 
@@ -85,7 +87,8 @@ for (const [width, height] of SIZES) {
     await openStill(page, width, height);
     const moments = stopTimes.flatMap((stop) => [landing(stop), ...stop.texts.flatMap(([from, to]) => [Math.max(0, from), (Math.max(0, from) + to) / 2, to])]);
     const hits: string[] = [];
-    for (const position of [...moments, 5.2]) {
+    const openServer = startOf('experience') + 3.7;
+    for (const position of [...moments, openServer]) {
       await goTo(page, position);
       hits.push(...(await page.evaluate((position) => {
         const seen = (element: Element) => {
@@ -443,9 +446,30 @@ test('four helpers read documents, and all wait while the AI service is down', (
     expect(states(2.2, seconds)).toEqual(['failed', 'waiting', 'waiting', 'waiting']);
     for (const time of [1.2, 2.9]) {
       expect(states(time, seconds)).toHaveLength(4);
-      expect(states(time, seconds)).toContain('working');
+      expect(states(time, seconds).filter((state) => state === 'working').length).toBeGreaterThanOrEqual(3);
       expect(states(time, seconds)).not.toContain('failed');
     }
+  }
+});
+
+test('no document changes its size at once when the queue stops or goes on', () => {
+  const models = new Map([['bidPage', {} as Model]]);
+  const sizes = (time: number, seconds: number) => new Map(setStage({ position: startOf('bid') + time, seconds, tug: 0 }, models).items.map(({ name, scale = 0 }) => [name, scale]));
+  for (let seconds = 0; seconds < 10; seconds += 0.1) {
+    for (let time = 1.8; time < 2.85; time += 0.002) {
+      const [before, after] = [sizes(time, seconds), sizes(time + 0.002, seconds)];
+      for (const name of new Set([...before.keys(), ...after.keys()])) {
+        const change = Math.abs((after.get(name) ?? 0) - (before.get(name) ?? 0));
+        if (change > 0.1) throw new Error(`${name} changes by ${change.toFixed(2)} at ${time.toFixed(3)}, second ${seconds.toFixed(1)}`);
+      }
+    }
+  }
+});
+
+test('the names on the open server say the same as their stops', () => {
+  for (const { stop, name, when } of LABELS) {
+    const { label } = stops.find(({ id }) => id === stop)!;
+    for (const word of `${name} ${when}`.split(/,? /)) expect(label, `${name}, ${when}`).toContain(word);
   }
 });
 
