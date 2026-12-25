@@ -68,27 +68,38 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('the system diagram plays, and its button stops it', async ({ page }) => {
+test('the system diagram plays, stops and jumps to a step', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(content.systemDesign.path);
-  const drawing = page.locator('.system svg.across');
-  const paused = () => drawing.evaluate((svg: SVGSVGElement) => svg.animationsPaused());
-  expect(await paused()).toBe(false);
+  const system = page.locator('.system');
+  const drawing = system.locator('.across svg');
+  const line = system.locator('li.on');
+  const steps = await system.locator('li').allTextContents();
+  const width = (part: typeof system) => part.evaluate((element) => Math.round(element.getBoundingClientRect().width));
   await expect(drawing).toHaveAccessibleName(/^Diagram of the system/);
-  await expect(page.locator('.system li.on')).toHaveCount(1);
-  const width = (selector: string) => page.locator(selector).evaluate((element) => Math.round(element.getBoundingClientRect().width));
-  expect(await width('.system svg.across')).toBe(await width('.system'));
+  expect(await width(drawing)).toBe(await width(system));
+
+  await page.getByRole('button', { name: steps[3] }).click();
+  await expect(line).toHaveText(steps[3]);
+  await expect(page.getByRole('button', { name: steps[3] })).toHaveAttribute('aria-current', 'step');
+  await expect(line).toHaveText(steps[4]);
+
   await page.getByRole('button', { name: 'Pause' }).click();
-  expect(await paused()).toBe(true);
-  await page.getByRole('button', { name: 'Play' }).click();
-  expect(await paused()).toBe(false);
+  expect(await drawing.evaluate((svg: SVGSVGElement) => svg.animationsPaused())).toBe(true);
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('.system .step')).toBeVisible();
-  await expect(page.locator('.system .step')).toHaveText(/^[1-7]\. /);
+  await page.getByRole('button', { name: steps[1] }).press('Enter');
+  await expect(line).toHaveText(steps[1]);
+  await expect(system.locator('li').nth(2)).toHaveCSS('opacity', '0');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(line).toHaveText(steps[2]);
+});
+
+test('the system diagram stands still with reduced motion and lists every step', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('.system .step')).toBeHidden();
-  await expect(page.locator('.system button')).toBeHidden();
-  await expect(page.locator('.system .now').first()).toBeHidden();
+  await page.goto(content.systemDesign.path);
+  await expect(page.locator('.system button:visible')).toHaveCount(0);
+  await expect(page.locator('.system .now:visible')).toHaveCount(0);
+  for (const step of await page.locator('.system li').all()) await expect(step).toHaveCSS('opacity', '1');
 });
 
 for (const id of ['experience', 'projects', 'skills', 'education', 'contact']) {

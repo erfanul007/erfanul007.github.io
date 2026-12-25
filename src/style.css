@@ -140,21 +140,31 @@ summary::-webkit-details-marker { display: none }
 .system .now :is(path, rect) { stroke: var(--hot); stroke-width: 1.5 }
 .system .now circle { fill: var(--hot) }
 .system .now .ring { fill: none; stroke: var(--hot); stroke-width: 3 }
-.system .step { display: none; min-height: 3.1em; margin-top: .75rem }
-.system button { all: unset; display: block; margin: .5rem 0 0 auto; padding: .5rem 0; font: 400 .75rem var(--mono); color: var(--soft); cursor: pointer }
-.system button:hover { color: var(--hot) }
+.system :is(.across, .down) { position: relative }
+.system button { all: unset; cursor: pointer }
+.system button[hidden] { display: none }
 .system button:focus-visible { outline: 2px solid var(--hot) }
-.system ol { list-style: decimal; padding-left: 1.5rem }
-.system li { padding: .1875rem 0 .1875rem .25rem; text-wrap: pretty }
+.system .jump { position: absolute; display: grid; place-items: center }
+.system .jump::before { content: ''; width: 59%; aspect-ratio: 1; border-radius: 50% }
+.system .jump:hover::before { background: var(--hot); opacity: .35 }
+.system .pause { display: block; width: max-content; margin: auto; padding: 1rem; font: 400 .75rem var(--mono); color: var(--soft) }
+.system .pause:hover { color: var(--hot) }
+.system ol { list-style: decimal inside; margin-top: .75rem }
+.system li { padding: .1875rem 0; text-wrap: balance }
 .system li::marker { color: var(--hot); font: 400 .75rem var(--mono) }
-@media (min-width: 780px) { .system .down { display: none } }
-@media (max-width: 779.98px) {
-  .system .across { display: none }
-  .system .step:where(:not(:empty)) { display: block; max-width: 26rem; margin-inline: auto }
-  .system button { padding: 1rem .5rem; margin-right: -.5rem }
+@media (min-width: 780px) {
+  .system .down { display: none }
+  .system .pause { position: absolute; right: 0; bottom: 0; padding: .5rem 0 }
 }
-@media (prefers-reduced-motion: reduce) { .system :is(.now, .step, button) { display: none } }
-@media (prefers-reduced-motion: no-preference) { .system:has(.on) li:not(.on) { color: var(--soft) } }
+@media (max-width: 779.98px) { .system .across { display: none } }
+@media (prefers-reduced-motion: reduce) { .system :is(.now, button) { display: none } }
+/* While the drawing plays, its steps share one place and only the current one shows. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .system ol { display: grid; text-align: center }
+  .system li { grid-area: 1 / 1 }
+  .system li.on { transition: opacity .3s }
+  .system li:not(.on) { opacity: 0 }
+}
 
 /* The way of a request, from left to right, and downwards on a phone. */
 .flow { display: flex; gap: 1.75rem; margin-top: 1.5rem }
