@@ -1,14 +1,18 @@
 import type { Mesh } from '../mesh';
 import { clamp, distance, mix3, ramp, range, TURN, type Vec3 } from '../math';
+import { DESK_TOP, PLACE } from './desk';
+import { CABLE_PORT } from './laptop';
 
 const RADIUS = 0.3;
+/** The port of the laptop that the cable ends in. */
+const PORT: Vec3 = [PLACE.laptop[0] + CABLE_PORT[0], DESK_TOP + CABLE_PORT[1], PLACE.laptop[1] + CABLE_PORT[2]];
 const STEPS = 8;
 
 /** The orange fibre from the patch panel, down the side of the rack and away to the desk. */
 const WAY: Vec3[] = [
   [14.3, 15.1, 34], [15.4, 13.7, 38], [20, 12.9, 39.5], [26.5, 11, 39.5], [29.8, 4, 38.5], [30.4, -12, 37], [34, -24.5, 35],
   [50, -27.6, 31], [74, -27.4, 24], [92, -20, 16], [104, -6, 9], [113, 0.6, 6], [140, 1, 6], [172, 1, 6], [201, 1, 6],
-  [206, 0.2, 6.6], [212, -1.62, 9], [222, -1.66, 14.5], [232, -1.66, 14], [239, -1.65, 7], [243.5, -1.52, 3.2], [246.2, -1.5, 3],
+  [206, 0.2, 6.6], [212, -1.62, 8.5], [220, -1.66, 8], [229, -1.66, 1], [236, -1.65, -8], [242, -1.55, PORT[2]], [PORT[0] - 0.3, PORT[1], PORT[2]],
 ];
 export const PLUG = WAY[0];
 
@@ -22,7 +26,7 @@ export function cable(m: Mesh) {
   m.tube(curve, RADIUS, 'copper');
   plug(m);
   const [x, y, z] = WAY[WAY.length - 1];
-  m.box([x - 1.6, y - 0.35, z + 0.1], [2.6, 0.7, 1.3], 'plastic', { round: 0.2, gap: 1 });
+  m.box([x - 1.1, y - 0.35, z], [2.6, 0.7, 1.2], 'plastic', { round: 0.2, gap: 1 });
 }
 
 /** A place on the cable, 0 at the patch panel and 1 at the laptop. */

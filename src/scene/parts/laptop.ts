@@ -19,6 +19,11 @@ const KEYS: [z: number, widths: number[], depth: number][] = [
   [0.2, [1, 1, 1, 1.3, 5.4, 1.3, 1, 1, 1, 1], 1.62],
 ];
 
+/** The left side of a 14-inch MacBook Pro, from the hinge: charging, two USB-C ports and headphones. Distance from the middle, and width. */
+const PORTS = [[-8.6, 1.7], [-6.3, 0.9], [-4.7, 0.9], [-3, 0.4]];
+/** The orange cable is in the first USB-C port, because the charging port carries no data. */
+export const CABLE_PORT: Vec3 = [-WIDTH / 2, BASE / 2, PORTS[1][0]];
+
 /** Where the lid turns, from the middle of the base. */
 export const HINGE: Vec3 = [0, BASE + 0.05, -DEPTH / 2];
 /** The glass on the inside of the lid, in the lid's own coordinates. The closed lid lies on its face, so the page is turned around. */
@@ -36,7 +41,7 @@ export function laptopBase(m: Mesh) {
     }
   }
   m.box([0, BASE - 0.04, 6.3], [11, 0.06, 7], 'steel', { round: 0.5, gap: 3 });
-  for (const z of [4.4, 7.6]) m.box([-WIDTH / 2, 0.3, z], [0.06, 0.35, 1], 'chip', { gap: 0.8 });
+  for (const [z, width] of PORTS) m.box([-WIDTH / 2, 0.33, z], [0.06, 0.34, width], 'chip', { round: 0.02, gap: 0.8 });
   for (const side of [-1, 1]) m.box([side * 9, 0.5, -DEPTH / 2 - 0.1], [6, 0.65, 0.8], 'plastic', { round: 0.2, gap: 1 });
 }
 
