@@ -428,54 +428,61 @@ export const systemDesign = {
   path: careeropsDesign,
   label: 'CareerOps, system design',
   title: 'One backend for people and AI agents',
-  description: 'System design of CareerOps, a job tracker in .NET, PostgreSQL and React that people share with their AI agents: architecture, key decisions and trade-offs.',
-  lead: 'CareerOps keeps a job search in one place, from the first find to the offer. People use it in the browser, and their AI agents work on the same data.',
+  description: 'System design of CareerOps, a job tracker in .NET, PostgreSQL and React that people share with their AI agents: architecture, user profile, key decisions and trade-offs.',
+  lead: "CareerOps is a job tracker that people share with their AI agents. The app provides the workflow, and each user's profile decides how the agents search, score and write.",
   sections: [
     {
-      title: 'Requirements',
+      title: 'Problem',
       text: [
-        "A job search soon means dozens of openings, each with its own status, deadlines and documents. A spreadsheet holds them, but it doesn't say what to do next. AI agents can take over the repetitive part, which is searching, scoring and drafting.",
-      ],
-      rows: [
-        ['For people', 'See what needs attention today, with the full history of every application.'],
-        ['For agents', 'Work with the agent a person already uses.'],
-        ['For both', "Keep each user's data separate, and leave the decisions to the user."],
+        "A job search soon means dozens of openings, each with its own status, deadlines and documents. A spreadsheet holds them, but it doesn't say what to do next.",
+        'I wanted an app that shows what needs attention today and works with the AI agent a person already uses. The agent does the searching and drafting, and the user decides.',
       ],
     },
     {
       title: 'High-level design',
       text: [
-        'One ASP.NET Core service holds the business logic, in Clean Architecture layers. The React app uses its REST API, and agents use its MCP server. Changes from both go through the same application services and the same validation, so each rule is written once.',
+        'One ASP.NET Core service holds the business logic, in Clean Architecture layers. The React app uses its REST API, and agents use its MCP server. Changes from both go through the same application services and validation, so each rule is written once.',
       ],
       flow: [
         [['Web app', 'React, REST API'], ['AI agents', 'OAuth 2.1, MCP']],
         [['Backend', '.NET 10, shared services']],
         [['Data access', 'Filtered by user']],
-        [['Database', 'PostgreSQL']],
+        [['PostgreSQL', 'Jobs, resumes, user profile']],
+      ],
+    },
+    {
+      title: 'User profile',
+      text: [
+        "I think of the app as an interface and the user's profile as its implementation. What agents know about a user was first kept in four places, which drifted apart. Now it's all in the database, and every agent reads the same profile.",
+      ],
+      rows: [
+        ['Same for all', 'Guides that tell an agent how to search, score and write. They hold no personal data.'],
+        ['Per user', 'Facts, preferences, writing rules and scoring criteria. Facts and preferences carry a source and a date.'],
+        ['Over time', "Agents add facts they find, and the app marks them for review. Preferences and scoring criteria change only with the user's yes. Jobs scored on older criteria are marked."],
       ],
     },
     {
       title: 'Key decisions',
       rows: [
-        ['No AI in the app', "Agents bring their own model, so the app has no AI keys to protect and no model costs. An agent rates a job, and the backend calculates the score from the user's own criteria."],
-        ['Three MCP tools', 'One tool per task came to 51 tools, and an agent needed 17 to 19 calls for three test tasks. Three tools over one GraphQL schema needed 13. One gives instructions, one only reads, and one makes changes from a fixed list.'],
+        ['No AI in the app', "Agents bring their own model, so the app has no AI keys to protect and no model costs. An agent rates a job, and the backend calculates the score from the user's criteria."],
+        ['Three MCP tools', 'One tool per task came to 51 tools, and an agent needed 17 to 19 calls for three test tasks. Three tools over one GraphQL schema needed 13.'],
         ['Access control', "Users approve an agent in the browser and can disconnect it at any time. Every request runs as that user. Integration tests act as a second user and try to read and change the first user's records."],
-        ['Human approval', "Jobs found by agents land in a review queue. If an agent wants to change the scoring criteria, the change waits until the user accepts it. Agents can archive a job but can't delete it."],
+        ['Human approval', "Jobs found by agents land in a review queue, where the user keeps or drops them. Agents can archive a job but can't delete it."],
       ],
     },
     {
       title: 'Trade-offs',
-      text: [
-        'Agents write their own read queries, which saves calls but lets them ask for too much. Queries have cost and size limits for that reason.',
-        'I run the OAuth server myself, because a hosted one would have given people a second login. It means more security code to maintain, so I kept it to a single sign-in flow.',
-        "The app is invite-only. Calendar and email integration, a message broker and Kubernetes are left out, because they'd add work without helping anyone's job search.",
+      rows: [
+        ['Open queries', 'Agents write their own read queries. That saves calls but lets them ask for too much, so queries have cost and size limits.'],
+        ['Own OAuth server', 'A hosted one would have given people a second login. Mine means more security code to maintain, so I kept it to a single sign-in flow.'],
+        ['Small scope', "The app is invite-only. Email integration, a message broker and Kubernetes are left out, because they'd add work without helping anyone's job search."],
       ],
     },
     {
       title: 'Result',
       text: [
         "CareerOps is live, and I use it for my own job search. I've tested it with ChatGPT, Claude, Gemini, Claude Code, Codex and OpenCode.",
-        'Changes start from a short spec, and I log lasting decisions together with the options I rejected. This page is a summary of that log.',
+        'Changes start from a short spec, and I log lasting decisions together with the options I rejected.',
       ],
     },
   ] as { title: string; text?: string[]; rows?: Row[]; flow?: [name: string, note: string][][] }[],

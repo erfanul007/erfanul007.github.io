@@ -264,4 +264,4 @@ A page exists only if it can show a problem, the options, the decision and the r
 | `/work/dental-platform` | How to change the sign-in of 100,000+ users without one risky day |
 | `/work/ai-assistant` | How sending a task to the same running model cut the wait from 10 minutes to under 2 |
 | `/work/invoice-checks` | How to keep each customer's data apart, and keep a person in charge of the law |
-| `/work/careerops` | How one backend serves people and their AI agents. The page covers the whole system, with access control as one of its decisions. Built, and opened by the System design button at CareerOps |
+| `/work/careerops` | How one backend serves people and their AI agents. The page covers the whole system. The user profile has its own section, because it decides how the agents work for each user. Built, and opened by the System design button at CareerOps |
