@@ -6,7 +6,11 @@ type Paint = { level?: number; hot?: boolean };
 
 const LEFT = 6;
 const COUNT = DOTS.width * DOTS.height;
-const SYSTEMS = 5;
+/** The systems of Experience. */
+export const SYSTEMS = 4;
+/** Dots from one system's bar to the next, and the length of one. */
+const BAR = { step: 30, length: 26 };
+export const systemHeading = (place: number, name: string) => `${place} OF ${SYSTEMS} - ${name}`;
 
 /** The picture on the dot screen. Dots change one by one, so a new picture settles and never flashes. */
 export class DotScreen {
@@ -44,7 +48,7 @@ export class DotScreen {
   /** The screen of a system: its question, how many systems are done, and which one this is. */
   system(question: string, current: number, name: string) {
     this.say(question, 3, { hot: true });
-    range(SYSTEMS).forEach((i) => this.fill(LEFT + i * 24, 49, 20, 2, { level: i > current ? 0.3 : 1, hot: i === current }));
+    range(SYSTEMS).forEach((i) => this.fill(LEFT + i * BAR.step, 49, BAR.length, 2, { level: i > current ? 0.3 : 1, hot: i === current }));
     this.say(name, 55, { level: 0.75 });
   }
 
@@ -63,7 +67,7 @@ export class DotScreen {
   announce(first: string, second: string) {
     this.say(first, 7, { size: 2, hot: true });
     this.say(second, 27, { size: 2 });
-    range(SYSTEMS).forEach((i) => this.fill(LEFT + i * 24, 50, 20, 3));
+    range(SYSTEMS).forEach((i) => this.fill(LEFT + i * BAR.step, 50, BAR.length, 3));
   }
 
   nameplate() {

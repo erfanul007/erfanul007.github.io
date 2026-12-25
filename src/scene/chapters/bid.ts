@@ -1,3 +1,4 @@
+import { systemHeading } from '../dot-screen';
 import { bump, clamp, ramp, range } from '../math';
 import { HELPERS, type Chapter, type Helper, type Pointer } from './chapter';
 import { check } from './check';
@@ -51,7 +52,7 @@ export const FAILED_CORE = 0;
 /** How red that core is, 0 to 1. */
 export const failedAt = (time: number) => bump(time, outage[0], outage[0] + 0.05, outage[1] - 0.05, outage[1]);
 
-const HEADING = '2 OF 5 - BIDS';
+const HEADING = systemHeading(2, 'BIDS');
 const UPRIGHT = { reach: 1.5, lift: 0.3 };
 
 export const bid: Chapter = {
@@ -66,7 +67,7 @@ export const bid: Chapter = {
   light: [[0.2, [2, 2.4, -4]], [0.45, 'boardLight'], [4.05, 'boardLight'], [4.3, [6, 3.4, -6]]],
   moves: [
     { time: coolerOff, holds: 'coolerEdge', says: [HEADING, 'OPENING ITS PART'] },
-    { time: coolerOn, holds: 'coolerEdge', says: ['2 OF 5 - DONE', 'CLOSING IT AGAIN'] },
+    { time: coolerOn, holds: 'coolerEdge', says: [systemHeading(2, 'DONE'), 'CLOSING IT AGAIN'] },
   ],
   points: { Approval: { spot: 'processorBack', time: [0.75, 3.05] } },
   screen(screen, time, seconds) {

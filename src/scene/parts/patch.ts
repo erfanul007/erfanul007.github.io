@@ -1,5 +1,5 @@
 import type { Material } from '../look';
-import { LINE, Mesh } from '../mesh';
+import { Mesh } from '../mesh';
 import { ease, mix, range, type Vec3 } from '../math';
 import { SLOT } from './units';
 
@@ -23,13 +23,6 @@ export const cordsOf = (row: number) => FROM_LEFT.slice(row * 2, row * 2 + 2);
 /** What the label strip says above each pair of cords. */
 export const PANEL_LABELS = ['.NET', 'PYTHON', 'REACT', 'RABBITMQ', 'LLMS', 'POSTGRESQL', 'AZURE'];
 
-/** The cords that carry letters at the safety stop. */
-export const LETTER_CORDS = { event: 3, email: 0, notice: 8 };
-export type Letter = keyof typeof LETTER_CORDS;
-
-/** The switch's own status light, beside its last port. */
-export const SWITCH_LIGHT: Vec3 = [21.3, SWITCH.port, 33.3];
-
 /** A box one unit high with a row of ports. */
 function portRow(m: Mesh, { y, port }: typeof PANEL) {
   m.box([0, y, 12], [44, 4.35, 40], 'steel');
@@ -46,7 +39,8 @@ export const patchPanel = (m: Mesh) => portRow(m, PANEL);
 export function networkSwitch(m: Mesh) {
   portRow(m, SWITCH);
   range(12).forEach((i) => m.light([portX((i * 5) % PORTS), i % 2 ? SWITCH.port + 1.35 : SWITCH.port - 1.55, 33.3], i / 9));
-  m.light(SWITCH_LIGHT);
+  // The switch's own status light, beside its last port.
+  m.light([21.3, SWITCH.port, 33.3]);
 }
 
 /** A place on a cord, 0 at the panel and 1 at the switch. */
@@ -55,7 +49,6 @@ function cordAt(k: number, t: number): Vec3 {
   const sag = 4 * t * (1 - t);
   return [mix(portX(panel), portX(onSwitch), ease(t)) + sag * 0.5 * (k % 2 ? 1 : -1), mix(PANEL.port, SWITCH.port, t) - sag * 0.9, 33.5 + sag * (2 + (k % 3) * 0.4)];
 }
-export const letterCordAt = (letter: Letter, t: number) => cordAt(LETTER_CORDS[letter], t);
 
 /** One short cord from the panel to the switch. */
 export const cord = (k: number) => (m: Mesh) => {
@@ -90,9 +83,3 @@ export const panelLabel = (row: number) => (m: Mesh) => {
   const height = Math.min(0.56, (PLATE.width - 0.4) / Mesh.textWidth(PANEL_LABELS[row], 1));
   m.upright([x - Mesh.textWidth(PANEL_LABELS[row], height) / 2, y + (PLATE.height + height) / 2, PLATE.front + 0.01], () => m.text(PANEL_LABELS[row], [0, 0, 0], height));
 };
-
-/** An event or a copy of it, drawn as a letter. Not hardware: the animation moves it. */
-export function letter(m: Mesh) {
-  m.box([0, -0.7, 0], [2.1, 1.4, 0.1], 'paper');
-  for (const side of [-1, 1]) m.line([side, 0.65, 0.07], [0, -0.1, 0.07], { facing: [0, 0, 1], kind: LINE.printed });
-}

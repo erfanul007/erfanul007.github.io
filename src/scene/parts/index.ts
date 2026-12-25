@@ -12,7 +12,7 @@ import { laptopBase, laptopLid } from './laptop';
 import { mainboard, memory } from './mainboard';
 import { networkCard, networkCooler, userGroup } from './network-card';
 import { notebook, pen } from './notebook';
-import { cord, CORD_COUNT, letter, networkSwitch, PANEL_LABELS, panelLabel, patchPanel } from './patch';
+import { cord, CORD_COUNT, networkSwitch, PANEL_LABELS, panelLabel, patchPanel } from './patch';
 import { phone } from './phone';
 import { powerSupply } from './power-supply';
 import { core, heatSpreader, page, processor, processorCooler } from './processor';
@@ -29,7 +29,7 @@ const numbered = (name: Numbered, count: number, draw: (i: number) => Draw) => O
 
 /** Every part of the rack, in the order they are built. */
 export const SERVER_PARTS = {
-  rackFrame, screenUnit, patchPanel, networkSwitch, ...numbered('cord', CORD_COUNT, cord), ...numbered('panelLabel', PANEL_LABELS.length, panelLabel), letter, cable, bladeEnclosure,
+  rackFrame, screenUnit, patchPanel, networkSwitch, ...numbered('cord', CORD_COUNT, cord), ...numbered('panelLabel', PANEL_LABELS.length, panelLabel), cable, bladeEnclosure,
   tray, rails, lid, frontCover, thumbscrew, drive, ...numbered('customer', 4, customerName), fanFrame, fanBlades, powerSupply,
   mainboard, memory, processor, core, heatSpreader, processorCooler, page, networkCard, networkCooler, userGroup,
   graphicsCard, backPlate, copperPlate, coolingFins, blower, graphicsCover, knowledgeGraph, fact,

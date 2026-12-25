@@ -3,7 +3,9 @@
 export type Link = { text: string; href: string };
 /** Plain text, or text with links in it. */
 export type Text = string | (string | Link)[];
-export type Row = [label: string | Link, text: Text];
+/** The tools something is built with, shown as chips. */
+export type Tools = { tools: string[] };
+export type Row = [label: string | Link, content: Text | Tools];
 export type Window = { name: string; title: string; rows: Row[] };
 
 export type Stop = {
@@ -38,11 +40,25 @@ const detail = (name: string, title: string, problem: string, solution: string, 
   title,
   rows: [['Problem', problem], ['Solution', solution], ['Result', result]],
 });
-const proof = (problem: string, did: string, result: string): Row[] => [
+export const builtWith = 'Built with';
+const proof = (problem: string, did: string, result: string, tools: string[]): Row[] => [
   ['Problem', problem],
   ['What I did', did],
   ['Result', result],
+  [builtWith, { tools }],
 ];
+
+/** The same tools stand at a stop and in the full lists. */
+const tools = {
+  dental: ['C#', '.NET 6', 'Microsoft Entra', 'SQL Server', 'Azure'],
+  bid: ['.NET 8', 'SQL Server', 'RabbitMQ', 'Quartz.NET', 'AWS'],
+  assistant: ['Python', 'FastAPI', 'CrewAI', 'Neo4j', 'PostgreSQL'],
+  invoices: ['Python', 'FastAPI', 'PostgreSQL', 'Temporal', 'RabbitMQ'],
+  careerops: ['.NET 10', 'PostgreSQL', 'GraphQL', 'MCP', 'React'],
+  reonsight: ['Python', 'FastAPI', 'LangGraph', 'Gemini', 'React'],
+  expensexpert: ['Kotlin Multiplatform', 'Compose', 'Room', 'SQLite'],
+  litmus: ['Python', 'LangGraph', 'Tavily', 'Next.js'],
+};
 
 export const site = {
   url: 'https://erfanul.com',
@@ -80,7 +96,7 @@ export const stops: Stop[] = [
     id: 'experience',
     name: 'Experience',
     label: 'Experience',
-    title: 'Five systems I helped build',
+    title: 'Four systems I helped build',
     lead: 'Oldest first. I did this work from Dhaka, and moved to Berlin in November 2026.',
   },
   {
@@ -94,6 +110,7 @@ export const stops: Stop[] = [
       'Moving every user to a new sign-in on the same day is risky.',
       'Built the single sign-on (SSO) with Microsoft Entra, behind feature flags.',
       'An incremental rollout, one practice group at a time.',
+      tools.dental,
     ),
     windows: [
       detail(
@@ -123,6 +140,7 @@ export const stops: Stop[] = [
       'Each bid comes with request, technical and pricing documents to analyse.',
       "Integrated the AI service and built the background jobs around it. I was the platform's largest contributor.",
       'Each analysis shows its progress while it runs.',
+      tools.bid,
     ),
     more: [
       {
@@ -152,6 +170,7 @@ export const stops: Stop[] = [
       'Answers were slow, mainly because the model kept rereading the same text.',
       'Led six engineers across the assistant and a tax platform. Added sticky-session routing, so each task stays on one model instance and reuses its cache.',
       'Response time went from 10 minutes to under 2.',
+      tools.assistant,
     ),
     more: [
       {
@@ -190,35 +209,6 @@ export const stops: Stop[] = [
     ],
   },
   {
-    id: 'safety',
-    name: 'Safety software',
-    parent: 'experience',
-    label: 'Safety software / SDS Manager (Netpower), 2026',
-    title: 'Event-driven messaging between services',
-    lead: 'For a Norwegian company that builds quality and safety software.',
-    rows: proof(
-      'Several services had to tell each other when something happened.',
-      'Built a shared .NET package that sends events through RabbitMQ.',
-      'Email and notification events use it.',
-    ),
-    windows: [
-      detail(
-        'Document intelligence',
-        'Preparing documents for AI',
-        'Long documents are hard for an AI model to work with.',
-        'Built a .NET 10 service that splits them into chunks, with sparse vectors for the words and dense embeddings for the meaning.',
-        'A chunk can be found by its exact words or by its meaning.',
-      ),
-      detail(
-        'Scheduled jobs',
-        'One scheduler for several services',
-        'Several services needed recurring background jobs.',
-        'Led the development of one shared job system, with tracing.',
-        'Each service schedules its jobs through it.',
-      ),
-    ],
-  },
-  {
     id: 'invoices',
     name: 'Invoice checks',
     parent: 'experience',
@@ -229,6 +219,7 @@ export const stops: Stop[] = [
       'People need to see which law a verdict is based on.',
       'Designed the Python backend, and took the proof of concept to a multi-tenant SaaS MVP with single sign-on, role-based access and billing.',
       'Every verdict cites the exact law behind it.',
+      tools.invoices,
     ),
     more: [
       {
@@ -267,10 +258,10 @@ export const stops: Stop[] = [
     label: 'Skills',
     title: 'What I use, and where I used it',
     rows: [
-      ['C#, .NET', 'Dental and bid platforms, safety software, CareerOps'],
+      ['C#, .NET', 'Dental and bid platforms, CareerOps'],
       ['Python, FastAPI', 'AI assistant, invoice checks, ReonSight AI'],
       ['React, TypeScript', 'AI assistant, invoice checks, CareerOps'],
-      ['RabbitMQ, Temporal', 'Invoice checks. RabbitMQ also in the bid platform and safety software'],
+      ['RabbitMQ, Temporal', 'Invoice checks. RabbitMQ also in the bid platform'],
       ['LLMs, GraphRAG', 'AI assistant, with Neo4j. LLMs also in invoice checks'],
       ['PostgreSQL, SQL Server', 'PostgreSQL in the AI assistant, invoice checks and CareerOps. SQL Server in the dental and bid platforms'],
       ['Azure, AWS', 'Azure in the dental platform, AWS in the bid platform'],
@@ -289,11 +280,12 @@ export const stops: Stop[] = [
     parent: 'projects',
     label: 'Project, live',
     title: 'CareerOps',
-    lead: 'Tracks a job search from the first find to the offer.',
+    lead: 'A job tracker where AI agents do the searching.',
     rows: proof(
-      'Jobs, resumes and follow-ups end up in different places.',
-      'Built it alone with .NET, PostgreSQL and React. AI coding agents wrote code under my review. An MCP server lets agents work in the app too.',
-      'Live, with 1,100+ automated tests.',
+      'Finding, judging and applying to jobs is slow, repetitive work.',
+      'Designed and built the whole product. AI agents connect through its MCP server, find jobs, score them against my criteria and draft the resume.',
+      'Live, and I run my own job search on it. The agents prepare, and I decide where to apply.',
+      tools.careerops,
     ),
     links: [{ text: 'Open CareerOps', href: careerops }, allProjects],
     windows: [
@@ -302,7 +294,14 @@ export const stops: Stop[] = [
         'What they can do in the app',
         'Agents need access to my data, within limits.',
         'The system decides what each agent may read, and records every change under its name.',
-        'They find and score jobs and tailor resumes. I decide where to apply.',
+        'Works with Claude Code, Codex and OpenCode. I decide where to apply.',
+      ),
+      detail(
+        'How it is built',
+        'Designed by me, built with AI agents',
+        'AI agents write code fast, and mistakes come with it.',
+        'I make the design decisions. The agents work test-first, and I review their code.',
+        '1,100+ automated tests run before every commit.',
       ),
     ],
   },
@@ -317,6 +316,7 @@ export const stops: Stop[] = [
       'A home visit leaves photos, video and a long conversation to sort out.',
       'In a team of three, I built the backend for questions by text and voice, and wrote the agent prompts.',
       'Each answer points to the photo, the second of video or the sentence it came from.',
+      tools.reonsight,
     ),
     links: [{ text: 'See the code', href: reonsight }, allProjects],
     windows: [
@@ -339,7 +339,8 @@ export const stops: Stop[] = [
     rows: proof(
       'Splitting costs is hard when not everyone shares everything.',
       'Rebuilt my university app for Android and iOS with Kotlin Multiplatform.',
-      'Shipped, with 650+ automated tests.',
+      'Shipped on both. Works offline, and load-tested on Android with groups of 50,000 transactions.',
+      tools.expensexpert,
     ),
     links: [{ text: 'Open ExpenseXpert', href: expensexpert }, allProjects],
     windows: [
@@ -348,7 +349,7 @@ export const stops: Stop[] = [
         'Designed by me, built with AI agents',
         'The app handles money, so every total has to be right to the cent.',
         'I make the design decisions. Claude Code agents work spec-driven and test-first, and I approve every merge.',
-        'The automated tests run on every commit.',
+        '650+ automated tests run on every commit.',
       ),
     ],
   },
@@ -366,6 +367,7 @@ export const stops: Stop[] = [
           ' at the Agentic Hackathon Berlin, in a team of three.',
         ],
       ],
+      [builtWith, { tools: tools.litmus }],
       [
         '2025',
         [
@@ -435,7 +437,7 @@ export const story = {
 export const mapName = 'Map';
 export const copyButton = { text: 'Copy address', done: 'Copied' };
 
-export type Job = { dates: string; title: string; company: string; about: string; place?: string; bullets?: string[] };
+export type Job = { dates: string; title: string; company: string; about: string; tools?: string[]; place?: string; bullets?: string[] };
 
 // Bullets are the ones of the published resume, unchanged.
 export const jobs = {
@@ -454,6 +456,7 @@ export const jobs = {
       title: 'Senior Backend Developer',
       company: 'InfinitiBit',
       about: 'Invoice checks, an AI product of a German startup',
+      tools: tools.invoices,
       place: 'Dhaka, Bangladesh',
       bullets: [
         'Architected the Python/FastAPI and PostgreSQL backend of an AI VAT-validation product that checks invoices against German and EU tax law and cites the legal provision behind every verdict.',
@@ -469,6 +472,7 @@ export const jobs = {
       title: 'Senior Software Engineer (Backend)',
       company: 'SDS Manager (Netpower)',
       about: 'Safety software for a Norwegian company',
+      tools: ['.NET 10', 'RabbitMQ', 'Quartz.NET', 'OpenTelemetry'],
       place: 'Dhaka, Bangladesh',
       bullets: [
         'Created a .NET 10 document-intelligence service with smart chunking, sparse vectors and dense embeddings.',
@@ -482,6 +486,7 @@ export const jobs = {
       title: 'Senior Backend Developer',
       company: 'InfinitiBit',
       about: 'AI assistant and a transfer-pricing tax platform',
+      tools: tools.assistant,
       place: 'Dhaka, Bangladesh',
       bullets: [
         'Owned technical client communication for a multi-agent GraphRAG assistant and a tax platform, turning requirements into SSO, access control and ingestion, and worked on both React frontends.',
@@ -496,6 +501,7 @@ export const jobs = {
       title: 'Backend Developer (.NET)',
       company: 'InfinitiBit',
       about: 'Bid platform for a German energy company',
+      tools: tools.bid,
       place: 'Dhaka, Bangladesh',
       bullets: [
         'Built core modules of a .NET 8 bid-management platform for a leading German energy company as its largest contributor, with 150+ merged pull requests.',
@@ -509,6 +515,7 @@ export const jobs = {
       title: 'Senior Software Engineer',
       company: 'Enosis Solutions',
       about: 'Hiring platform, from Node.js to .NET 8',
+      tools: ['.NET 8', 'Node.js', 'Angular'],
       place: 'Dhaka, Bangladesh',
       bullets: [
         'Migrated a hiring platform from Node.js to .NET 8, restructuring it as a modular monolith that is easier to scale and extend.',
@@ -521,6 +528,7 @@ export const jobs = {
       title: 'Software Engineer',
       company: 'Enosis Solutions',
       about: 'Dental platform for a US client',
+      tools: tools.dental,
       place: 'Dhaka, Bangladesh',
       bullets: [
         'Migrated a US-based B2B SaaS, one of North America’s largest dental practice management platforms, from VB.NET 3.5 to C# .NET 6, preparing it for Azure cloud services.',
@@ -564,7 +572,7 @@ export const skills = {
   ] as Row[],
 };
 
-export type Project = { name: string; href?: string; state: string; about: string };
+export type Project = { name: string; href?: string; state: string; about: string; tools: string[] };
 
 export const projects = {
   id: 'all-projects',
@@ -574,50 +582,63 @@ export const projects = {
       name: 'CareerOps',
       href: careerops,
       state: 'Live',
-      about: 'Tracks a job search, with AI agents. .NET, PostgreSQL, React',
+      about: 'A job tracker where AI agents do the searching',
+      tools: tools.careerops,
     },
     {
       name: 'ReonSight AI',
       href: reonsight,
       state: 'Hackathon, team of three',
-      about: "Fills an energy installer's checklist from a home visit. Python, FastAPI, LangGraph",
+      about: "Fills an energy installer's checklist from a home visit",
+      tools: tools.reonsight,
     },
     {
       name: 'ExpenseXpert',
       href: expensexpert,
       state: 'Shipped, Android and iOS',
-      about: 'Splits trip costs. Kotlin Multiplatform',
+      about: 'Splits trip costs',
+      tools: tools.expensexpert,
     },
     {
       name: 'LitmusAI',
       href: litmusDemo,
       state: 'Hackathon, won its challenge, team of three',
-      about: 'Checks what software vendors claim. Python, LangGraph, Next.js',
+      about: 'Checks what software vendors claim',
+      tools: tools.litmus,
     },
     {
       name: 'Paceframe',
       href: 'https://paceframe.erfanul.com',
       state: 'Live',
-      about: 'Goals, check-ins and weighted quarterly reviews. .NET, PostgreSQL, React',
+      about: 'Goals, check-ins and weighted quarterly reviews',
+      tools: ['.NET', 'PostgreSQL', 'React'],
     },
-    { name: 'InferPotato', state: 'In progress', about: 'Meant to run AI models offline on low-end phones. Kotlin Multiplatform' },
+    {
+      name: 'InferPotato',
+      state: 'In progress',
+      about: 'Meant to run AI models offline on low-end phones',
+      tools: ['Kotlin Multiplatform'],
+    },
     {
       name: 'Rust AI Agent Hub',
       href: 'https://github.com/erfanul007/rust-ai-agent-hub',
       state: 'Code',
-      about: 'A command-line chat with configurable AI agents. Rust',
+      about: 'A command-line chat with configurable AI agents',
+      tools: ['Rust'],
     },
     {
       name: 'Go Clean Template',
       href: 'https://github.com/erfanul007/go-clean-template',
       state: 'Code',
-      about: 'A starting point for Go backends. Go, PostgreSQL, Redis',
+      about: 'A starting point for Go backends',
+      tools: ['Go', 'PostgreSQL', 'Redis'],
     },
     {
       name: 'CPorBit',
       href: 'https://github.com/smhimran/CPorBit',
       state: 'Code, team project',
-      about: 'Suggests practice problems to competitive programmers. Python, Django, React',
+      about: 'Suggests practice problems to competitive programmers',
+      tools: ['Python', 'Django', 'React'],
     },
   ] as Project[],
 };

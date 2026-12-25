@@ -11,7 +11,10 @@ export const careerops: Chapter = {
   length: 1.45,
   texts: [[0.5, 1.2]],
   camera: [],
-  points: { 'AI agents': { spot: 'laptopDeck', time: [0.5, 1.2] } },
+  points: {
+    'AI agents': { spot: 'laptopDeck', time: [0.5, 1.2] },
+    'How it is built': { spot: 'laptopFront', time: [0.5, 1.2] },
+  },
   pointers: (time, seconds) => [...press('careeropsTab', 'Erfanul', time, [0.02, CAREEROPS.clicks, 0.42]), ...working(time, seconds)],
 };
 

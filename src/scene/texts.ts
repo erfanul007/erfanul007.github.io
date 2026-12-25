@@ -9,6 +9,8 @@ import { restIn, landing, stopTimes } from './timeline';
 const FADE = { in: 0.25, out: 0.22 };
 /** Screens the part needs to make room for a text, and to grow back. */
 const STEP_BACK = 0.6;
+/** Screens before a text comes and after it is gone, in which the buttons give up or take over its place. */
+const MAKES_ROOM = 0.3;
 const DRIFT = 18;
 
 type TextBlock = { element: HTMLElement; time: Span; first: boolean; width: number; height: number; box: Box; onRight: boolean };
@@ -109,10 +111,14 @@ export class Texts {
     return boxes;
   }
 
-  /** Boxes of the texts that can be seen now, and of the map button. */
+  /** Boxes of the texts that can be seen now, and of the map button. A box grows from its foot before its text comes, so no button jumps. */
   textBoxes(position: number): Box[] {
-    const near = this.texts.filter(({ time: [from, to] }) => position > from - FADE.in && position < to + FADE.out);
-    return [...near.map(({ box }) => box), this.mapButton];
+    const near = this.texts.flatMap(({ time: [from, to], box }) => {
+      const [comes, gone] = [from - FADE.in, to + FADE.out];
+      const grown = bump(position, comes - MAKES_ROOM, comes, gone, gone + MAKES_ROOM);
+      return grown > 0 ? [{ ...box, top: mix(box.bottom, box.top, grown) }] : [];
+    });
+    return [...near, this.mapButton];
   }
 
   /** Where to scroll so that an element of the page can be read. */

@@ -6,7 +6,7 @@ import { FACTS, reachedAt, WALK_LENGTH, walkAt } from '../parts/knowledge-graph'
 import type { Spots, Subject } from '../stage';
 
 const GRAPHICS_AT: Vec3 = [12.6, 3, -19];
-const { lift, aside, graphUp, walk, graphDown, clicks, asideBack, back } = ASSISTANT;
+const { lift, aside, graphUp, walk, graphDown, clicks, closes, back } = ASSISTANT;
 
 /** How far the card is out of the server, 0 to 1. */
 export const graphicsCardOut = (assistant: number) => bump(assistant, ...lift, ...back);
@@ -14,7 +14,7 @@ export const graphicsCardOut = (assistant: number) => bump(assistant, ...lift, .
 /** The part of the AI assistant: the graphics card, layer by layer, and the web of facts above its chip. */
 export function placeGraphicsCard({ add, spots, apart, dim }: Subject, assistant: number, seconds: number) {
   const [cover, fans, fins, plate] = layersOffAt(assistant);
-  const away = bump(assistant, ...aside, ...asideBack);
+  const away = bump(assistant, ...aside, ...closes);
   const graph = bump(assistant, ...graphUp, ...graphDown);
 
   const [x, y, z] = [GRAPHICS_AT[0], GRAPHICS_AT[1] + 10 * apart(0.1) + 31 * graphicsCardOut(assistant), GRAPHICS_AT[2]];

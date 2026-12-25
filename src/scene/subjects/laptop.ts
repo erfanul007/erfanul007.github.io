@@ -34,6 +34,7 @@ export function placeLaptop({ add, spots, displays, shade }: DeskSubject, positi
     score: on(ON_PAGE.score),
     savedJobs: on(ON_PAGE.savedJobs),
     laptopDeck: [X + 2, DESK_TOP + 1.1, Z + 7],
+    laptopFront: [X - 13, DESK_TOP + 1.1, Z + 10],
   });
 
   const lit = ramp(timeIn('wayHome', position), ...WAY_HOME.wakes);

@@ -38,7 +38,7 @@ export const skills: Chapter = {
     { time: 2.6, target: [0, 20.5, 33], turn: 0.06, pitch: 0.14, reach: 27, shift: 0.1, upright: { reach: 2.2, lift: 0.3 } },
   ],
   light: [[0.6, { cable: 0 }], [2.7, { cable: 0 }]],
-  screen: (screen) => screen.announce('ALL FIVE', 'CHECKED'),
+  screen: (screen) => screen.announce('ALL FOUR', 'CHECKED'),
   pointers: plugging,
 };
 

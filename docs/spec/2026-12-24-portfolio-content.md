@@ -5,7 +5,7 @@ Status: the owner approved this spec on 2026-12-24. The words of the site are in
 ## How it is written
 
 - For a reader who does not write software. The everyday word comes first, and the technical name follows where a hiring manager looks for it.
-- A system has a label with the name of its business, the company and the years, a title, one lead sentence and three proof rows: Problem, What I did, Result.
+- A system has a label with the name of its business, the company and the years, a title, one lead sentence and four proof rows: Problem, What I did, Result, Built with. The last one holds up to five tools as chips. A project has the same rows.
 - A window has the rows Problem, Solution, Result, unless other rows fit its content better.
 - The start is a short bio, and the numbers stand at their stop. A fact is on the page once, apart from the job bullets.
 - Titles say what the block is about. The story is told by the scene, the screen and the pointers.
@@ -27,7 +27,8 @@ What a hiring manager or recruiter looks for, and the clicks it takes on a lapto
 | Places and all bullets | An entry in All my jobs | 2 |
 | The newest work | Map, then Invoice checks | 1 |
 | .NET at scale | Dental platform and its windows | 1 or 2 |
-| System design | Bid platform, Safety software and their windows | 1 or 2 |
+| System design | Bid platform, Invoice checks and their windows | 1 or 2 |
+| The tools of a system or a project | Its Built with row. All my jobs, All projects | 0 or 1 |
 | AI in production | AI assistant, Invoice checks and their windows | 1 or 2 |
 | Security and privacy | Dental platform, Invoice checks | 1 |
 | Leading and mentoring | AI assistant. All my jobs | 1 |
@@ -43,7 +44,7 @@ What a hiring manager or recruiter looks for, and the clicks it takes on a lapto
 |---|---|
 | Start, not listed | none |
 | Experience | `#experience` |
-| under it: Dental platform, Bid platform, AI assistant, Safety software, Invoice checks | `#dental`, `#bid`, `#assistant`, `#safety`, `#invoices` |
+| under it: Dental platform, Bid platform, AI assistant, Invoice checks | `#dental`, `#bid`, `#assistant`, `#invoices` |
 | Skills | `#skills` |
 | Projects | `#projects` |
 | under it: CareerOps, ReonSight AI, ExpenseXpert | `#careerops`, `#reonsight`, `#expensexpert` |
@@ -71,11 +72,11 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **Part.** The server, a machine two units tall.
 
-**What happens.** The screen leaves its seat and hangs in the corner on its lead. The lead pulls the server out on its rails. Four helpers undo the four screws of the lid, and the lead lifts the lid off. The parts inside move a little apart, and four of them get a label with a line to them. The orange light draws its route from part to part. An upright window has room for the names alone, each on its part. Then the parts settle back.
+**What happens.** The screen leaves its seat and hangs in the corner on its lead. The lead pulls the server out on its rails. Four helpers undo the four screws of the lid, and the lead lifts the lid off. The parts inside move a little apart, and the four systems get a label with a line to them. The orange light draws its route from part to part. An upright window has room for the names alone, each on its part. Then the parts settle back.
 
-**Labels on the open server.** Dental platform, Enosis, 2022 to 2024. Bid platform, InfinitiBit, 2024 to 2025. AI assistant, InfinitiBit, 2025 to 2026. Invoice checks, InfinitiBit, 2026. Safety software has no label, because its part is outside the server.
+**Labels on the open server.** Dental platform, Enosis, 2022 to 2024. Bid platform, InfinitiBit, 2024 to 2025. AI assistant, InfinitiBit, 2025 to 2026. Invoice checks, InfinitiBit, 2026.
 
-**Screen.** MY WORK IN 5 SYSTEMS, five boxes with the numbers 1 to 5, FOLLOW THE LIGHT. During the moves: PULLING OUT / THE SERVER, LIFTING OFF / THE LID.
+**Screen.** MY WORK IN 4 SYSTEMS, four boxes with the numbers 1 to 4, FOLLOW THE LIGHT. During the moves: PULLING OUT / THE SERVER, LIFTING OFF / THE LID.
 
 **Pointers.** Undoing screw 1 to 4.
 
@@ -87,7 +88,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The lead picks up the network card and lifts off its small cooler. Eight groups of users stand at the card's ports. Four helpers take turns and move them across the sign-in chip, one group after another. The orange pointer checks the card. The cooler and the card go back.
 
-**Screen.** WHO MAY COME IN? Groups passing a gate. 1 OF 5 - DENTAL. While the card and its cooler come out: 1 OF 5 - DENTAL / TAKING OUT ITS PART. While they go back: 1 OF 5 - DONE / PUTTING IT BACK. Each has one progress bar.
+**Screen.** WHO MAY COME IN? Groups passing a gate. 1 OF 4 - DENTAL. While the card and its cooler come out: 1 OF 4 - DENTAL / TAKING OUT ITS PART. While they go back: 1 OF 4 - DONE / PUTTING IT BACK. Each has one progress bar.
 
 **Pointers.** Moving group 1 to 8. Orange: Erfanul, then Checked.
 
@@ -101,7 +102,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The lead lifts the big cooler off the processor. Under it are four cores. Documents wait in a queue on the memory. Each of four helpers takes one document at a time to its core, and finished ones leave at the back. Then one core fails and turns red. The others wait, and no new document starts. The core recovers and the queue moves again. The orange pointer checks the processor. The cooler goes back.
 
-**Screen.** WHO READS THE BIDS? A queue of documents and four readers, each BUSY or WAITING. 2 OF 5 - BIDS. While the cooler comes off: 2 OF 5 - BIDS / OPENING ITS PART. While it goes back: 2 OF 5 - DONE / CLOSING IT AGAIN.
+**Screen.** WHO READS THE BIDS? A queue of documents and four readers, each BUSY or WAITING. 2 OF 4 - BIDS. While the cooler comes off: 2 OF 4 - BIDS / OPENING ITS PART. While it goes back: 2 OF 4 - DONE / CLOSING IT AGAIN.
 
 **Pointers.** Reading document 1 to 4. While the core is down: Failed on one, Waiting on the others. Orange: Erfanul, then Checked.
 
@@ -111,25 +112,15 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **Part.** The graphics card, the part of a server that runs AI models.
 
-**What happens.** The lead picks up the graphics card and opens it layer by layer: cover, fans, cooling fins, copper plate. The bare board shows three named chips, and one helper stands at each. Above the main chip a small web of facts appears. One helper follows its links, and only the linked facts light up. The orange pointer checks the card. It closes layer by layer and goes back. Four helpers tighten the lid's screws and the lead pushes the server back into the rack.
+**What happens.** The lead picks up the graphics card and opens it layer by layer: cover, fans, cooling fins, copper plate. The bare board shows three named chips, and one helper stands at each. Above the main chip a small web of facts appears. One helper follows its links, and only the linked facts light up. The orange pointer checks the card. All layers come back and close in one move, and the card goes back. The lead puts the lid on, whose screws turn in on the way down, and pushes the server back into the rack.
 
-**Screen.** HOW LONG TO ANSWER? A long bar with 10 MIN, then a short one with UNDER 2 MIN. 3 OF 5 - ASSISTANT. While the card comes out and opens: 3 OF 5 - ASSISTANT / TAKING OUT ITS PART. While it closes and goes back: 3 OF 5 - DONE / PUTTING IT BACK. Then CLOSING / THE LID and PUSHING IN / THE SERVER.
+**Screen.** HOW LONG TO ANSWER? A long bar with 10 MIN, then a short one with UNDER 2 MIN. 3 OF 4 - ASSISTANT. While the card comes out and opens: 3 OF 4 - ASSISTANT / TAKING OUT ITS PART. While it closes and goes back: 3 OF 4 - DONE / PUTTING IT BACK. Then CLOSING / THE LID and PUSHING IN / THE SERVER.
 
-**Pointers.** Taking the question, Running AI agents, Looking up facts. Later: Following links. Orange: Erfanul, then Checked. At the lid: Tightening screw 1 to 4.
+**Pointers.** Taking the question, Running AI agents, Looking up facts. Later: Following links. Orange: Erfanul, then Checked.
 
 **On the parts.** GPU 01, GRAPH RAG and LOCAL on the cover. FASTAPI, CREWAI and NEO4J on three chips.
 
 **Link.** Read how it worked, to `/work/ai-assistant`, if the page exists.
-
-## Safety software
-
-**Part.** The network switch on the front of the rack, and the cords that leave it.
-
-**What happens.** The camera moves to the rack's front. One event, drawn as a letter, enters the switch. A copy leaves on one cord to email, and another copy leaves on a second cord to notifications. The sender does it once. The orange pointer checks the switch.
-
-**Screen.** WHO NEEDS TO KNOW? One letter goes in, and copies go to EMAIL and NOTICE. 4 OF 5 - SAFETY.
-
-**Pointers.** Sending one event, Sending the email, Sending the notification. A helper without a letter: Waiting. Orange: Erfanul, then Checked.
 
 ## Invoice checks
 
@@ -137,7 +128,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The lead pulls four drives out of the server's front, one for each customer. An invoice lands on each drive. Helpers read it, find the law and write the reason. Invoices keep landing, two on each drive. One of the eight turns red and the others green. The screen shows a verdict and a line for its reason. Every invoice goes into its own customer's drive and into no other. The orange pointer checks the drives and the lead pushes them in.
 
-**Screen.** IS THIS INVOICE OK? Invoices, each OK or NO. 5 OF 5 - INVOICES. While the drives come out: 5 OF 5 - INVOICES / PULLING OUT DRIVES. While they go back: 5 OF 5 - DONE / PUSHING THEM IN.
+**Screen.** IS THIS INVOICE OK? Invoices, each OK or NO. 4 OF 4 - INVOICES. While the drives come out: 4 OF 4 - INVOICES / PULLING OUT DRIVES. While they go back: 4 OF 4 - DONE / PUSHING THEM IN.
 
 **Pointers.** Reading, Finding the law, Writing the reason, Giving the verdict. Orange: Erfanul, then Checked.
 
@@ -151,7 +142,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The screen returns to its seat. The camera moves to the patch panel. The seven rows of the list light up one after another. With each row, one helper plugs in that row's two cords and they glow. At the end all rows and cords light up together, and the light leaves.
 
-**Screen.** ALL FIVE / CHECKED.
+**Screen.** ALL FOUR / CHECKED.
 
 **Pointers.** One helper, named "Plugging in" and the tools of the lit row. Nothing is taken out here, so there is no check.
 
@@ -171,7 +162,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 **Part.** The laptop on the owner's desk.
 
-**What happens.** The laptop's terminal lists the five systems, each with "checked", then "answer received".
+**What happens.** The laptop's terminal lists the four systems, each with "checked", then "answer received".
 
 **On the parts.** The notebook lies open. On the left page a circle runs through three points, with OA = OB = OC. On the right page are four German words: HALLO, GENAU, DOCH, FEIERABEND.
 
@@ -238,7 +229,6 @@ The prototype is the reference for look and motion. The build changes these poin
 | Some titles, rows and windows have older words | The words of `src/content.ts` |
 | The AI assistant has a window on its three parts | A window on answer quality |
 | The full lists are headed EXPERIENCE, SKILLS and PROJECTS | ALL MY JOBS, ALL SKILLS and ALL PROJECTS |
-| Safety software has no check | The orange pointer checks the switch |
 | The ReonSight AI tab shows `localhost:8000` | The project's name |
 | Texts and buttons of other stops are hidden from the keyboard and a screen reader | They can be reached, and the page scrolls to their stop |
 | The terminal's part names are dimmed to 4.4:1 | The full Soft colour |

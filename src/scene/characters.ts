@@ -41,11 +41,6 @@ const CHARACTERS: Record<Task['kind'], { icon: string; pose: (done: number) => P
     icon: '<circle cx="2" cy="8" r="1.2"/><circle cx="8" cy="2" r="1.2"/><path d="M2.9 7.1l4.2-4.2"/>',
     pose: (done) => ({ turn: Math.sin(done * Math.PI * 9) * 5, lift: Math.abs(Math.sin(done * Math.PI * 9)) * 4 }),
   },
-  /** Leans into the way with its letter. */
-  carry: {
-    icon: '<path d="M1 2.2h8v5.6H1zM1.2 2.5L5 5.4l3.8-2.9"/>',
-    pose: (done) => ({ turn: Math.sin(done * Math.PI) * 14, lift: 0 }),
-  },
   /** Short strokes of a pen. */
   write: {
     icon: '<path d="M1.6 8.4l.6-2.3L7 1.3l1.7 1.7-4.8 4.8z"/>',

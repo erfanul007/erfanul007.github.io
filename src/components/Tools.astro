@@ -1,0 +1,5 @@
+---
+import { builtWith } from '../content';
+type Props = { tools: string[] };
+---
+<ul class="tools" aria-label={builtWith}>{Astro.props.tools.map((tool) => <li>{tool}</li>)}</ul>

@@ -9,13 +9,12 @@ import { FAN_AXIS } from './parts/fan';
 import { BOARD_LIGHT, memorySlot, SOCKET } from './parts/mainboard';
 import type { PartName } from './parts';
 import type { NAMED_CHIPS } from './parts/graphics-card';
-import type { Letter } from './parts/patch';
 import type { Display, Item, LaptopLight, Model } from './renderer';
 import { graphicsCardOut, placeGraphicsCard } from './subjects/graphics-card';
 import { placeDesk } from './subjects/desk';
 import { drivesNear, placeCustomerDrives } from './subjects/customer-drives';
 import { networkCardOut, placeNetworkCard } from './subjects/network-card';
-import { placeNetwork, switchNear } from './subjects/network-switch';
+import { placeNetwork } from './subjects/network-switch';
 import { placeProcessor, processorOpen } from './subjects/processor';
 import { timeIn } from './timeline';
 
@@ -25,9 +24,8 @@ export type SpotName =
   | 'card' | 'cardLight' | 'cardCooler' | 'cardPorts' | 'cardEdge'
   | 'boardLight' | 'coolerEdge' | 'processorBack' | `core${number}` | `document${number}`
   | 'graphicsCoverEdge' | 'graphicsMemory' | 'graphicsContacts' | 'graphicsLight' | 'graphWalk' | `chip${keyof typeof NAMED_CHIPS}`
-  | 'switchLight' | 'belowSwitchLeft' | 'belowSwitchRight' | `${Letter}Letter`
   | 'driveLight' | `customerDrive${number}` | `invoice${number}` | 'belowDrivesLeft' | 'belowDrivesMiddle' | 'belowDrivesRight'
-  | `plug${number}` | 'careeropsTab' | 'reonsightTab' | 'score' | 'savedJobs' | 'laptopDeck' | 'phoneTop' | 'repayment' | 'besidePhone'
+  | `plug${number}` | 'careeropsTab' | 'reonsightTab' | 'score' | 'savedJobs' | 'laptopDeck' | 'laptopFront' | 'phoneTop' | 'repayment' | 'besidePhone'
   | 'erfanulTab' | 'badgeClip' | 'trophyRim' | 'belowBadge'
   | `screw${number}` | `group${number}`;
 export type Spots = Partial<Record<SpotName, Vec3>>;
@@ -92,7 +90,7 @@ export function setStage(moment: Moment, models: ReadonlyMap<string, Model>): St
   const displays: Display[] = [];
   const laptopLight = deskThere(moment.position) ? placeDesk({ add, spots, displays }, moment.position) : null;
 
-  const rack = placeRack(add, spots, state, moment.seconds);
+  const rack = placeRack(add, spots, state);
   placeCase(add, spots, state, moment);
   if (state.lid > 0) {
     const { dims, dental, bid, assistant } = state;
@@ -114,18 +112,15 @@ function stateAt(position: number) {
   const bid = timeIn('bid', position);
   const assistant = timeIn('assistant', position);
   const closing = timeIn('closing', position);
-  const safety = timeIn('safety', position);
   const invoices = timeIn('invoices', position);
   const skills = timeIn('skills', position);
   const { pull, unscrew, lid, apart, together } = EXPERIENCE;
   const [networkCard, processor, graphicsCard] = [networkCardOut(dental), processorOpen(bid), graphicsCardOut(assistant)];
-  const [networkSwitch, drives] = [switchNear(safety), drivesNear(invoices)];
   const behind = (...subjects: number[]) => FADED * Math.max(...subjects);
   return {
     dental,
     bid,
     assistant,
-    safety,
     invoices,
     skills,
     pulled: ramp(opening, ...pull) * (1 - ramp(closing, ...CLOSING.push)),
@@ -141,37 +136,33 @@ function stateAt(position: number) {
       board: Math.max(behind(networkCard, graphicsCard), 0.25 * processor),
       others: behind(networkCard, processor, graphicsCard),
     },
-    /** At a stop at the front of the rack, only its own part stands in the light. */
-    shades: {
-      network: SHADE * drives,
-      customerDrives: SHADE * networkSwitch,
-      others: SHADE * Math.max(networkSwitch, drives),
-    },
+    /** While the customer drives are the subject, everything around them stands in the shade. */
+    shade: SHADE * drivesNear(invoices),
   };
 }
 
 /** Lets parts leave one after another, `order` 0 first. */
 const inTurn = (amount: number, order: number) => ease(clamp(amount * 1.5 - order * 0.5));
 
-function placeRack(add: Add, spots: Spots, { pulled, safety, skills, shades }: State, seconds: number) {
+function placeRack(add: Add, spots: Spots, { pulled, skills, shade }: State) {
   const z = RACK_BACK * pulled;
   const dim = ramp(pulled, 0.45, 1);
-  for (const part of ['rackFrame', 'screenUnit', 'bladeEnclosure'] as const) add(part, [0, 0, z], { dim, shade: shades.others });
-  placeNetwork({ add, spots }, { dim, shade: shades.network }, z, { safety, skills }, seconds);
+  for (const part of ['rackFrame', 'screenUnit', 'bladeEnclosure'] as const) add(part, [0, 0, z], { dim, shade });
+  placeNetwork({ add, spots }, { dim, shade }, z, skills);
   Object.assign(spots, {
     port: [PLUG[0], PLUG[1], PLUG[2] + z],
   } satisfies Spots);
   return { z, dim };
 }
 
-function placeCase(add: Add, spots: Spots, { apart, lid, invoices, dims: { others: dim }, shades, screw }: State, { tug, seconds }: Moment) {
-  const style = { dim, shade: shades.others };
+function placeCase(add: Add, spots: Spots, { apart, lid, invoices, dims: { others: dim }, shade, screw }: State, { tug, seconds }: Moment) {
+  const style = { dim, shade };
   add('tray', [0, -7 * apart, tug], style);
   const driveAt = (column: number, row: number): Vec3 => [-16 + column * 10.7, 0.5 + row * 2.78 + (row - 1) * 3.4 * apart, 33 + (5 + column * 0.8) * inTurn(apart, column / 6) + tug];
   range(DRIVES.columns * (DRIVES.rows - 1)).forEach((i) => add('drive', driveAt(i % DRIVES.columns, Math.floor(i / DRIVES.columns)), style, `drive${i}`));
-  placeCustomerDrives({ add, spots }, { dim, shade: shades.customerDrives }, (customer) => driveAt(customer, DRIVES.rows - 1), invoices, seconds);
+  placeCustomerDrives({ add, spots }, { dim }, (customer) => driveAt(customer, DRIVES.rows - 1), invoices, seconds);
 
-  const lidStyle = { shade: shades.others, dim: Math.max(dim, ramp(lid, 0.55, 1)) };
+  const lidStyle = { shade, dim: Math.max(dim, ramp(lid, 0.55, 1)) };
   const tilt = 0.5 * lid;
   const y = LID_AT[1] + 30 * lid;
   const z = LID_AT[2] - 46 * lid * lid + tug;

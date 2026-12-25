@@ -5,6 +5,7 @@ import Links from '../components/Links.astro';
 import Rows from '../components/Rows.astro';
 import Stop from '../components/Stop.astro';
 import Stage from '../components/Stage.astro';
+import Tools from '../components/Tools.astro';
 import { jobs, mapName, projects, site, skills, start, stops, story } from '../content';
 import Page from '../layouts/Page.astro';
 import { LENGTH } from '../scene/timeline';
@@ -60,6 +61,7 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
                       <p class="label">{job.dates}</p>
                       <p><b>{job.title}</b>, {job.company}</p>
                       <p class="lead">{job.about}</p>
+                      {job.tools && <Tools tools={job.tools} />}
                       {job.bullets && (
                         <details class="job">
                           <summary aria-label={`${jobs.details}: ${job.title}, ${job.dates}`}>{jobs.details}</summary>
@@ -81,6 +83,7 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
                       <p class="label">{project.state}</p>
                       <p>{project.href ? <Link href={project.href}><b>{project.name}</b></Link> : <b>{project.name}</b>}</p>
                       <p class="lead">{project.about}</p>
+                      <Tools tools={project.tools} />
                     </li>
                   ))}
                 </ul>

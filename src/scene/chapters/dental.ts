@@ -1,3 +1,4 @@
+import { systemHeading } from '../dot-screen';
 import { ease, mix, range } from '../math';
 import { HELPERS, type Chapter, type Move, type Pointer } from './chapter';
 import { check } from './check';
@@ -16,9 +17,9 @@ export const DENTAL = {
 } as const;
 const { lift, coolerOff, groups, coolerOn, back, clicks } = DENTAL;
 
-const HEADING = '1 OF 5 - DENTAL';
+const HEADING = systemHeading(1, 'DENTAL');
 const TAKING_OUT: Move['says'] = [HEADING, 'TAKING OUT ITS PART'];
-const PUTTING_BACK: Move['says'] = ['1 OF 5 - DONE', 'PUTTING IT BACK'];
+const PUTTING_BACK: Move['says'] = [systemHeading(1, 'DONE'), 'PUTTING IT BACK'];
 
 /** How far a group of users has moved to the new sign-in, 0 to 1. */
 export const groupMoved = (i: number, time: number) => ease(doneInSeries(i, time, groups));

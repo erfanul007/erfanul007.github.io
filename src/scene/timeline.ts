@@ -12,7 +12,6 @@ import { expensexpert } from './chapters/expensexpert';
 import { invoices } from './chapters/invoices';
 import { projects } from './chapters/projects';
 import { reonsight } from './chapters/reonsight';
-import { safety } from './chapters/safety';
 import { skills } from './chapters/skills';
 import { start } from './chapters/start';
 import { wayHome } from './chapters/way-home';
@@ -26,7 +25,6 @@ const CHAPTERS: Chapter[] = [
   bid,
   assistant,
   closing,
-  safety,
   invoices,
   skills,
   wayHome,

@@ -29,8 +29,8 @@ export const ON_PAGE = {
   repayment: [452 / 540, 790 / 1176] as At,
 };
 
-export const ANSWER = { top: 176, line: 58, systems: ['dental platform', 'bid platform', 'AI assistant', 'safety software', 'invoice checks'] };
-/** Lines the terminal writes one after another: the question, the five systems and the answer. */
+export const ANSWER = { top: 176, line: 58, systems: ['dental platform', 'bid platform', 'AI assistant', 'invoice checks'] };
+/** Lines the terminal writes one after another: the question, the systems and the answer. */
 export const TERMINAL_LINES = ANSWER.systems.length + 2;
 /** The terminal at Projects writes whole lines. */
 export function writtenAfter(lines: number): Written {

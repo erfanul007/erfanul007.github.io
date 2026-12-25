@@ -4,7 +4,6 @@ import { HELPERS } from '../src/scene/chapters/chapter';
 import { LABELS } from '../src/scene/chapters/experience';
 import { rowAt, SKILL_ROWS, skills } from '../src/scene/chapters/skills';
 import { invoiceAt, ROUND } from '../src/scene/chapters/invoices';
-import { sentAt } from '../src/scene/chapters/safety';
 import type { Story } from '../src/scene/story';
 import { ANSWER, HELLO, typedHello } from '../src/scene/pages';
 import { cordsOf, PANEL_LABELS } from '../src/scene/parts/patch';
@@ -93,7 +92,7 @@ for (const [width, height] of SIZES) {
     await openStill(page, width, height);
     const moments = stopTimes.flatMap((stop) => [landing(stop), ...stop.texts.flatMap(([from, to]) => [Math.max(0, from), (Math.max(0, from) + to) / 2, to])]);
     const hits: string[] = [];
-    const openServer = startOf('experience') + 3.7;
+    const openServer = startOf('experience') + 3.3;
     for (const position of [...moments, openServer]) {
       await goTo(page, position);
       hits.push(...(await page.evaluate((position) => {
@@ -205,7 +204,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 836]]) {
     await page.setViewportSize({ width, height });
     await page.goto('/#experience');
     await page.waitForSelector('.running');
-    const open = startOf('experience') + 3.85;
+    const open = startOf('experience') + 3.4;
     for (const { name, stop } of LABELS) {
       await page.evaluate((at) => scrollTo({ top: at * document.querySelector<HTMLElement>('#stage')!.offsetHeight, behavior: 'instant' }), open);
       const label = page.locator('.part-label', { hasText: name });
@@ -270,10 +269,10 @@ test('the helpers come out of the light, get their names at work and go home aga
     look();
     scrollTo({ top: at * document.querySelector<HTMLElement>('#stage')!.offsetHeight, behavior: 'instant' });
   }), { at, until });
-  const screws = startOf('experience') + 1.3;
+  const screws = startOf('experience') + 1.15;
   expect(await watch(screws, 'at work')).toEqual(['hidden', 'on the way', 'at work']);
   await expect(page.locator('.pointer.arrived')).toHaveCount(4);
-  expect(await watch(screws + 0.9, 'hidden')).toEqual(['at work', 'on the way', 'hidden']);
+  expect(await watch(screws + 0.8, 'hidden')).toEqual(['at work', 'on the way', 'hidden']);
 });
 
 test('a window opens from a part, closes three ways and gives the focus back', async ({ page }) => {
@@ -300,12 +299,12 @@ test('a window opens from a part, closes three ways and gives the focus back', a
 test('every window from the bid platform to the projects opens and closes', async ({ page }) => {
   await page.goto('/');
   await page.waitForSelector('.running');
-  const windows = stopTimes.filter(({ id }) => ['bid', 'assistant', 'safety', 'invoices', 'careerops', 'reonsight', 'expensexpert'].includes(id)).flatMap(({ id, points }) => Object.keys(points).map((name) => [id, name]));
-  expect(windows).toHaveLength(12);
+  const windows = stopTimes.filter(({ id }) => ['bid', 'assistant', 'invoices', 'careerops', 'reonsight', 'expensexpert'].includes(id)).flatMap(({ id, points }) => Object.keys(points).map((name) => [id, name]));
+  expect(windows).toHaveLength(11);
   for (const [stop, name] of windows) {
-    const button = page.locator(`#${stop} .folds summary`, { hasText: name });
+    const button = page.locator(`#${stop} .fold[data-name="${name}"] > summary`);
     await button.focus();
-    await expect(page.locator(`#${stop} .fold.on`, { hasText: name })).toHaveCount(1);
+    await expect(page.locator(`#${stop} .fold.on[data-name="${name}"]`)).toHaveCount(1);
     await page.keyboard.press('Enter');
     await expect(page.locator('#window')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -469,7 +468,7 @@ test('the screen fills one bar for each message and never blinks between two mov
   out.forEach((message, i) => i && expect(message!.done).toBeGreaterThan(out[i - 1]!.done));
   expect(messageAt(dental + 2)).toBeUndefined();
   const invoices = startOf('invoices');
-  for (const [from, to] of [[startOf('experience') + 0.06, startOf('experience') + 2.84], [startOf('assistant') + 4.85, startOf('closing') + 2.89], [invoices + 0.06, invoices + 0.84], [invoices + 2.86, invoices + 3.64]]) {
+  for (const [from, to] of [[startOf('experience') + 0.06, startOf('experience') + 2.54], [startOf('assistant') + 4.7, startOf('closing') + 2.09], [invoices + 0.06, invoices + 0.84], [invoices + 2.86, invoices + 3.64]]) {
     expect(steps(from, to)).not.toContain(undefined);
   }
 });
@@ -484,15 +483,6 @@ test('four helpers read documents, and all wait while the AI service is down', (
       expect(states(time, seconds).filter((state) => state === 'working').length).toBeGreaterThanOrEqual(3);
       expect(states(time, seconds)).not.toContain('failed');
     }
-  }
-});
-
-test('no copy of an event leaves before the event is in the switch', () => {
-  const seconds = Array.from({ length: 280 }, (_, i) => i / 20);
-  for (const copy of ['email', 'notice'] as const) {
-    const sent = seconds.filter((second) => sentAt(copy, second) > 0);
-    expect(sent.some((second) => sentAt(copy, second) === 1)).toBe(true);
-    expect(sent.filter((second) => sentAt('event', second) < 1)).toEqual([]);
   }
 });
 
@@ -530,7 +520,7 @@ test('the names on the open server say the same as their stops', () => {
   }
 });
 
-test('the terminal on the laptop lists the five jobs of the story', () => {
+test('the terminal on the laptop lists the systems of the story', () => {
   const jobs = stops.filter(({ parent }) => parent === 'experience').map(({ name }) => name.toLowerCase());
   expect(ANSWER.systems.map((system) => system.toLowerCase())).toEqual(jobs);
 });
