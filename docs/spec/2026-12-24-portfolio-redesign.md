@@ -31,7 +31,7 @@ Everything goes live in one release. Each slice ends with something the owner ca
 | S2 Bid platform and AI assistant | Both stops | S1 |
 | S3 Invoice checks | The stop | S1 |
 | S4 Skills, the way home and Projects | The patch panel, the cable and the wall, the desk, the laptop and the phone, Projects and its three stops | S1 |
-| S5 Awards, Education and Contact | The badge, the trophy and the end | S4 |
+| S5 Awards, Education and Contact | The badge and the trophy, the notebook and the end | S4 |
 | S6 Detail pages | Up to four pages, written with the owner. Can run beside S2 to S5 | S0 |
 | S7 Release | Share picture, analytics, the move to Cloudflare Pages | all |
 
@@ -108,7 +108,7 @@ Every part is built to its real size in centimetres, from a published source tha
 
 The rack stands complete and running from the first frame, cabled and lit. It is never put together in front of the visitor. The cabinet is 14 units tall: screen 5, patch panel 1, switch 1, server 2, blade enclosure 5. A unit is 44.45 mm, the published standard. The enclosure is drawn after the Dell PowerEdge VRTX, with four flat blades under twelve drives. The network card has the real 76 by 115 mm of its standard. The graphics card lies flat on a riser, as it does in a real server of that height.
 
-The desk follows the same rule. It holds a laptop, a phone, a notebook with a pen, a university trophy and a hackathon badge, each at its real size. The laptop and the phone show pictures of the real products with demo data. The trophy is shaped after a photo of the real one.
+The desk follows the same rule. It holds a laptop, a phone, a notebook with a pen, a university trophy and a hackathon badge, each at its real size. The laptop and the phone show pictures of the real products with demo data. The trophy is a gold cup with two handles, like the real one.
 
 Detail follows the lens. A part that fills the window has its screws, contacts, chips, traces and printed marks. A part in the back has its outline and vents.
 
@@ -124,7 +124,7 @@ Detail follows the lens. A part that fills the window has its screws, contacts, 
 - The camera moves along one smooth path. It never cuts, never rolls and never passes through a part.
 - While there is text, the part takes the free space beside it and shrinks to fit. It grows back when the text leaves.
 - On the rack the text stands left of the part. At the desk it stands right of it. The change happens on the way home, where there is no text.
-- The part being discussed is sharp and lit. The others fade back, also at the desk: the trophy is dim while the badge is the subject.
+- The part being discussed is sharp and lit. The others fade back, also at the desk: the trophy is dim while the notebook is the subject.
 - Behind the rack is a server room, and behind the desk a warm room in the evening. Both are far out of focus. They get a little clearer only while there is no text.
 
 | Window | Is | Text | Part | Map | Screen |
@@ -244,6 +244,7 @@ The story is one page. The address ends in the current stop's name in small lett
 | Glass | Dark smoked glass on the map, its button and every window: nearly black, with the blurred colours of the scene glowing through. The scene behind a window goes slightly out of focus | A darker version looked solid, and a lighter one looked grey. Plain CSS does it in every browser. The libraries need React, and their bending of light is only sure to work in browsers built on Chromium. Names on the parts and helper labels stay solid, because they move. A visitor who asks for less transparency gets solid panels | 95% | | On a Pixel 8a the open map and an open window draw 60 frames a second, the same as solid panels. Words need 4.5 to 1 contrast over the brightest part, so the glow is held back |
 | Loading | A full-screen terminal with real steps | The other option was a small line above the name while the rack waits. The owner wanted every part ready before the story starts. On a Pixel 8a the terminal is gone after 1.6 seconds. Lighthouse mobile gave 100 in seven of eight runs and 78 in one | 85% | The test with three people | The name is readable, but the facts wait behind the terminal |
 | Systems in the story | Dental platform, Bid platform, AI assistant, Invoice checks | Safety software had the weakest result, and its part was the only one outside the open server. Its job stays in All my jobs with every bullet | 75% | The test with three people | The newest .NET job needs a click |
+| Awards and Education | Every award at the badge and the trophy. Then the degree, teaching and community at the notebook | Education before Awards split the awards from the projects they grew out of. The notebook lies in front of the trophy, so the camera does not cross the desk again | 90% | The test with three people | The notebook is no longer beside the phone |
 | Tools | A Built with row of up to five flat chips, at every system and project | Chips under the lead came before the story, and plain words were easy to miss | 85% | The test with three people | On an upright or sideways phone the chips stand without the label, and a small phone shows them only in the full lists |
 | Featured projects | CareerOps, ReonSight AI and ExpenseXpert | Paceframe has the same stack as CareerOps and moves to All projects | 85% | The test with three people | Paceframe needs a click |
 | Scene code | Our own, on WebGL2 | Measured on 2026-12-24 with only the parts we would use: the prototype script is 51 KB compressed, Three.js 132 KB. No library ships the parts. The device test below passed, and the rebuilt scene is 27 KB | 90% | | Graphics bugs are ours to fix |
@@ -267,7 +268,6 @@ The story is one page. The address ends in the current stop's name in small lett
 | The story is too long for a busy reader | Facts on the first screen, map, the three full lists, plain page, about 44 screens. The test with three people decides | Before release |
 | The prototype is the only record of the tuned shapes | With the owner's agreement, the local branch `prototype/portfolio` stays unpushed until every stop is rebuilt and approved, then it is deleted | S1 to S5 |
 | A detail page cannot show a problem, the options, a decision and a result | It stays a window, and the link is left out | S6 |
-| The trophy does not look like the real one | The owner gives a photo before S5 starts | S5 |
 | A product picture shows private data | Pictures use demo data only, and the owner checks each one | S4 |
 | The dot screen cannot be read on a small phone | Its words are in the page text | S1 |
 | Old links break in the move | Test each old address on the preview before the switch | S7 |

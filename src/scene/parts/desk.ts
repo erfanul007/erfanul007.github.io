@@ -12,12 +12,12 @@ export const DESK_TOP = -2;
 export const PLACE = {
   laptop: [262, -5],
   phone: [291, 9],
-  notebook: [297, -23],
-  pen: [314, -21],
+  notebook: [222, 21.5],
+  pen: [204.6, 22],
   trophy: [235, -25],
 } satisfies Record<string, Vec2>;
 
-const EDGE = { left: 200, right: 470, back: -46, front: 34 };
+const EDGE = { left: 200, right: 470, back: -46, front: 40 };
 const THICK = 3;
 /** Just above the wood, so that nothing flickers. */
 const ON_WOOD = 0.02;
@@ -45,7 +45,7 @@ function shadow(m: Mesh, [x, z]: Vec2, [width, depth]: Vec2, soft: number, stren
 
 export function desk(m: Mesh) {
   const { left, right, back, front } = EDGE;
-  wood(m, range(46).map((i) => mix(left, right, i / 45)), range(17).map((i) => mix(back, front, i / 16)), DESK_TOP, () => 0);
+  wood(m, range(46).map((i) => mix(left, right, i / 45)), range(18).map((i) => mix(back, front, i / 17)), DESK_TOP, () => 0);
   const low = DESK_TOP - THICK;
   m.quad([left, low, front], [right, low, front], [right, DESK_TOP, front], [left, DESK_TOP, front], 'wood', [0.1, 0.1, 0.5, 0.5]);
   m.quad([left, low, back], [left, low, front], [left, DESK_TOP, front], [left, DESK_TOP, back], 'wood', [0, 0, 0.2, 0.2]);
@@ -53,7 +53,7 @@ export function desk(m: Mesh) {
 
   // The grain, long and broken.
   const next = random(41);
-  range(34).forEach((i) => {
+  range(36).forEach((i) => {
     const z = back + 1 + i * 2.3 + next() * 1.2;
     for (let x = left + next() * 20; x < right; ) {
       const end = Math.min(x + 14 + next() * 60, right);

@@ -5,6 +5,8 @@ import { mix, range, type Vec2, type Vec3 } from '../math';
 
 export const NOTEBOOK: Vec2 = [30.4, 21.8];
 const PAPER = 0.73;
+/** From the middle of the spine: the ring at the back, where the light waits. */
+export const BACK_RING: Vec3 = [0, 1.4, -9.5];
 const ON_PAPER = PAPER + 0.02;
 const RULE = 0.7;
 const INK = { gap: 3, kind: LINE.dark };

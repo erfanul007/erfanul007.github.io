@@ -19,8 +19,8 @@ export const wayHome: Chapter = {
     { ...LEVEL, time: 1.55, target: [84, -12, 16], pitch: 0.13, reach: 18 },
     { ...LEVEL, time: 1.98, target: [109, 0, 8], pitch: 0.1, reach: 13 },
     { ...LEVEL, time: 2.42, target: [136, 1, 6], pitch: 0.1, reach: 13 },
-    { ...LEVEL, time: 3.4, target: [196, 1, 6], pitch: 0.12, reach: 13.5 },
-    { ...LEVEL, time: 3.75, target: [222, 1.5, 0], pitch: 0.17, reach: 17.5 },
+    { ...LEVEL, time: 3.35, target: [192, 1, 6], pitch: 0.13, reach: 17.8 },
+    { ...LEVEL, time: 3.85, target: [227, 3, 0], pitch: 0.18, reach: 23.5 },
   ],
   // To the wall, through it, and across the table.
   light: [[0.1, { cable: 0 }], [1.98, { cable: 0.505 }], [3.4, { cable: 0.81 }], [3.95, { cable: 1 }]],

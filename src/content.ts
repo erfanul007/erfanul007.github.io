@@ -375,6 +375,7 @@ export const stops: Stop[] = [
           ' at InfinitiBit in July, for the bid platform.',
         ],
       ],
+      ['2021', [{ text: "Won my university's programming contest", href: 'https://toph.co/c/diu-intra-university-2021/standings' }, '.']],
     ],
     links: [{ text: 'Watch the LitmusAI demo', href: litmusDemo }],
     windows: [
@@ -398,16 +399,13 @@ export const stops: Stop[] = [
       [
         'Contests',
         [
-          {
-            text: "Won my university's programming contest",
-            href: 'https://toph.co/c/diu-intra-university-2021/standings',
-          },
-          ' in 2021. Competed in the ICPC Dhaka Regional in 2019 and 2020. Peak rank Expert on ',
+          'Competed in the ICPC Dhaka Regional in 2019 and 2020. Peak rank Expert on ',
           { text: 'Codeforces', href: 'https://codeforces.com/profile/erfanul007' },
           ' (1623), with 2,500+ problems solved across all sites.',
         ],
       ],
-      ['Teaching', "Taught algorithms at DIU ACM from 2019 to 2021, and led the programming club's ACM wing in 2020."],
+      ['Teaching', 'Taught algorithms at DIU ACM from 2019 to 2021, and set problems for university and regional contests.'],
+      ['Community', "Led the programming club's ACM wing in 2020, with contests, classes and camps."],
     ],
   },
   {

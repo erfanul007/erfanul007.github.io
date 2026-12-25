@@ -194,25 +194,25 @@ This is a move between two stops. It has no text and is not on the map.
 
 ## Awards
 
-**Part.** The hackathon badge, hanging beside the trophy.
+**Part.** The hackathon badge and the university trophy it hangs on.
 
-**What happens.** The camera moves in on the badge and the light stops at its clip. The trophy behind it stays dim.
+**What happens.** The camera moves to both. The light stops at the badge's clip and then goes up to the trophy's rim, newest award first.
 
 **Text.** The hackathon's row is followed by the tools of LitmusAI.
 
-**On the parts.** AGENTIC BERLIN, LITMUS AI and 1ST on the badge.
+**On the parts.** AGENTIC BERLIN, LITMUS AI and 1ST on the badge. DIU INTRA / CHAMPION 2021 on the trophy's plate.
 
 ## Education
 
-**Part.** The university trophy.
+**Part.** The open notebook, in front of the trophy.
 
-**What happens.** The camera steps back a little, the trophy lights up and the light moves to its rim.
+**What happens.** The camera looks down from the trophy to the notebook, and the light stops at its rings.
 
-**On the parts.** DIU INTRA / CHAMPION 2021 on the trophy's plate.
+**On the parts.** A circle through three points on the left page. HALLO, GENAU, DOCH and FEIERABEND on the right page.
 
 ## Contact
 
-**Part.** The laptop, with the trophy and the badge beside it.
+**Part.** The laptop, with the trophy, the badge and the notebook beside it.
 
 **What happens.** The camera steps back to the whole desk. The orange pointer clicks the first tab, and the terminal of the start types "say hello" and the two lines below it. Meanwhile the pointer goes to the email button and waits there.
 
