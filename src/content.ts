@@ -414,7 +414,10 @@ export const stops: Stop[] = [
     label: 'Contact',
     title: 'Get in touch',
     lead: "If you're hiring, or want to ask about something you read here, send me an email.",
-    rows: [['Speaks', 'English C1 (IELTS 7), German A1 to A2, still learning']],
+    rows: [
+      ['Email', [{ text: email, href: emailMe.href }]],
+      ['Speaks', 'English C1 (IELTS 7), German A1 to A2, still learning'],
+    ],
     links: [emailMe, resume, github, linkedin],
   },
 ];
@@ -433,7 +436,6 @@ export const story = {
   picture: 'Drawing of a server rack with a dot screen, a patch panel and servers',
 };
 export const mapName = 'Map';
-export const copyButton = { text: 'Copy address', done: 'Copied' };
 
 export type Job = { dates: string; title: string; company: string; about: string; tools?: string[]; place?: string; bullets?: string[] };
 

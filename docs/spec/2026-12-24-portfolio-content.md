@@ -206,7 +206,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 **What happens.** The camera looks down from the trophy to the notebook, and the light stops at its rings.
 
-**On the parts.** A circle through three points on the left page. On the right page, the shortest way through a graph, with A TO E = 2+1+2 = 5.
+**On the parts.** On the left page, binary search in a sorted row: FIND 7, and 8 TO 1 IN 3 STEPS. On the right page, the shortest way through a graph, with A TO E = 2+1+2 = 5.
 
 ## Contact
 
@@ -225,7 +225,7 @@ The prototype is the reference for look and motion. The build changes these poin
 | The drives say TENANT | CUSTOMER 1 to 4 |
 | Some helpers are named after a thing, such as Worker 1 and Email | A job with a verb, as listed at each stop |
 | All my jobs shows one line for each job | Each entry opens to its bullets |
-| Contact has no copy button | Copy address |
+| Contact shows the email address only behind its button | The address is a row of its own, so it can be read and copied |
 | Some titles, rows and windows have older words | The words of `src/content.ts` |
 | The AI assistant has a window on its three parts | A window on answer quality |
 | The full lists are headed EXPERIENCE, SKILLS and PROJECTS | ALL MY JOBS, ALL SKILLS and ALL PROJECTS |

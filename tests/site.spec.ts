@@ -19,7 +19,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('every word of the content file is in the page, at its own stop', async ({ page, request }) => {
-    const { site, notFound, copyButton, mapName, start, stops, jobs, skills, projects } = content;
+    const { site, notFound, mapName, start, stops, jobs, skills, projects } = content;
     const text = (html: string) => flat(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '\n').replace(/&#39;/g, "'").replace(/&#34;|&quot;/g, '"').replace(/&amp;/g, '&'));
     const home = await (await request.get('/')).text();
     const missing = (list: string[], html: string) => list.filter((w) => !text(html).includes(w));
@@ -31,7 +31,6 @@ test.describe('without JavaScript', () => {
       await at(stop.id, [stop]);
       await at('map', [name]);
     }
-    await at('contact', [copyButton.text]);
     await at('experience', [jobs]);
     await at('skills', [skills]);
     await at('projects', [projects]);
@@ -47,7 +46,6 @@ test.describe('without JavaScript', () => {
   test('the full lists, the windows and the map work', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Copy address' })).toBeHidden();
     await page.locator('summary', { hasText: 'Access control' }).click();
     await expect(page.getByText('users could open patient records')).toBeVisible();
     await page.getByRole('button', { name: 'Map' }).click();
@@ -140,13 +138,6 @@ test('enlarged text does not leave a phone', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test('a refused copy shows the address', async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } }));
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Copy address' }).click();
-  await expect(page.getByRole('button', { name: content.site.email })).toBeVisible();
-});
-
 test('the phone map closes after a choice', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
@@ -154,15 +145,6 @@ test('the phone map closes after a choice', async ({ page }) => {
   await page.locator('#map').getByRole('link', { name: 'Skills' }).click();
   await expect(page.locator('#map')).toBeHidden();
   await expect(page.getByRole('heading', { name: 'What I use, and where I used it' })).toBeInViewport();
-});
-
-test('the address can be copied', async ({ page, context, browserName }) => {
-  test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard');
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Copy address' }).click();
-  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(content.site.email);
 });
 
 test('links to other sites and the resume open in a new tab, and no other link does', async ({ page }) => {

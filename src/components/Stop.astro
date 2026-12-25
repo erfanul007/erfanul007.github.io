@@ -14,7 +14,7 @@ const Heading = parent ? 'h3' : 'h2';
     <Heading>{title}</Heading>
     {lead && <p class="lead">{lead}</p>}
     {rows && <Rows rows={rows} />}
-    {links && <Links links={links} copy={id === 'contact'} />}
+    {links && <Links links={links} />}
     <slot />
   </div>
   {

@@ -118,19 +118,5 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
     // Following a link does not close a popover.
     const map = document.querySelector<HTMLElement>('#map')!;
     map.addEventListener('click', (e) => (e.target as Element).closest('a') && map.matches(':popover-open') && map.hidePopover());
-
-    // The copy button only works with a script, so it stays hidden until there is one.
-    const button = document.querySelector<HTMLButtonElement>('[data-copy]')!;
-    if (navigator.clipboard) {
-      const text = button.textContent;
-      button.hidden = false;
-      button.addEventListener('click', async () => {
-        // When the browser says no, the address itself appears, to be copied by hand.
-        const done = await navigator.clipboard.writeText(button.dataset.copy!).then(() => true, () => false);
-        button.textContent = done ? button.dataset.done! : button.dataset.copy!;
-        if (!done) return;
-        setTimeout(() => (button.textContent = text), 2000);
-      });
-    }
   </script>
 </Page>
