@@ -75,7 +75,7 @@ export const invoices: Chapter = {
   moves: [...eachDrive(out, PULLING_OUT), ...eachDrive(back, PUSHING_IN)],
   points: {
     'Law changes': { spot: 'belowDrivesLeft', time: [1, 2.6] },
-    Restarts: { spot: 'belowDrivesMiddle', time: [1, 2.6] },
+    'Fault tolerance': { spot: 'belowDrivesMiddle', time: [1, 2.6] },
     'Tracing and cost': { spot: 'belowDrivesRight', time: [1, 2.6] },
   },
   screen(screen, _time, seconds) {

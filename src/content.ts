@@ -246,7 +246,7 @@ export const stops: Stop[] = [
         'Every change needs human approval before it goes live.',
       ),
       detail(
-        'Restarts',
+        'Fault tolerance',
         'Workflows that survive a restart',
         'One click may start thousands of checks, and a server can restart in the middle.',
         'Led the adoption of Temporal for fault-tolerant workflows, with a transactional outbox so no message is lost.',
