@@ -12,7 +12,8 @@ export const DESK_TOP = -2;
 export const PLACE = {
   laptop: [262, -5],
   phone: [291, 9],
-  notebook: [222, 21.5],
+  // Far enough from the pen that their shadows do not meet.
+  notebook: [224.4, 21.5],
   pen: [204.6, 22],
   trophy: [235, -25],
 } satisfies Record<string, Vec2>;

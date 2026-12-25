@@ -35,7 +35,7 @@ What a hiring manager or recruiter looks for, and the clicks it takes on a lapto
 | Skills | Map, then Skills. All skills | 1 or 2 |
 | Own products and code | Projects. All projects | 1 or 2 |
 | Awards | Awards | 1 |
-| Degree, grade, contests, teaching | Education | 1 |
+| Degree, grade, contests, teaching, community | Education | 1 |
 | Languages | Contact | 1 |
 
 ## The map
@@ -164,8 +164,6 @@ This is a move between two stops. It has no text and is not on the map.
 
 **What happens.** The laptop's terminal lists the four systems, each with "checked", then "answer received".
 
-**On the parts.** The notebook lies open. On the left page a circle runs through three points, with OA = OB = OC. On the right page are four German words: HALLO, GENAU, DOCH, FEIERABEND.
-
 ## CareerOps
 
 **Part.** The laptop, with the real product in a browser. The browser has three tabs: erfanul.com with the terminal of the stop before, CareerOps and ReonSight AI.
@@ -214,7 +212,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 **Part.** The laptop, with the trophy, the badge and the notebook beside it.
 
-**What happens.** The camera steps back to the whole desk. The orange pointer clicks the first tab, and the terminal of the start types "say hello" and the two lines below it. Meanwhile the pointer goes to the email button and waits there.
+**What happens.** The camera steps back over the desk. The orange pointer clicks the first tab, and the terminal of the start types "say hello" and the two lines below it. Meanwhile the pointer goes to the email button and waits there.
 
 **Laptop.** say hello. Software Engineer. Berlin, available now.
 
@@ -237,7 +235,6 @@ The prototype is the reference for look and motion. The build changes these poin
 | Slow part building can hold the terminal for more than 6 seconds | The limit counts all steps |
 | Awards and Education have no links to their proof | They link to it |
 | Ten texts stand still too briefly, most of all at the desk | Each holds as long as the Motion table in the master spec says |
-| The trophy's shape is a guess | It follows a photo of the real one |
 
 ## Links
 

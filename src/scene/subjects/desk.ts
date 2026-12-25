@@ -28,12 +28,11 @@ export function placeDesk(subject: Omit<DeskSubject, 'shade'>, position: number)
   const awards = afterPhone * (1 - education);
   add('wall', [0, 0, 0]);
   add('desk', [0, 0, 0]);
-  const shade = SHADE * onDesk;
   const book = { shade: SHADE * (onDesk - education + contact / 2) };
   add('notebook', onTable(PLACE.notebook), book);
   add('pen', onTable(PLACE.pen), book);
   spots.notebookRing = [PLACE.notebook[0] + BACK_RING[0], DESK_TOP + BACK_RING[1], PLACE.notebook[1] + BACK_RING[2]];
-  placePhone({ ...subject, shade: shade * (1 - phone) }, timeIn('expensexpert', position));
+  placePhone({ ...subject, shade: SHADE * onDesk * (1 - phone) }, timeIn('expensexpert', position));
   // It waits in the dark until its stop, also on the way home.
   placeTrophy(subject, SHADE * (1 - awards - contact / 2));
   // It lights up with the click that opens the terminal. Before that the bright page would flash.

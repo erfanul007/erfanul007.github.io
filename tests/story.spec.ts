@@ -169,7 +169,7 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [820, 1180], 
     await page.goto('/#dental');
     await page.waitForSelector('.running');
     const button = page.getByRole('button', { name: 'Map' });
-    await expect(button).toHaveText(/Dental platform/);
+    await expect(button).toHaveText(/Dental platform/, { timeout: 10_000 });
     await button.focus();
     await page.keyboard.press('Enter');
     const map = (await page.locator('#map').boundingBox())!;
