@@ -8,8 +8,10 @@ const PACKAGE = { width: 5.85, depth: 7.54, height: 0.16 };
 const SPREADER = { height: 0.22, rise: 0.16 };
 const CORE = { width: 0.96, height: 0.08, depth: 2.2 };
 
-/** Middle of core 0 to 3 on the package: two at the back, two at the front. */
-export const coreAt = (i: number): Vec3 => [i % 2 ? 1.15 : -1.15, PACKAGE.height, i > 1 ? 1.55 : -1.55];
+/** How far the middle of a core is from the middle of the package, sideways and to the front. */
+const [CORE_X, CORE_Z] = [1.15, 1.55];
+/** Middle of core 0 to 3: two at the back, two at the front. */
+export const coreAt = (i: number): Vec3 => [i % 2 ? CORE_X : -CORE_X, PACKAGE.height, i > 1 ? CORE_Z : -CORE_Z];
 /** Where the heat spreader and then the cooler lie. */
 export const SPREADER_ON = PACKAGE.height;
 export const COOLER_ON = SPREADER_ON + SPREADER.height + SPREADER.rise;
@@ -24,8 +26,8 @@ export function processor(m: Mesh) {
   // Every core is wired to the two beside it.
   const y = height + 0.012;
   const bundle = (from: Vec2, to: Vec2, [dx, dz]: Vec2) => range(5).forEach((i) => m.trace([[from[0] + dx * i, from[1] + dz * i], [to[0] + dx * i, to[1] + dz * i]], y, 0.14, i));
-  for (const z of [-1.55, 1.55]) bundle([-0.67, z - 0.28], [0.67, z - 0.28], [0, 0.14]);
-  for (const x of [-1.15, 1.15]) bundle([x - 0.28, -0.45], [x - 0.28, 0.45], [0.14, 0]);
+  for (const z of [-CORE_Z, CORE_Z]) bundle([-0.67, z - 0.28], [0.67, z - 0.28], [0, 0.14]);
+  for (const x of [-CORE_X, CORE_X]) bundle([x - 0.28, -0.45], [x - 0.28, 0.45], [0.14, 0]);
 }
 
 export function core(m: Mesh) {
@@ -46,6 +48,14 @@ export function heatSpreader(m: Mesh) {
   m.box([0, SPREADER.height, 0], [4.7, SPREADER.rise, 6.2], 'bright', { round: 0.45 });
   const height = 0.75;
   m.text('ERFANUL', [-Mesh.textWidth('ERFANUL', height) / 2, SPREADER.height + SPREADER.rise + 0.01, -height / 2], height);
+}
+
+/** The processor's cooler: a copper base, 27 fins and four heat pipes. */
+export function processorCooler(m: Mesh) {
+  m.box([0, 0, 0], [9.2, 0.5, 9.6], 'copper');
+  range(27).forEach((i) => m.box([-4.42 + i * 0.34, 0.5, 0], [0.07, 5, 9.6], 'bright', { gap: 0.34 }));
+  const pipe: Vec2[] = [[-4.9, 0.4], [-5.15, 1.2], [-5.15, 5.3], [-4.9, 5.9], [4.9, 5.9], [5.15, 5.3], [5.15, 1.2], [4.9, 0.4]];
+  for (const z of [-2.6, -0.9, 0.9, 2.6]) m.tube(pipe.map(([x, y]) => [x, y, z]), 0.26, 'copper');
 }
 
 /** A page of a bid. Not hardware: the animation moves it. */

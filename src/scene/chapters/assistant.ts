@@ -1,9 +1,10 @@
-import { clamp, ramp } from '../math';
+import { clamp, ease, range } from '../math';
 import type { SpotName } from '../stage';
-import type { Chapter, Move, Pointer, Span, Task } from './chapter';
+import type { Chapter, Helper, Move, Pointer, Span, Task } from './chapter';
 import { check } from './check';
+import { doneInSeries } from './series';
 
-/** The moves of the graphics card, shared with the stage. */
+/** The moves of the graphics card, shared with the card itself. */
 export const ASSISTANT = {
   lift: [0.05, 0.65],
   /** The layers come off from the top down and go on the other way: cover, fans, cooling fins, copper plate. */
@@ -12,21 +13,20 @@ export const ASSISTANT = {
   graphUp: [3.05, 3.35],
   walk: [3.35, 4],
   graphDown: [4, 4.35],
-  checked: 4.7,
+  clicks: 4.7,
   asideBack: [4.8, 5.3],
   layersOn: { from: 5.25, every: 0.15, takes: 0.3 },
   back: [6, 6.55],
 } as const;
-const { lift, layersOff, aside, walk, graphDown, checked, asideBack, back } = ASSISTANT;
+const { lift, layersOff, aside, walk, graphDown, clicks, asideBack, layersOn, back } = ASSISTANT;
 
 const LAYERS = 4;
-/** How far a layer is off the card, 0 to 1. Layer 0 is the cover. */
-export function layerOff(i: number, time: number) {
-  const during = ({ from, every, takes }: { from: number; every: number; takes: number }, turn: number) => ramp(time, from + turn * every, from + turn * every + takes);
-  return during(layersOff, i) * (1 - during(ASSISTANT.layersOn, LAYERS - 1 - i));
-}
+/** How far each layer is off the card, 0 to 1, from the cover down. */
+export const layersOffAt = (time: number) =>
+  range(LAYERS).map((i) => ease(doneInSeries(i, time, layersOff)) * (1 - ease(doneInSeries(LAYERS - 1 - i, time, layersOn))));
 
-const TAKING_OUT: Move['says'] = ['3 OF 5 - ASSISTANT', 'TAKING OUT ITS PART'];
+const HEADING = '3 OF 5 - ASSISTANT';
+const TAKING_OUT: Move['says'] = [HEADING, 'TAKING OUT ITS PART'];
 const PUTTING_BACK: Move['says'] = ['3 OF 5 - DONE', 'PUTTING IT BACK'];
 
 /** Minutes for one answer, drawn to scale. */
@@ -64,7 +64,7 @@ export const assistant: Chapter = {
     Documents: { spot: 'graphicsContacts', time: [2.4, 4] },
   },
   screen(screen, _time, seconds) {
-    screen.system('HOW LONG TO ANSWER?', 2, '3 OF 5 - ASSISTANT');
+    screen.system('HOW LONG TO ANSWER?', 2, HEADING);
     const width = 116;
     const minutes = (seconds * 2.4) % (BEFORE + 2);
     const bar = (y: number, length: number, hot: boolean) => {
@@ -76,10 +76,10 @@ export const assistant: Chapter = {
     screen.say(`UNDER ${NOW} MIN`, 31, { hot: true });
     bar(40, NOW, true);
   },
-  pointers: (time) => [...helpers(time), ...check('graphicsLight', time, checked)],
+  pointers: (time) => [...helpers(time), ...check('graphicsLight', time, clicks)],
 };
 
-const TASKS: { who: 0 | 1 | 2; time: Span; at: SpotName; name: string; kind: Task['kind'] }[] = [
+const TASKS: { who: Helper; time: Span; at: SpotName; name: string; kind: Task['kind'] }[] = [
   { who: 0, time: [2.45, 3.1], at: 'chipFASTAPI', name: 'Taking the question', kind: 'ask' },
   { who: 1, time: [2.5, 3.1], at: 'chipCREWAI', name: 'Running AI agents', kind: 'run' },
   { who: 2, time: [2.55, 3.1], at: 'chipNEO4J', name: 'Looking up facts', kind: 'search' },

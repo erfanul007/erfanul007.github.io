@@ -4,7 +4,7 @@ import { LENGTH, stopTimes } from './timeline';
 type Entry = { link: HTMLAnchorElement; id: string; from: number; to: number; passed: string };
 
 /** The browser cuts the page to whole pixels, so the scroll ends up to a pixel before the story. In screens. */
-const END = LENGTH - 0.002;
+const END = LENGTH - 0.004;
 
 /** The map and its button. They show where the story is and how far it has come. */
 export class SiteMap {

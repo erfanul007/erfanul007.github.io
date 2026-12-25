@@ -19,16 +19,18 @@ export type CameraKey = {
   upright: { reach: number; lift: number };
 };
 
-/** The lead moves something heavy. The screen says it in two lines, and moves in a row that share their words fill one bar. */
+/** The lead moves something heavy. The screen says it in two lines, and moves without a gap that use the same `says` constant fill one bar. */
 export type Move = { time: Span; holds: SpotName; says: [string, string] };
 
 /** What a helper does, and how far it is, 0 to 1. */
 export type Task = { kind: 'screw' | 'guide' | 'read' | 'ask' | 'run' | 'search' | 'follow'; done: number };
 
+export const HELPERS = [0, 1, 2, 3] as const;
+export type Helper = (typeof HELPERS)[number];
+
 type PointerState = 'working' | 'waiting' | 'failed' | 'checked' | 'erfanul';
 export type Pointer = {
-  /** Which of the five pointers this is. The last one is Erfanul. */
-  who: 0 | 1 | 2 | 3 | 'erfanul';
+  who: Helper | 'erfanul';
   at: SpotName;
   name: string;
   state: PointerState;

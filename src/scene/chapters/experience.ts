@@ -3,7 +3,7 @@ import type { SpotName } from '../stage';
 import type { Chapter } from './chapter';
 import { screwdrivers } from './screwdrivers';
 
-/** The moves of the open server, shared with the stage that places the parts. */
+/** The moves of the open server, shared with the stage. */
 export const EXPERIENCE = {
   pull: [0.05, 1.45],
   unscrew: { helpers: [1.05, 1.8], from: 1.3, every: 0.08, takes: 0.35 },

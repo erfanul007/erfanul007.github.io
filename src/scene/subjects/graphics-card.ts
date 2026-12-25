@@ -1,28 +1,27 @@
-import { ASSISTANT, layerOff } from '../chapters/assistant';
+import { ASSISTANT, layersOffAt } from '../chapters/assistant';
 import { checkedAt } from '../chapters/check';
-import { clamp, mix, ramp, range, type Vec3 } from '../math';
+import { bump, clamp, mix, ramp, range, type Vec3 } from '../math';
 import { BLOWER_AT, COOLER_Z, GRAPHICS_CHIP, LIGHT, NAMED_CHIPS } from '../parts/graphics-card';
 import { FACTS, reachedAt, WALK_LENGTH, walkAt } from '../parts/knowledge-graph';
 import type { Spots, Subject } from '../stage';
 
 const GRAPHICS_AT: Vec3 = [12.6, 3, -19];
-const { lift, aside, graphUp, walk, graphDown, checked, asideBack, back } = ASSISTANT;
+const { lift, aside, graphUp, walk, graphDown, clicks, asideBack, back } = ASSISTANT;
 
 /** How far the card is out of the server, 0 to 1. */
-export const graphicsCardOut = (assistant: number) => ramp(assistant, ...lift) * (1 - ramp(assistant, ...back));
+export const graphicsCardOut = (assistant: number) => bump(assistant, ...lift, ...back);
 
 /** The part of the AI assistant: the graphics card, layer by layer, and the web of facts above its chip. */
 export function placeGraphicsCard({ add, spots, apart, dim }: Subject, assistant: number, seconds: number) {
-  const during = (out: readonly [number, number], home: readonly [number, number]) => ramp(assistant, ...out) * (1 - ramp(assistant, ...home));
-  const [cover, fans, fins, plate] = range(4).map((i) => layerOff(i, assistant));
-  const away = during(aside, asideBack);
-  const graph = during(graphUp, graphDown);
+  const [cover, fans, fins, plate] = layersOffAt(assistant);
+  const away = bump(assistant, ...aside, ...asideBack);
+  const graph = bump(assistant, ...graphUp, ...graphDown);
 
   const [x, y, z] = [GRAPHICS_AT[0], GRAPHICS_AT[1] + 10 * apart(0.1) + 31 * graphicsCardOut(assistant), GRAPHICS_AT[2]];
   // The upper layers rise out of the picture together, and the board steps back behind the facts.
   const up = y + 12 * away;
   const layer = { dim: Math.max(dim, ramp(away, 0.2, 0.85)) };
-  const light = { checked: checkedAt(assistant, checked) };
+  const light = { checked: checkedAt(assistant, clicks) };
   const board = Math.max(dim, 0.62 * graph);
   add('graphicsCard', [x, y, z], { dim: board, ...light });
   add('backPlate', [x, y - 0.5 - 3.4 * plate * (1 - away * 0.5), z], { dim: Math.max(board, 0.5 * away) });
@@ -43,7 +42,7 @@ export function placeGraphicsCard({ add, spots, apart, dim }: Subject, assistant
     graphicsLight: [x + LIGHT.x, y + mix(LIGHT.onCover, LIGHT.onBoard, cover), z + LIGHT.z],
   } satisfies Spots);
   // At the outer corner of each chip, so no name tag covers what is written on the next one.
-  for (const name of ['FASTAPI', 'CREWAI', 'NEO4J'] as const) {
+  for (const name of Object.keys(NAMED_CHIPS) as (keyof typeof NAMED_CHIPS)[]) {
     const { at, width } = NAMED_CHIPS[name];
     spots[`chip${name}`] = [x + at[0] + Math.sign(at[0] || 1) * width * 0.36, y + 0.5, z + at[1] + 1.1];
   }

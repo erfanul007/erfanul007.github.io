@@ -1,5 +1,5 @@
 import { boxAt, overlap, type Box } from './boxes';
-import type { Pointer } from './chapters/chapter';
+import { HELPERS, type Pointer } from './chapters/chapter';
 import { iconOf, iconTurnOf, poseOf } from './characters';
 import type { Layout } from './layout';
 import { clamp, type Vec2 } from './math';
@@ -9,7 +9,7 @@ const ARROWS = {
   erfanul: '<svg viewBox="12.6 10.6 19.2 19.6"><path d="M13.4 11.4l17.6 7.4-7.7 2.9-3 7.7z"/></svg>',
   helper: '<svg viewBox="0 0 15 18"><path d="M1 1l12.5 8.6-6 .9-3.3 5.6z"/></svg>',
 };
-const WHO: Pointer['who'][] = [0, 1, 2, 3, 'erfanul'];
+const WHO: Pointer['who'][] = [...HELPERS, 'erfanul'];
 const ARROW = 16;
 const ICON = 14;
 /** Seconds before the first helper leaves the light, so a job that is over by then sends nobody, and between two helpers. */
@@ -172,7 +172,7 @@ export class Pointers {
 
     const fast = Math.hypot(...speed);
     const { turn, lift } = poseOf(arrived ? pointer?.task : undefined);
-    const lean = Math.max(-24, Math.min(24, speed[0] * 0.03));
+    const lean = clamp(speed[0] * 0.03, -24, 24);
     cursor.arrow.style.transform = `translateY(${(-lift * textScale).toFixed(1)}px) rotate(${(turn + lean).toFixed(1)}deg)`;
     cursor.trail.style.transform = `rotate(${Math.atan2(-speed[1], -speed[0]).toFixed(3)}rad) scaleX(${arrived ? 0 : Math.min(1, fast / 900).toFixed(3)})`;
     if (!pointer) return;
@@ -191,10 +191,10 @@ export class Pointers {
     const [w, h] = cursor.size;
     const onSide = (side: number) => boxAt(cursor.at[0] + (side % 2 ? -w - 2 * textScale : 13 * textScale), cursor.at[1] + (side > 1 ? -h - 3 * textScale : 15 * textScale), w, h);
     const arrows = this.cursors.filter((other) => other.out && other !== cursor).map(({ at: [x, y] }) => boxAt(x, y, ARROW * textScale, ARROW * textScale));
-    const free = (taken: Box[]) => (side: number) => {
+    const free = (blocked: Box[]) => (side: number) => {
       const box = onSide(side);
       const inside = box.left >= 0 && box.right <= width && box.top >= 0 && box.bottom <= height;
-      return inside && !taken.some((other) => overlap(box, other));
+      return inside && !blocked.some((other) => overlap(box, other));
     };
     // The side it is on comes first, so a tag does not flicker between two.
     const sides = [cursor.side, 0, 1, 2, 3];

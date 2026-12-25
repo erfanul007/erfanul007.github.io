@@ -1,5 +1,5 @@
 import { Mesh } from '../mesh';
-import { range } from '../math';
+import { range, type Vec3 } from '../math';
 
 // OCP NIC 3.0, small form factor: 76 x 115 mm, with a 63.5 mm edge connector in four groups.
 // https://www.opencompute.org/documents/ocp-nic-3-0-r1v60-20250410a-tn-no-cb-pdf/
@@ -13,6 +13,7 @@ const TRACE_Y = 0.175;
 
 /** Height of the chip's top above the bottom of the card. */
 export const CHIP_TOP = 0.58;
+export const CARD_LIGHT: Vec3 = [3.3, 0.5, DEPTH / 2 - 0.9];
 
 /** Two SFP28 ports at the back, one controller, and the edge connector at the front. */
 export function networkCard(m: Mesh) {
@@ -22,7 +23,7 @@ export function networkCard(m: Mesh) {
   portCage(m, back);
   for (const side of [-1, 1]) {
     range(5).forEach((i) => m.box([side * 2.7, 0.16, CHIP_Z - 1.1 + i * 0.6], [0.6, 0.24, 0.4], i % 2 ? 'chip' : 'bright', { gap: 0.5 }));
-    range(3).forEach((i) => m.cylinder([side * 3.3, 0.16, CHIP_Z - 0.6 + i * 0.8], 0.22, 0.5, i % 3 ? 'plastic' : 'bright', { sides: 14, gap: 0.5 }));
+    range(3).forEach((i) => m.cylinder([side * 3.3, 0.16, CHIP_Z - 0.6 + i * 0.8], 0.22, 0.5, i ? 'plastic' : 'bright', { sides: 14, gap: 0.5 }));
     m.screw([side * 3.35, 0.16, back + 0.6], 0.24);
     m.screw([side * 3.35, 0.16, front - 1.7], 0.24);
   }
@@ -39,7 +40,7 @@ export function networkCard(m: Mesh) {
     m.trace([[x, CHIP_Z + 1.5], [x, front - 0.8]], TRACE_Y, 0.24, i * 0.7);
   });
   contacts(m, front);
-  m.light([3.3, 0.5, front - 0.9]);
+  m.light(CARD_LIGHT);
 }
 
 function portCage(m: Mesh, back: number) {

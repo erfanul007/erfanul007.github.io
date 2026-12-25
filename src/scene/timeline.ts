@@ -80,7 +80,7 @@ export const pointersAt = (position: number, seconds: number): Pointer[] => {
 };
 
 /** What the page needs to know about each stop on the map. */
-export type StopTimes = { id: string; from: number; texts: Span[]; points: Record<string, { spot: SpotName; time: Span }> };
+type StopTimes = { id: string; from: number; texts: Span[]; points: Record<string, { spot: SpotName; time: Span }> };
 
 export const stopTimes: StopTimes[] = placed
   .filter(({ texts }) => texts.length > 0)

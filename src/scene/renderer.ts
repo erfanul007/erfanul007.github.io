@@ -38,7 +38,7 @@ export type Item = {
   glow?: number;
   /** Turns the part's small lights from orange to green. */
   checked?: number;
-  /** Turns the glow and the small lights red. */
+  /** Turns the glow from orange to red. */
   failed?: number;
   /** How far along its path a light has come, in centimetres. */
   followed?: number;
@@ -249,13 +249,13 @@ export class Renderer {
   private drawLights(picture: Picture, items: Item[]) {
     if (this.coarse) return;
     const { gl } = this;
-    const { hot, up, bad } = this.colors;
+    const { hot, up } = this.colors;
     const program = this.use(picture, 'lights');
     program.set({ pixelRatio: this.pixelRatio, size: 1 });
     gl.depthMask(false);
     for (const item of items) {
       if (!item.model.lights) continue;
-      program.set({ place: placement(item), dim: item.dim ?? 0, hot: mix3(mix3(hot, up, item.checked ?? 0), bad, item.failed ?? 0) });
+      program.set({ place: placement(item), dim: item.dim ?? 0, hot: mix3(hot, up, item.checked ?? 0) });
       gl.bindVertexArray(item.model.lights);
       gl.drawArrays(gl.POINTS, 0, item.model.lightCount);
     }

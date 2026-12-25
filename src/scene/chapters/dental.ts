@@ -1,26 +1,27 @@
-import { clamp, ease, mix, range } from '../math';
-import type { Chapter, Move, Pointer } from './chapter';
+import { ease, mix, range } from '../math';
+import { HELPERS, type Chapter, type Move, type Pointer } from './chapter';
 import { check } from './check';
+import { doneInSeries } from './series';
 
-const GROUPS = 8;
-const HELPERS = 4;
+export const GROUPS = 8;
 
-/** The moves of the network card, shared with the stage. */
+/** The moves of the network card, shared with the card itself. */
 export const DENTAL = {
   lift: [0.05, 0.85],
   coolerOff: [0.85, 1.35],
   groups: { from: 1.3, every: 0.12, takes: 0.48 },
   coolerOn: [3.05, 3.4],
   back: [3.4, 4.15],
-  checked: 2.88,
+  clicks: 2.88,
 } as const;
-const { lift, coolerOff, groups, coolerOn, back, checked } = DENTAL;
+const { lift, coolerOff, groups, coolerOn, back, clicks } = DENTAL;
 
-const TAKING_OUT: Move['says'] = ['1 OF 5 - DENTAL', 'TAKING OUT ITS PART'];
+const HEADING = '1 OF 5 - DENTAL';
+const TAKING_OUT: Move['says'] = [HEADING, 'TAKING OUT ITS PART'];
 const PUTTING_BACK: Move['says'] = ['1 OF 5 - DONE', 'PUTTING IT BACK'];
 
 /** How far a group of users has moved to the new sign-in, 0 to 1. */
-export const groupMoved = (i: number, time: number) => ease(clamp((time - groups.from - i * groups.every) / groups.takes));
+export const groupMoved = (i: number, time: number) => ease(doneInSeries(i, time, groups));
 
 export const dental: Chapter = {
   id: 'dental',
@@ -45,7 +46,7 @@ export const dental: Chapter = {
     Migration: { spot: 'cardEdge', time: [1.2, 3] },
   },
   screen(screen, time) {
-    screen.system('WHO MAY COME IN?', 0, '1 OF 5 - DENTAL');
+    screen.system('WHO MAY COME IN?', 0, HEADING);
     for (const x of [63, 66]) for (const y of [12, 32]) screen.fill(x, y, 1, 9);
     range(GROUPS).forEach((i) => {
       const moved = groupMoved(i, time);
@@ -55,12 +56,12 @@ export const dental: Chapter = {
       range(6).forEach((k) => screen.fill(x + (k % 3) * 3, y + Math.floor(k / 3) * 3, 2, 2, { hot: moved > 0.5 }));
     });
   },
-  pointers: (time) => [...helpers(time), ...check('cardLight', time, checked)],
+  pointers: (time) => [...helpers(time), ...check('cardLight', time, clicks)],
 };
 
 /** Four helpers take turns, and each stays with its group until it has crossed. */
 const helpers = (time: number): Pointer[] =>
   range(GROUPS)
     .filter((group) => groupMoved(group, time) > 0 && groupMoved(group, time) < 1)
-    .slice(-HELPERS)
-    .map((group) => ({ who: (group % HELPERS) as 0 | 1 | 2 | 3, at: `group${group}`, name: `Moving group ${group + 1}`, state: 'working', task: { kind: 'guide', done: groupMoved(group, time) }, pressed: true }));
+    .slice(-HELPERS.length)
+    .map((group) => ({ who: HELPERS[group % HELPERS.length], at: `group${group}`, name: `Moving group ${group + 1}`, state: 'working', task: { kind: 'guide', done: groupMoved(group, time) }, pressed: true }));

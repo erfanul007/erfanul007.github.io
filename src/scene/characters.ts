@@ -3,7 +3,7 @@ import type { Task } from './chapters/chapter';
 /** How a pointer holds itself while it works: the arrow's own turn in degrees and its lift in pixels. */
 type Pose = { turn: number; lift: number };
 
-/** The way each kind of helper works, from how far the job is, so it pauses when the scroll pauses. */
+/** The way each kind of helper works, from how far the job is. */
 const CHARACTERS: Record<Task['kind'], { icon: string; pose: (done: number) => Pose; iconTurn?: number }> = {
   /** Short strokes of a ratchet, around the tip of the arrow. */
   screw: {

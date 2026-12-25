@@ -2,8 +2,8 @@ import { BID } from './chapters/bid';
 import { checkedAt } from './chapters/check';
 import { CLOSING } from './chapters/closing';
 import { EXPERIENCE } from './chapters/experience';
-import { screwTurned } from './chapters/screwdrivers';
-import { clamp, ease, ramp, range, type Vec3 } from './math';
+import { doneInSeries } from './chapters/series';
+import { bump, clamp, ease, ramp, range, type Vec3 } from './math';
 import { PLUG } from './parts/cable';
 import { FAN_AXIS } from './parts/fan';
 import { BOARD_LIGHT, memorySlot, SOCKET } from './parts/mainboard';
@@ -16,7 +16,6 @@ import { networkCardOut, placeNetworkCard } from './subjects/network-card';
 import { placeProcessor, processorOpen } from './subjects/processor';
 import { timeIn } from './timeline';
 
-type Four = 0 | 1 | 2 | 3;
 /** A place that a pointer, the lead, the light or a button can go to. */
 export type SpotName =
   | 'port' | 'power' | 'handle' | 'latch' | 'processor' | 'graphicsCard' | 'drives'
@@ -24,7 +23,7 @@ export type SpotName =
   | 'boardLight' | 'coolerEdge' | 'processorBack' | `core${number}` | `document${number}`
   | 'graphicsCoverEdge' | 'graphicsMemory' | 'graphicsContacts' | 'graphicsLight' | 'graphWalk' | `chip${keyof typeof NAMED_CHIPS}`
   | 'panelFront' | 'serverFront' | 'bladesFront'
-  | `screw${Four}` | `group${number}`;
+  | `screw${number}` | `group${number}`;
 export type Spots = Partial<Record<SpotName, Vec3>>;
 
 /** A spot exists only while its part is on the stage. */
@@ -47,7 +46,7 @@ export type Stage = { items: Item[]; spots: Spots; /** Where the rack stands and
 type Style = Omit<Item, 'model' | 'name' | 'at'>;
 type Add = (part: PartName, at: Vec3, style?: Style, name?: string) => void;
 
-/** What a part needs to place itself while a stop is about it, or while another one is. */
+/** What a part gets to place itself. A stop is about it, and at the other stops it stands back. */
 export type Subject = {
   add: Add;
   spots: Spots;
@@ -107,8 +106,8 @@ function stateAt(position: number) {
     assistant,
     pulled: ramp(opening, ...pull) * (1 - ramp(closing, ...CLOSING.push)),
     lid: ramp(opening, ...lid) * (1 - ramp(closing, ...CLOSING.lid)),
-    apart: ramp(opening, ...apart) * (1 - ramp(opening, ...together)),
-    screw: (i: number) => ease(screwTurned(i, opening, unscrew)) * (1 - ease(screwTurned(i, closing, CLOSING.tighten))),
+    apart: bump(opening, ...apart, ...together),
+    screw: (i: number) => ease(doneInSeries(i, opening, unscrew)) * (1 - ease(doneInSeries(i, closing, CLOSING.tighten))),
     /** A part fades back while another one is the subject. */
     dims: {
       networkCard: behind(processor, graphicsCard),
@@ -158,7 +157,7 @@ function placeCase(add: Add, spots: Spots, { apart, lid, dims: { others }, screw
     const out = screw(i);
     const at: Vec3 = [x, 9.07 + 5.5 * out + 24 * lid, z + tug];
     add('thumbscrew', at, { spin: ['y', out * 14], dim: Math.max(others, ramp(lid, 0.4, 0.9)) }, `screw${i}`);
-    spots[`screw${i as Four}`] = at;
+    spots[`screw${i}`] = at;
   });
   Object.assign(spots, {
     power: [23.3, 8 - 7 * apart, 34 + tug],
@@ -172,7 +171,7 @@ function placeBoard(add: Add, spots: Spots, { apart, bid, dims: { board, others 
   const [x, y, z] = [BOARD_AT[0], BOARD_AT[1] - 1.5 * apart, BOARD_AT[2]];
   const socket: Vec3 = [x + SOCKET[0], y + 0.52, z + SOCKET[1]];
   add('rails', [0, 0, 0], { dim: others });
-  add('mainboard', [x, y, z], { dim: board, checked: checkedAt(bid, BID.checked) });
+  add('mainboard', [x, y, z], { dim: board, checked: checkedAt(bid, BID.clicks) });
   range(8).forEach((i) => {
     const lift = (6 + (i % 4) * 1.1) * inTurn(apart, i / 10);
     add('memory', [x + memorySlot(i), y + 0.5 + lift, socket[2]], { dim: board }, `memory${i}`);

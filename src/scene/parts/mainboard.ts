@@ -64,11 +64,3 @@ export function memory(m: Mesh) {
   for (const side of [-1, 1]) range(9).forEach((i) => m.box([side * 0.15, 1, -5.7 + i * 1.42], [0.14, 1.4, 1.05], 'chip', { gap: 0.7 }));
   range(44).forEach((i) => m.line([0.085, 0, -6.3 + i * 0.29], [0.085, 0.35, -6.3 + i * 0.29], { gap: 0.29, facing: [1, 0, 0], kind: LINE.contact }));
 }
-
-/** The processor's cooler: a copper base, 27 fins and four heat pipes. */
-export function processorCooler(m: Mesh) {
-  m.box([0, 0, 0], [9.2, 0.5, 9.6], 'copper');
-  range(27).forEach((i) => m.box([-4.42 + i * 0.34, 0.5, 0], [0.07, 5, 9.6], 'bright', { gap: 0.34 }));
-  const pipe: Vec2[] = [[-4.9, 0.4], [-5.15, 1.2], [-5.15, 5.3], [-4.9, 5.9], [4.9, 5.9], [5.15, 5.3], [5.15, 1.2], [4.9, 0.4]];
-  for (const z of [-2.6, -0.9, 0.9, 2.6]) m.tube(pipe.map(([x, y]) => [x, y, z]), 0.26, 'copper');
-}

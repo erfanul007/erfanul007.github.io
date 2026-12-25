@@ -1,10 +1,9 @@
-import { roundedRectangle, type Mesh } from '../mesh';
+import { Mesh, roundedRectangle } from '../mesh';
 import { random, range, TURN, type Vec2, type Vec3 } from '../math';
 import { fanBlade } from './fan';
 
 // The size of a dual-slot workstation card such as the NVIDIA RTX A5000, 112 x 267 mm with its connector and bracket.
 // https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf
-
 // The graphics chip is 26.8 x 23.4 mm: https://www.instructables.com/Nvidia-PNY-RTX-A5000-Teardown-With-Important-Sizes
 
 const HOLE = 4.15;
@@ -77,7 +76,7 @@ function powerStages(m: Mesh) {
 }
 
 function namedChip(m: Mesh, name: string, [x, z]: Vec2, width: number) {
-  const height = (width * 0.74 * 4) / (name.length * 3 - 1);
+  const height = (width * 0.74) / Mesh.textWidth(name, 1);
   m.box([x, BOARD_TOP, z], [width, 0.3, 2.2], 'chip');
   m.text(name, [x - width * 0.37, 0.49, z - height / 2], height);
   m.cylinder([x - width / 2 + 0.3, 0.48, z - 0.8], 0.1, 0.01, 'bright', { sides: 10, gap: 0.3 });
@@ -118,7 +117,7 @@ export function coolingFins(m: Mesh) {
 export function graphicsCover(m: Mesh) {
   m.ring([0, 3.3, FAN_Z], [10.8, 0.45, 10.4], HOLE, 'plastic');
   for (const radius of [HOLE + 0.02, 4.5]) {
-    const circle = range(56).map((i): [number, number] => [radius * Math.cos((i / 56) * TURN), FAN_Z + radius * Math.sin((i / 56) * TURN)]);
+    const circle = range(56).map((i): Vec2 => [radius * Math.cos((i / 56) * TURN), FAN_Z + radius * Math.sin((i / 56) * TURN)]);
     m.outline(circle, 3.78, { gap: 0.35 });
   }
   for (const side of [-1, 1]) {
