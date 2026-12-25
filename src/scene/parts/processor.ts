@@ -58,8 +58,8 @@ export function processorCooler(m: Mesh) {
   for (const z of [-2.6, -0.9, 0.9, 2.6]) m.tube(pipe.map(([x, y]) => [x, y, z]), 0.26, 'copper');
 }
 
-/** A page of a bid. Not hardware: the animation moves it. */
-export function bidPage(m: Mesh) {
+/** A page of a bid, or an invoice. Not hardware: the animation moves it. */
+export function page(m: Mesh) {
   m.box([0, 0, 0], [1.2, 0.05, 1.6], 'paper');
   range(5).forEach((i) => m.line([-0.42, 0.055, -0.52 + i * 0.25], [i === 4 ? 0.05 : 0.42, 0.055, -0.52 + i * 0.25], { gap: 0.25, kind: LINE.printed }));
 }

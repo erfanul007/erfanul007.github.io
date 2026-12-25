@@ -41,6 +41,21 @@ const CHARACTERS: Record<Task['kind'], { icon: string; pose: (done: number) => P
     icon: '<circle cx="2" cy="8" r="1.2"/><circle cx="8" cy="2" r="1.2"/><path d="M2.9 7.1l4.2-4.2"/>',
     pose: (done) => ({ turn: Math.sin(done * Math.PI * 9) * 5, lift: Math.abs(Math.sin(done * Math.PI * 9)) * 4 }),
   },
+  /** Leans into the way with its letter. */
+  carry: {
+    icon: '<path d="M1 2.2h8v5.6H1zM1.2 2.5L5 5.4l3.8-2.9"/>',
+    pose: (done) => ({ turn: Math.sin(done * Math.PI) * 14, lift: 0 }),
+  },
+  /** Short strokes of a pen. */
+  write: {
+    icon: '<path d="M1.6 8.4l.6-2.3L7 1.3l1.7 1.7-4.8 4.8z"/>',
+    pose: (done) => ({ turn: Math.sin(done * Math.PI * 14) * 7, lift: Math.sin(done * Math.PI * 7) ** 2 * 2 }),
+  },
+  /** Lifts once and comes down like a stamp. */
+  decide: {
+    icon: '<path d="M3.4 1.4h3.2L6 5.2h2.4v1.6H1.6V5.2H4zM1.6 8.8h6.8"/>',
+    pose: (done) => ({ turn: 0, lift: done < 0.3 ? Math.sin((done / 0.3) * Math.PI) * 9 : 0 }),
+  },
 };
 const CHECK = '<path class="tick" pathLength="1" d="M1.6 5.4l2.4 2.4 4.6-5.4"/>';
 

@@ -53,6 +53,6 @@ function placeDocuments({ add, spots, dim }: Omit<Subject, 'apart'>, [x, y, z]: 
     const seen = left > 0 ? bump(left, 0, 0.3, 0.75, 1) : queued * (1 - ramp(going, 0.75, 1));
     const swap = mix(1, ramp(Math.abs(moves * 2 - 1), 0.15, 1), clamp(Math.max(going, 1 - queued) * 8));
     const size = there * swap * (isBack ? 1 : seen);
-    if (size > 0.01) add('bidPage', at, { dim, scale: size * 0.8, glow: left > 0 && !isBack ? 0.8 : 0 }, `document${i}`);
+    if (size > 0.01) add('page', at, { dim, scale: size * 0.8, glow: left > 0 && !isBack ? 0.8 : 0 }, `document${i}`);
   });
 }

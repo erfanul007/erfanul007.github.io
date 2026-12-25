@@ -57,8 +57,8 @@ void main() {
 in vec3 facing, world, base, local;
 in float light, shine;
 uniform vec4 lamp;
-uniform float glow;
-uniform vec3 glowing;
+uniform float glow, shade;
+uniform vec3 glowing, ground;
 out vec4 color;
 float hash(float x) { return fract(sin(x * 91.7) * 437.5); }
 void main() {
@@ -87,7 +87,7 @@ void main() {
   float reach = dot(toLamp, toLamp);
   c += (min(base, vec3(.26)) + .02) * hot * lamp.w * max(dot(n, normalize(toLamp)) * .75 + .25, 0.) / (1. + reach / 14.);
 
-  c = mix(c, glowing, glow);
+  c = mix(mix(c, glowing, glow), ground, shade);
   color = vec4(c, 1. - dim);
 }`,
 };

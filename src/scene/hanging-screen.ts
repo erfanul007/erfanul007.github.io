@@ -1,4 +1,3 @@
-import { CLOSING } from './chapters/closing';
 import { BEZEL } from './drawing';
 import type { Layout } from './layout';
 import { bump, clamp, mix, ramp, type Vec2, type Vec3 } from './math';
@@ -24,7 +23,9 @@ class Spring {
 
 const TOP = { wide: 69, upright: 59, lying: 58 };
 const WIDTH = { wide: 256, upright: 192, lying: 192, small: 120 };
+/** Screens of the story, and screens of the Skills stop. */
 const LEAVES_SEAT: Vec2 = [1, 1.65];
+const COMES_HOME: Vec2 = [0.05, 0.95];
 /** This far out of its seat the screen hangs on the lead. */
 export const HANGS = 0.95;
 
@@ -50,7 +51,7 @@ export class HangingScreen {
 
   /** 0 in its seat in the rack, 1 in the corner of the window. */
   static away(position: number) {
-    return ramp(position, ...LEAVES_SEAT) * (1 - ramp(timeIn('closing', position), ...CLOSING.screenHome));
+    return ramp(position, ...LEAVES_SEAT) * (1 - ramp(timeIn('skills', position), ...COMES_HOME));
   }
 
   dock(position: number, { kind, small, width, margin, textScale }: Layout, startHeight: number): Dock {
@@ -86,8 +87,8 @@ export class HangingScreen {
 
   /** Draws the lead from the screen to its load, or hanging down with nothing to do. `dt` null means at once. */
   drawLead(position: number, dock: Dock, load: Load | undefined, layout: Layout, dt: number | null) {
-    const letsGo = startOf('closing') + CLOSING.push[1];
-    const shown = HangingScreen.away(position) > HANGS ? bump(position, 1.4, 1.65, letsGo - 0.1, letsGo + 0.2) : 0;
+    const home = startOf('skills');
+    const shown = HangingScreen.away(position) > HANGS ? bump(position, 1.4, 1.65, home - 0.15, home + 0.05) : 0;
     this.svg.style.opacity = shown.toFixed(3);
     const heavy = load ? 1 : 0;
     this.pull = dt === null ? heavy : this.pull + (heavy - this.pull) * (1 - Math.exp(-dt * 6));

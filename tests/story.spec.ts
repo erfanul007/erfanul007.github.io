@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { stops, story as words } from '../src/content';
+import { HELPERS } from '../src/scene/chapters/chapter';
 import { LABELS } from '../src/scene/chapters/experience';
+import { invoiceAt } from '../src/scene/chapters/invoices';
+import { sentAt } from '../src/scene/chapters/safety';
 import type { Story } from '../src/scene/story';
 import { setStage } from '../src/scene/stage';
 import type { Model } from '../src/scene/renderer';
@@ -22,12 +25,12 @@ test.describe('motion', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'one renderer is enough to test the timeline');
   // The layout stays the same with fewer pixels, and thousands of pictures fit into memory.
   test.use({ deviceScaleFactor: 0.25 });
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
 
   for (const [width, height] of [[1440, 836], [390, 844]]) {
     test(`nothing jumps, and both directions look the same at ${width}x${height}`, async ({ page }) => {
       await openStill(page, width, height);
-      const steps = Math.round(startOf('safety') * 100);
+      const steps = Math.round(startOf('skills') * 100);
       const { fast, different } = await page.evaluate(({ width, height, steps }) => {
         const LIMIT = 0.03;
         const { story } = globalThis as StoryWindow;
@@ -291,10 +294,12 @@ test('a window opens from a part, closes three ways and gives the focus back', a
   await expect(page.locator('#dental .folds .in')).toHaveCount(2);
 });
 
-test('every window of the bid platform and the assistant opens and closes', async ({ page }) => {
+test('every window of the jobs after the dental platform opens and closes', async ({ page }) => {
   await page.goto('/');
   await page.waitForSelector('.running');
-  for (const [stop, name] of [['bid', 'Approval'], ['assistant', 'Tax platform'], ['assistant', 'Answer quality'], ['assistant', 'Documents']]) {
+  const windows = stopTimes.filter(({ id }) => ['bid', 'assistant', 'safety', 'invoices'].includes(id)).flatMap(({ id, points }) => Object.keys(points).map((name) => [id, name]));
+  expect(windows).toHaveLength(9);
+  for (const [stop, name] of windows) {
     const button = page.locator(`#${stop} .folds summary`, { hasText: name });
     await button.focus();
     await expect(page.locator(`#${stop} .fold.on`, { hasText: name })).toHaveCount(1);
@@ -434,7 +439,8 @@ test('the screen fills one bar for each message and never blinks between two mov
   expect(new Set(out.map((message) => message?.says[1]))).toEqual(new Set(['TAKING OUT ITS PART']));
   out.forEach((message, i) => i && expect(message!.done).toBeGreaterThan(out[i - 1]!.done));
   expect(messageAt(dental + 2)).toBeUndefined();
-  for (const [from, to] of [[startOf('experience') + 0.06, startOf('experience') + 2.84], [startOf('assistant') + 4.85, startOf('closing') + 2.89]]) {
+  const invoices = startOf('invoices');
+  for (const [from, to] of [[startOf('experience') + 0.06, startOf('experience') + 2.84], [startOf('assistant') + 4.85, startOf('closing') + 2.89], [invoices + 0.06, invoices + 0.84], [invoices + 2.86, invoices + 3.64]]) {
     expect(steps(from, to)).not.toContain(undefined);
   }
 });
@@ -452,8 +458,28 @@ test('four helpers read documents, and all wait while the AI service is down', (
   }
 });
 
+test('no copy of an event leaves before the event is in the switch', () => {
+  for (let seconds = 0; seconds < 14; seconds += 0.05) {
+    if (sentAt('email', seconds) + sentAt('notice', seconds) > 0) expect(sentAt('event', seconds)).toBe(1);
+  }
+});
+
+test('all four helpers check invoices, and one of the eight invoices is refused', () => {
+  const verdicts = new Map<string, boolean>();
+  const round = 2 * 4 * 2.6;
+  for (let seconds = 0; seconds < round; seconds += 0.1) {
+    expect(new Set(HELPERS.map((customer) => invoiceAt(customer, seconds).step)).size).toBe(4);
+    for (const customer of HELPERS) {
+      const { verdict, refused } = invoiceAt(customer, seconds);
+      if (verdict === 1) verdicts.set(`${customer} ${refused}`, refused);
+    }
+  }
+  expect([...verdicts.values()].filter(Boolean)).toHaveLength(1);
+  expect(verdicts.size).toBe(5);
+});
+
 test('no document changes its size at once when the queue stops or goes on', () => {
-  const models = new Map([['bidPage', {} as Model]]);
+  const models = new Map([['page', {} as Model]]);
   const sizes = (time: number, seconds: number) => new Map(setStage({ position: startOf('bid') + time, seconds, tug: 0 }, models).items.map(({ name, scale = 0 }) => [name, scale]));
   for (let seconds = 0; seconds < 10; seconds += 0.1) {
     for (let time = 1.8; time < 2.85; time += 0.002) {

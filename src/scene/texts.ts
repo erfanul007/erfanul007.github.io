@@ -103,9 +103,9 @@ export class Texts {
     return boxes;
   }
 
-  /** Boxes of the texts around this moment, and of the map button. */
+  /** Boxes of the texts that can be seen now, and of the map button. */
   textBoxes(position: number): Box[] {
-    const near = this.texts.filter(({ time: [from, to] }) => position > from - 0.4 && position < to + 0.4);
+    const near = this.texts.filter(({ time: [from, to] }) => position > from - FADE.in && position < to + FADE.out);
     return [...near.map(({ box }) => box), this.mapButton];
   }
 

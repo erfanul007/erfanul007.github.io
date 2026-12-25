@@ -35,8 +35,10 @@ export type Item = {
   scale?: number;
   /** 0 is sharp and lit, 1 has faded into the room. */
   dim?: number;
+  /** 0 is lit, 1 stands in the dark. Unlike with `dim`, nothing shows through. */
+  shade?: number;
   glow?: number;
-  /** Turns the part's small lights from orange to green. */
+  /** Turns the glow and the part's small lights from orange to green. */
   checked?: number;
   /** Turns the glow from orange to red. */
   failed?: number;
@@ -218,13 +220,14 @@ export class Renderer {
 
   private drawFaces(picture: Picture, items: Item[]) {
     const { gl } = this;
+    const { ground, hot, up, bad } = this.colors;
     const [head] = picture.sparks;
     const program = this.use(picture, 'faces');
-    program.set({ materials: materialColors, shines: materialShine, lamp: head ? [...head.at, LAMP_POWER] : [0, 0, 0, 0] });
+    program.set({ ground, materials: materialColors, shines: materialShine, lamp: head ? [...head.at, LAMP_POWER] : [0, 0, 0, 0] });
     gl.enable(gl.POLYGON_OFFSET_FILL);
     for (const item of items) {
       if (!item.model.faces) continue;
-      program.set({ place: placement(item), dim: item.dim ?? 0, glow: item.glow ?? 0, glowing: mix3(this.colors.hot, this.colors.bad, item.failed ?? 0) });
+      program.set({ place: placement(item), dim: item.dim ?? 0, shade: item.shade ?? 0, glow: item.glow ?? 0, glowing: mix3(mix3(hot, up, item.checked ?? 0), bad, item.failed ?? 0) });
       gl.bindVertexArray(item.model.faces);
       gl.drawArrays(gl.TRIANGLES, 0, item.model.faceVertices);
     }
@@ -239,7 +242,7 @@ export class Renderer {
     for (const item of items) {
       const count = this.visibleLines(item, picture.view);
       if (!item.model.lines || !count) continue;
-      program.set({ place: placement(item), dim: item.dim ?? 0, followed: item.followed ?? 0 });
+      program.set({ place: placement(item), dim: hiddenShare(item), followed: item.followed ?? 0 });
       gl.bindVertexArray(item.model.lines);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     }
@@ -255,7 +258,7 @@ export class Renderer {
     gl.depthMask(false);
     for (const item of items) {
       if (!item.model.lights) continue;
-      program.set({ place: placement(item), dim: item.dim ?? 0, hot: mix3(hot, up, item.checked ?? 0) });
+      program.set({ place: placement(item), dim: hiddenShare(item), hot: mix3(hot, up, item.checked ?? 0) });
       gl.bindVertexArray(item.model.lights);
       gl.drawArrays(gl.POINTS, 0, item.model.lightCount);
     }
@@ -386,6 +389,9 @@ function setterFor(gl: WebGL2RenderingContext, type: number, at: WebGLUniformLoc
     default: return (value) => (typeof value === 'number' ? gl.uniform1f(at, value) : gl.uniform1fv(at, list(value)));
   }
 }
+
+/** How much of an item's lines and lights cannot be seen, 0 to 1. */
+const hiddenShare = ({ dim = 0, shade = 0 }: Item) => 1 - (1 - dim) * (1 - shade);
 
 function placement({ at: [x, y, z], spin, scale: s = 1 }: Pick<Item, 'at' | 'spin' | 'scale'>) {
   const c = Math.cos(spin?.[1] ?? 0) * s;

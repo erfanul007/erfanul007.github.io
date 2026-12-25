@@ -23,7 +23,7 @@ export type CameraKey = {
 export type Move = { time: Span; holds: SpotName; says: [string, string] };
 
 /** What a helper does, and how far it is, 0 to 1. */
-export type Task = { kind: 'screw' | 'guide' | 'read' | 'ask' | 'run' | 'search' | 'follow'; done: number };
+export type Task = { kind: 'screw' | 'guide' | 'read' | 'ask' | 'run' | 'search' | 'follow' | 'carry' | 'write' | 'decide'; done: number };
 
 export const HELPERS = [0, 1, 2, 3] as const;
 export type Helper = (typeof HELPERS)[number];

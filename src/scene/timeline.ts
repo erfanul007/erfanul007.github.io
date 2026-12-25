@@ -4,6 +4,8 @@ import type { CameraKey, Chapter, Move, Pointer, Span } from './chapters/chapter
 import { closing } from './chapters/closing';
 import { dental } from './chapters/dental';
 import { experience } from './chapters/experience';
+import { invoices } from './chapters/invoices';
+import { safety } from './chapters/safety';
 import { start } from './chapters/start';
 import { waiting } from './chapters/waiting';
 import { mix, type Vec3 } from './math';
@@ -16,14 +18,14 @@ const CHAPTERS: Chapter[] = [
   bid,
   assistant,
   closing,
-  waiting('safety', 1, ['Document intelligence', 'Scheduled jobs']),
-  waiting('invoices', 2, ['Law changes', 'Restarts', 'Tracing and cost']),
+  safety,
+  invoices,
   waiting('skills'),
   waiting('projects'),
-  waiting('careerops', 1, ['AI agents']),
-  waiting('reonsight', 1, ['Open risks']),
-  waiting('expensexpert', 1, ['How it is built']),
-  waiting('awards', 1, ['Verdict rules']),
+  waiting('careerops', 'AI agents'),
+  waiting('reonsight', 'Open risks'),
+  waiting('expensexpert', 'How it is built'),
+  waiting('awards', 'Verdict rules'),
   waiting('education'),
   waiting('contact'),
 ];

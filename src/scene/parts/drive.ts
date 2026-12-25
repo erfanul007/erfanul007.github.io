@@ -1,15 +1,27 @@
-import { hexagon, type Mesh } from '../mesh';
-import { range } from '../math';
+import { hexagon, Mesh } from '../mesh';
+import { range, type Vec3 } from '../math';
 
 // A 3.5-inch drive is 101.6 x 26.1 x 147 mm (SFF-8301): https://members.snia.org/document/dl/25862
+
+/** Top of a drive, and its status light, in the drive's own coordinates. */
+export const DRIVE_TOP = 2.43;
+export const DRIVE_LIGHT: Vec3 = [3, 1.9, 0.12];
 
 /** A drive in its hot-swap carrier. The origin is the middle of the carrier's front, at the bottom. */
 export function drive(m: Mesh) {
   m.box([0, 0, -7.6], [10.16, 2.4, 13.6], 'steel');
   m.box([0, 2.4, -7.6], [8.6, 0.03, 11.6], 'bright', { round: 0.5 });
+  for (const side of [-1, 1]) for (const z of [-2.3, -7.6, -12.9]) m.screw([side * 3.85, 2.43, z], 0.22);
   carrierFront(m);
-  m.light([3, 1.9, 0.12], 0.3);
+  m.light(DRIVE_LIGHT, 0.3);
 }
+
+/** The label on top of a customer's drive. It shows once the drive is out. */
+export const customerName = (number: number) => (m: Mesh) => {
+  const words = `CUSTOMER ${number}`;
+  m.box([0, DRIVE_TOP, -3.1], [6.9, 0.03, 1.5], 'chip', { round: 0.15 });
+  m.text(words, [-Mesh.textWidth(words, 0.85) / 2, DRIVE_TOP + 0.05, -3.5], 0.85);
+};
 
 export function carrierFront(m: Mesh) {
   m.box([0, -0.05, -0.4], [10.4, 2.6, 0.9], 'plastic', { round: 0.15 });
