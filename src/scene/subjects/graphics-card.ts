@@ -25,11 +25,8 @@ export function placeGraphicsCard({ add, spots, apart, dim }: Subject, assistant
   const board = Math.max(dim, 0.62 * graph);
   add('graphicsCard', [x, y, z], { dim: board, ...light });
   add('backPlate', [x, y - 0.5 - 3.4 * plate * (1 - away * 0.5), z], { dim: Math.max(board, 0.5 * away) });
-  // Nobody sees these two in the closed card.
-  if (cover > 0) {
-    add('copperPlate', [x, up + 0.56 + 3.6 * plate, z + COOLER_Z], layer);
-    add('coolingFins', [x, up + 1.28 + 9.7 * fins, z + COOLER_Z], layer);
-  }
+  add('copperPlate', [x, up + 0.56 + 3.6 * plate, z + COOLER_Z], layer);
+  add('coolingFins', [x, up + 1.28 + 9.7 * fins, z + COOLER_Z], layer);
   add('blower', [x + BLOWER_AT[0], up + BLOWER_AT[1] + 13 * fans, z + BLOWER_AT[2]], { ...layer, spin: ['y', seconds * 3.5] });
   add('graphicsCover', [x, up + 17 * cover, z], { ...layer, ...light });
 

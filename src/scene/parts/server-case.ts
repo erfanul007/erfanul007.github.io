@@ -58,11 +58,15 @@ export function thumbscrew(m: Mesh) {
   m.cylinder([0, -1.3, 0], 0.22, 1.3, 'bright', { sides: 10 });
 }
 
-/** The two telescopic rails that carry the server out of the rack. */
-export function rails(m: Mesh) {
+/** The members of the two telescopic rails that slide between the server and the rack. */
+export function slidingRails(m: Mesh) {
   for (const side of [-1, 1]) {
-    m.box([side * 22.45, 3, -52], [0.5, 3.4, 58], 'steel');
-    m.box([side * 22.8, 3.5, -64], [0.4, 2.4, 60], 'bright');
-    range(9).forEach((i) => m.line([side * 23.01, 4.7, -88 + i * 6], [side * 23.01, 4.7, -85 + i * 6], { facing: [side, 0, 0] }));
+    m.box([side * 22.4, 3, -4.5], [0.4, 3.4, 58], 'steel');
+    range(9).forEach((i) => m.line([side * 22.61, 4.7, -31 + i * 6], [side * 22.61, 4.7, -28 + i * 6], { facing: [side, 0, 0] }));
   }
+}
+
+/** The members that are screwed to the posts of the rack. */
+export function rackRails(m: Mesh) {
+  for (const side of [-1, 1]) m.box([side * 22.85, 3.5, -4], [0.4, 2.4, 60], 'bright');
 }

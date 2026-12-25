@@ -67,6 +67,51 @@ test.describe('motion', () => {
     });
   }
 
+  for (const [width, height] of [[1440, 836], [390, 844], [844, 390]]) {
+    test(`no part pops in or out of sight at ${width}x${height}`, async ({ page }) => {
+      await openStill(page, width, height);
+      const steps = Math.round(LENGTH * 100);
+      const pops = await page.evaluate(({ height, steps }) => {
+        const { story } = globalThis as StoryWindow;
+        const namesAt = (position: number) => new Set(story.inspect(position).parts.map(({ name }) => name));
+        const changed = (a: Set<string>, b: Set<string>) => [...a.symmetricDifference(b)];
+        /** The picture without the dot screen, which changes its words at once. */
+        const pictureAt = (position: number) => {
+          const { width, pixels } = story.inspect(position).picture;
+          const { left, right, top, bottom } = document.querySelector('#dock')!.getBoundingClientRect();
+          return pixels.map((value, i) => {
+            const x = (Math.floor(i / 4) % width) * 4;
+            const y = height - Math.floor(i / 4 / width) * 4;
+            return x > left - 20 && x < right + 20 && y > top - 20 && y < bottom + 20 ? 0 : value;
+          });
+        };
+        const pops: string[] = [];
+        let before = namesAt(0);
+        for (let i = 1; i <= steps; i++) {
+          const now = namesAt(i / 100);
+          for (let from = (i - 1) / 100; changed(before, now).length;) {
+            // Closes in on the moment of the first change, where the camera has no time to move.
+            let to = i / 100;
+            while (to - from > 1e-5) {
+              const middle = (from + to) / 2;
+              if (changed(before, namesAt(middle)).length) to = middle;
+              else from = middle;
+            }
+            const next = namesAt(to);
+            const [a, b] = [pictureAt(from), pictureAt(to)];
+            // The soft edges of parts change a little when a part starts to fade. Nobody sees that.
+            const different = a.reduce((count, value, k) => count + (Math.abs(value - b[k]) > 40 ? 1 : 0), 0);
+            if (different > 30) pops.push(`${changed(before, next).join(', ')} at ${to.toFixed(3)}, ${different} values`);
+            before = next;
+            from = to;
+          }
+        }
+        return pops;
+      }, { height, steps });
+      expect(pops).toEqual([]);
+    });
+  }
+
   test('each text stands still long enough to read', async ({ page }) => {
     await openStill(page, 390, 844);
     const short = await page.evaluate((stops) => {

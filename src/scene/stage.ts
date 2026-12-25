@@ -132,10 +132,11 @@ function stateAt(position: number) {
       networkCard: behind(processor, graphicsCard),
       processor: behind(networkCard, graphicsCard),
       graphicsCard: behind(networkCard, processor),
-      /** The board and its memory stay near while the processor works with them. */
-      board: Math.max(behind(networkCard, graphicsCard), 0.25 * processor),
+      /** The board and its memory stay in sight while the processor works with them. */
+      board: behind(networkCard, graphicsCard),
       others: behind(networkCard, processor, graphicsCard),
     },
+    boardShade: 0.25 * processor,
     /** While the customer drives are the subject, everything around them stands in the shade. */
     shade: SHADE * drivesNear(invoices),
   };
@@ -147,7 +148,7 @@ const inTurn = (amount: number, order: number) => ease(clamp(amount * 1.5 - orde
 function placeRack(add: Add, spots: Spots, { pulled, skills, shade }: State) {
   const z = RACK_BACK * pulled;
   const dim = ramp(pulled, 0.45, 1);
-  for (const part of ['rackFrame', 'screenUnit', 'bladeEnclosure'] as const) add(part, [0, 0, z], { dim, shade });
+  for (const part of ['rackFrame', 'screenUnit', 'bladeEnclosure', 'rackRails'] as const) add(part, [0, 0, z], { dim, shade });
   placeNetwork({ add, spots }, { dim, shade }, z, skills);
   Object.assign(spots, {
     port: [PLUG[0], PLUG[1], PLUG[2] + z],
@@ -155,9 +156,11 @@ function placeRack(add: Add, spots: Spots, { pulled, skills, shade }: State) {
   return { z, dim };
 }
 
-function placeCase(add: Add, spots: Spots, { apart, lid, invoices, dims: { others: dim }, shade, screw }: State, { tug, seconds }: Moment) {
+function placeCase(add: Add, spots: Spots, { pulled, apart, lid, invoices, dims: { others: dim }, shade, screw }: State, { tug, seconds }: Moment) {
   const style = { dim, shade };
   add('tray', [0, -7 * apart, tug], style);
+  // They come out half as far as the server, as on a real telescopic rail.
+  add('slidingRails', [0, 0, (RACK_BACK * pulled + tug) / 2], style);
   const driveAt = (column: number, row: number): Vec3 => [-16 + column * 10.7, 0.5 + row * 2.78 + (row - 1) * 3.4 * apart, 33 + (5 + column * 0.8) * inTurn(apart, column / 6) + tug];
   range(DRIVES.columns * (DRIVES.rows - 1)).forEach((i) => add('drive', driveAt(i % DRIVES.columns, Math.floor(i / DRIVES.columns)), style, `drive${i}`));
   placeCustomerDrives({ add, spots }, { dim }, (customer) => driveAt(customer, DRIVES.rows - 1), invoices, seconds);
@@ -184,14 +187,13 @@ function placeCase(add: Add, spots: Spots, { apart, lid, invoices, dims: { other
 }
 
 /** The mainboard and what stays on it. Returns the top of the socket, where the processor sits. */
-function placeBoard(add: Add, spots: Spots, { apart, bid, dims: { board, others } }: State, seconds: number): Vec3 {
+function placeBoard(add: Add, spots: Spots, { apart, bid, boardShade: shade, dims: { board, others } }: State, seconds: number): Vec3 {
   const [x, y, z] = [BOARD_AT[0], BOARD_AT[1] - 1.5 * apart, BOARD_AT[2]];
   const socket: Vec3 = [x + SOCKET[0], y + 0.52, z + SOCKET[1]];
-  add('rails', [0, 0, 0], { dim: others });
-  add('mainboard', [x, y, z], { dim: board, checked: checkedAt(bid, BID.clicks) });
+  add('mainboard', [x, y, z], { dim: board, shade, checked: checkedAt(bid, BID.clicks) });
   range(8).forEach((i) => {
     const lift = (6 + (i % 4) * 1.1) * inTurn(apart, i / 10);
-    add('memory', [x + memorySlot(i), y + 0.5 + lift, socket[2]], { dim: board }, `memory${i}`);
+    add('memory', [x + memorySlot(i), y + 0.5 + lift, socket[2]], { dim: board, shade }, `memory${i}`);
   });
   range(6).forEach((i) => {
     const at: Vec3 = [-17.5 + i * 7, 0.6 + 9 * inTurn(apart, i / 9), 15];

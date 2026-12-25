@@ -234,19 +234,21 @@ export class Renderer {
     const inWindow = windowTest(picture.view.matrix);
     const visible = picture.items.filter((item) => (item.dim ?? 0) < 1 && inWindow(middleOf(item), item.model.radius * (item.scale ?? 1)));
     const solid = visible.filter(({ dim = 0 }) => dim === 0);
-    const fading = visible.filter(({ dim = 0 }) => dim > 0);
     this.drawFaces(picture, solid);
     this.drawDisplays(picture);
     gl.enable(gl.BLEND);
     this.drawLines(picture, solid);
     this.drawLights(picture, solid);
-    // Their depth goes first, so a fading part shows what is behind it but never its own inside.
-    gl.colorMask(false, false, false, false);
-    this.drawFaces(picture, fading);
-    gl.colorMask(true, true, true, true);
-    this.drawFaces(picture, fading);
-    this.drawLines(picture, fading);
-    this.drawLights(picture, fading);
+    // The most faded parts come last, so one that is almost gone never hides another.
+    for (const fading of byDim(visible)) {
+      // Their depth goes first, so a fading part shows what is behind it but never its own inside.
+      gl.colorMask(false, false, false, false);
+      this.drawFaces(picture, fading);
+      gl.colorMask(true, true, true, true);
+      this.drawFaces(picture, fading);
+      this.drawLines(picture, fading);
+      this.drawLights(picture, fading);
+    }
     this.drawSparks(picture);
     gl.disable(gl.SCISSOR_TEST);
   }
@@ -477,6 +479,13 @@ function averageColor(page: HTMLCanvasElement): Vec3 {
   g.drawImage(page, 0, 0, 1, 1);
   const [r, green, b] = g.getImageData(0, 0, 1, 1).data;
   return [r / 255, green / 255, b / 255];
+}
+
+/** The fading items in groups of the same `dim`, the least faded group first. */
+function byDim(items: Item[]) {
+  const groups = new Map<number, Item[]>();
+  for (const item of items) if (item.dim) groups.set(item.dim, [...(groups.get(item.dim) ?? []), item]);
+  return [...groups].sort(([a], [b]) => a - b).map(([, group]) => group);
 }
 
 /** How much of an item's lines and lights cannot be seen, 0 to 1. */

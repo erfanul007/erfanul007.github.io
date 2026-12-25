@@ -18,7 +18,7 @@ import { powerSupply } from './power-supply';
 import { core, heatSpreader, page, processor, processorCooler } from './processor';
 import { rackFrame } from './rack';
 import { screenUnit } from './screen-unit';
-import { frontCover, lid, rails, thumbscrew, tray } from './server-case';
+import { frontCover, lid, rackRails, slidingRails, thumbscrew, tray } from './server-case';
 import { trophy } from './trophy';
 import { wall } from './wall';
 
@@ -30,7 +30,7 @@ const numbered = (name: Numbered, count: number, draw: (i: number) => Draw) => O
 /** Every part of the rack, in the order they are built. */
 export const SERVER_PARTS = {
   rackFrame, screenUnit, patchPanel, networkSwitch, ...numbered('cord', CORD_COUNT, cord), ...numbered('panelLabel', PANEL_LABELS.length, panelLabel), cable, bladeEnclosure,
-  tray, rails, lid, frontCover, thumbscrew, drive, ...numbered('customer', 4, customerName), fanFrame, fanBlades, powerSupply,
+  tray, slidingRails, rackRails, lid, frontCover, thumbscrew, drive, ...numbered('customer', 4, customerName), fanFrame, fanBlades, powerSupply,
   mainboard, memory, processor, core, heatSpreader, processorCooler, page, networkCard, networkCooler, userGroup,
   graphicsCard, backPlate, copperPlate, coolingFins, blower, graphicsCover, knowledgeGraph, fact,
 };
