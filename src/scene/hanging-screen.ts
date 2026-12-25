@@ -54,6 +54,12 @@ export class HangingScreen {
     return ramp(position, ...LEAVES_SEAT) * (1 - ramp(timeIn('skills', position), ...COMES_HOME));
   }
 
+  /** How much the lead and the name below the screen show, 0 to 1. They are gone before the screen moves home. */
+  static extras(position: number) {
+    const home = startOf('skills');
+    return bump(position, LEAVES_SEAT[1], LEAVES_SEAT[1] + 0.2, home - 0.15, home + COMES_HOME[0]);
+  }
+
   dock(position: number, { kind, small, width, margin, textScale }: Layout, startHeight: number): Dock {
     const w = (small ? WIDTH.small : WIDTH[kind]) * textScale;
     const top = TOP[kind] * textScale;
@@ -87,8 +93,7 @@ export class HangingScreen {
 
   /** Draws the lead from the screen to its load, or hanging down with nothing to do. `dt` null means at once. */
   drawLead(position: number, dock: Dock, load: Load | undefined, layout: Layout, dt: number | null) {
-    const home = startOf('skills');
-    const shown = HangingScreen.away(position) > HANGS ? bump(position, 1.4, 1.65, home - 0.15, home + 0.05) : 0;
+    const shown = HangingScreen.extras(position);
     this.svg.style.opacity = shown.toFixed(3);
     const heavy = load ? 1 : 0;
     this.pull = dt === null ? heavy : this.pull + (heavy - this.pull) * (1 - Math.exp(-dt * 6));

@@ -345,7 +345,7 @@ export class Story {
     this.labels.update(position, spotAt, screen, layout);
 
     this.dockButton.hidden = !hangs;
-    this.dockButton.style.cssText = `width: ${dock.halfWidth * 2}px; height: ${dock.halfHeight * 2}px; transform: translate(${screen.left}px, ${screen.top}px)`;
+    this.dockButton.style.cssText = `width: ${dock.halfWidth * 2}px; height: ${dock.halfHeight * 2}px; opacity: ${HangingScreen.extras(position)}; transform: translate(${screen.left}px, ${screen.top}px)`;
     const { move } = this;
     this.hanging.drawLead(position, dock, move && { at: spotAt(move.holds), name: move.holds }, layout, dt);
 
