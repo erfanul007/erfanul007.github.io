@@ -46,7 +46,7 @@ The systems run in career order: Dental platform, Bid platform, AI assistant, In
 - Photo realism. The rack and the desk are clean drawings with real proportions.
 - A blog on the site. One article is linked instead.
 - A content editor. The text lives in one file in the repo.
-- A contact form. An email link cannot fail, and no outside service holds the messages.
+- A contact form. The email address stands on the page, and no outside service holds the messages.
 - A portrait. The orange pointer stands for the owner.
 - Skill levels. A skill is shown next to the work it was used for.
 - German text. It can come later without changing the design.
@@ -117,6 +117,7 @@ Detail follows the lens. A part that fills the window has its screws, contacts, 
 - Text on metal is a single stroke, as if milled. It is a label, as on real hardware: the owner's name as the maker's mark, a unit's name, the tool a chip stands for, or what an award is for. The notebook is the one exception, with handwriting.
 - The label strip of the patch panel names the tools in text, engraved like the other labels. A label turns orange only while its row is lit.
 - There are no tool logos. The brand rules of .NET, Python, React, RabbitMQ and PostgreSQL were checked on 2026-12-25. None clearly allows an engraved logo in one other colour, and RabbitMQ allows its name only.
+- Logos in their own colours were checked on 2026-12-25 for the chips and the Skills list too. Python, LangGraph and Kotlin allow them. RabbitMQ, Azure, SQL Server, AWS, Neo4j and Docker do not without permission, and PostgreSQL not beside other logos. A list with logos on some rows looks unfinished, so tools are named in text everywhere.
 
 ## Camera and space
 
