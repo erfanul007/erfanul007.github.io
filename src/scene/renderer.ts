@@ -511,16 +511,19 @@ function widestFirst(lines: number[]) {
 }
 
 /** The middle of a part's box, and the distance from there to its corner. */
-function extent({ faces }: Pick<Mesh, 'faces'>): Pick<Model, 'radius' | 'middle'> {
-  if (!faces.length) return { middle: [0, 0, 0], radius: 0 };
+function extent({ faces, lines }: Pick<Mesh, 'faces' | 'lines'>): Pick<Model, 'radius' | 'middle'> {
+  if (!faces.length && !lines.length) return { middle: [0, 0, 0], radius: 0 };
   const low: Vec3 = [Infinity, Infinity, Infinity];
   const high: Vec3 = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < faces.length; i += FACE_FLOATS) {
+  const include = (floats: number[], at: number) => {
     for (let k = 0; k < 3; k++) {
-      low[k] = Math.min(low[k], faces[i + k]);
-      high[k] = Math.max(high[k], faces[i + k]);
+      low[k] = Math.min(low[k], floats[at + k]);
+      high[k] = Math.max(high[k], floats[at + k]);
     }
-  }
+  };
+  for (let i = 0; i < faces.length; i += FACE_FLOATS) include(faces, i);
+  // Both ends of each line.
+  for (let i = 0; i < lines.length; i += LINE_FLOATS) [i, i + 3].forEach((at) => include(lines, at));
   return { middle: mix3(low, high, 0.5), radius: distance(low, high) / 2 };
 }
 

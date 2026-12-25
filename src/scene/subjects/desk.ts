@@ -30,6 +30,7 @@ export function placeDesk(subject: Omit<DeskSubject, 'shade'>, position: number)
   add('desk', [0, 0, 0]);
   const book = { shade: SHADE * (onDesk - education + contact / 2) };
   add('notebook', onTable(PLACE.notebook), book);
+  add('handwriting', onTable(PLACE.notebook), book);
   add('pen', onTable(PLACE.pen), book);
   spots.notebookRing = [PLACE.notebook[0] + BACK_RING[0], DESK_TOP + BACK_RING[1], PLACE.notebook[1] + BACK_RING[2]];
   placePhone({ ...subject, shade: SHADE * onDesk * (1 - phone) }, timeIn('expensexpert', position));

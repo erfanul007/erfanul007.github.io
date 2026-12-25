@@ -20,6 +20,10 @@ export function notebook(m: Mesh) {
     range(27).forEach((i) => m.line([side * 0.9, ON_PAPER, -9 + i * RULE], [side * 14, ON_PAPER, -9 + i * RULE], { gap: RULE }));
   }
   range(20).forEach((i) => m.tube([[-0.5, 0.7, -9.5 + i], [-0.3, 1.15, -9.5 + i], [0.3, 1.15, -9.5 + i], [0.5, 0.7, -9.5 + i]], 0.07, 'bright', 6));
+}
+
+/** What is written in the notebook. It is a part of its own, so that it is drawn after the ruled lines and covers them. */
+export function handwriting(m: Mesh) {
   circle(m);
   shortestPath(m);
 }

@@ -11,7 +11,7 @@ import { fact, knowledgeGraph } from './knowledge-graph';
 import { laptopBase, laptopLid } from './laptop';
 import { mainboard, memory } from './mainboard';
 import { networkCard, networkCooler, userGroup } from './network-card';
-import { notebook, pen } from './notebook';
+import { handwriting, notebook, pen } from './notebook';
 import { cord, CORD_COUNT, networkSwitch, PANEL_LABELS, panelLabel, patchPanel } from './patch';
 import { phone } from './phone';
 import { powerSupply } from './power-supply';
@@ -35,6 +35,6 @@ export const SERVER_PARTS = {
   graphicsCard, backPlate, copperPlate, coolingFins, blower, graphicsCover, knowledgeGraph, fact,
 };
 /** The way to the desk, and everything on it. */
-export const DESK_PARTS = { wall, desk, laptopBase, laptopLid, phoneShadow, phone, notebook, pen, trophy, badge };
+export const DESK_PARTS = { wall, desk, laptopBase, laptopLid, phoneShadow, phone, notebook, handwriting, pen, trophy, badge };
 
 export type PartName = keyof typeof SERVER_PARTS | keyof typeof DESK_PARTS | `${Numbered}${number}`;
