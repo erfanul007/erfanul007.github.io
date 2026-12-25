@@ -22,7 +22,7 @@ export const FACE_FLOATS = 8;
 export const LINE_FLOATS = 13;
 const UP: Vec3 = [0, 1, 0];
 const CORNER_STEPS = 4;
-const LATHE_SIDES = 56;
+export const LATHE_SIDES = 56;
 /** Two sides that turn less than this share a smooth normal. */
 const SMOOTH = 0.8;
 
@@ -240,6 +240,11 @@ export class Mesh {
         points.slice(1).forEach((q, j) => this.line(points[j], q, { gap: height, kind }));
       }),
     );
+  }
+
+  /** Dark letters in the middle of a plate or a card, around x = 0. */
+  centredText(words: string, z: number, height: number) {
+    this.text(words, [-Mesh.textWidth(words, height) / 2, 0.02, z], height, LINE.dark);
   }
 
   /** Width that `text` needs at this height. */

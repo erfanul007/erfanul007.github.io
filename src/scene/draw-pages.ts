@@ -63,9 +63,11 @@ function browser(current: number, draw: (g: Context, colors: Colors) => void) {
   return canvas;
 }
 
+const mono = (size: number) => `400 ${size}px "B612 Mono"`;
+
 function terminal(g: Context, { ink, soft, hot, up }: Colors) {
   const line = (i: number) => ANSWER.top + i * ANSWER.line;
-  const say = (words: string, x: number, i: number, color: string, size = 32) => write(g, words, x, line(i), `400 ${size}px "B612 Mono"`, color);
+  const say = (words: string, x: number, i: number, color: string, size = 32) => write(g, words, x, line(i), mono(size), color);
   say('$', 60, 0, hot, 36);
   say('send the question', 104, 0, ink, 36);
   ANSWER.systems.forEach((system, i) => {
@@ -78,9 +80,8 @@ function terminal(g: Context, { ink, soft, hot, up }: Colors) {
 }
 
 function hello(g: Context, { ink, soft, hot }: Colors) {
-  const font = (size: number) => `400 ${size}px "B612 Mono"`;
-  write(g, '$', 60, HELLO[0].y, font(HELLO[0].size), hot);
-  HELLO.forEach(({ words, x, y, size }, i) => write(g, words, x, y, font(size), i === HELLO.length - 1 ? soft : ink));
+  write(g, '$', 60, HELLO[0].y, mono(HELLO[0].size), hot);
+  HELLO.forEach(({ words, x, y, size }, i) => write(g, words, x, y, mono(size), i === HELLO.length - 1 ? soft : ink));
   const { words, x, y, size } = HELLO[HELLO.length - 1];
   g.fillStyle = hot;
   g.fillRect(x + (words.length + 0.5) * LETTER_WIDTH * size, y - size * 0.75, size * 0.5, size * 0.9);

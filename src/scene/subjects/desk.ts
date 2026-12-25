@@ -1,3 +1,4 @@
+import { CONTACT } from '../chapters/contact';
 import { EXPENSEXPERT } from '../chapters/expensexpert';
 import { PLACE, DESK_TOP } from '../parts/desk';
 import { ramp } from '../math';
@@ -12,6 +13,8 @@ import { placeTrophy } from './trophy';
 const SHADE = 0.5;
 /** The trophy is so much bigger than the badge that it stands darker behind it. */
 const BEHIND_BADGE = 0.22;
+/** The laptop at Awards and Education. Its bright page stands right behind the texts there. */
+const BEHIND_TEXT = 0.78;
 
 /** The owner's room: the wall that the cable comes through, the table and what lies on it. */
 export function placeDesk(subject: Omit<DeskSubject, 'shade'>, position: number): LaptopLight | null {
@@ -32,5 +35,7 @@ export function placeDesk(subject: Omit<DeskSubject, 'shade'>, position: number)
   placePhone({ ...subject, shade: shade * (1 - phone) }, timeIn('expensexpert', position));
   // These two wait in the dark until their stops, also on the way home.
   placeTrophy(subject, { trophy: SHADE * (1 - trophy - contact / 2) + BEHIND_BADGE * badge, badge: SHADE * (1 - badge - contact / 2) });
-  return placeLaptop({ ...subject, shade: SHADE * (phone + badge + trophy) }, position);
+  // It lights up with the click that opens the terminal. Before that the bright page would flash.
+  const wakes = ramp(timeIn('contact', position), CONTACT.clicks, CONTACT.types.from);
+  return placeLaptop({ ...subject, shade: SHADE * phone + BEHIND_TEXT * (afterPhone - wakes) }, position);
 }

@@ -194,7 +194,7 @@ A small arrow with a name tag under its right side. It scales with the text.
 | Erfanul | Hot | Erfanul, or an invitation |
 
 - A name is 34 characters at most, the length of the longest skill row with its verb. Where the text beside it has a word for the job, the name uses that word.
-- At most four white pointers and the orange one at once. In an upright window helpers have no name tag where a button needs the room.
+- At most four white pointers and the orange one at once. In an upright window helpers have no name tag where a button needs the room. The orange pointer has none at the email button when its name would cover the text or the buttons.
 - Two tags never overlap, and none leaves the window or covers a button.
 - They live in the orange light. A pointer leaves it small and orange, flies to its part with a short trail on a light spring with a slight curve, and turns to its own colour as it arrives after about half a second. Its name appears only then. Several leave one after another.
 - When the job is done the name goes first, and the pointer flies back and shrinks into the light. The light swells for a moment each time one leaves or comes home. A jump calls all of them home.

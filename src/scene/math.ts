@@ -30,7 +30,7 @@ export const unit = (v: Vec3): Vec3 => {
 export const distance = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /** A smooth curve through every point (Catmull-Rom), with this many steps between two of them. */
-export function smooth<P extends Vec2 | Vec3>(points: P[], steps: number): P[] {
+export function curveThrough<P extends Vec2 | Vec3>(points: P[], steps: number): P[] {
   const bend = (p: number, a: number, b: number, n: number, t: number) =>
     0.5 * (2 * a + (b - p) * t + (2 * p - 5 * a + 4 * b - n) * t * t + (3 * a - p - 3 * b + n) * t * t * t);
   const spans = points.slice(1).flatMap((b, i) => {

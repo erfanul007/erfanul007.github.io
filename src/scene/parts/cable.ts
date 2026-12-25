@@ -1,5 +1,5 @@
 import type { Mesh } from '../mesh';
-import { clamp, distance, mix3, ramp, smooth, TURN, type Vec3 } from '../math';
+import { clamp, curveThrough, distance, mix3, ramp, TURN, type Vec3 } from '../math';
 import { DESK_TOP, PLACE } from './desk';
 import { CABLE_PORT } from './laptop';
 
@@ -16,7 +16,7 @@ const WAY: Vec3[] = [
 ];
 export const PLUG = WAY[0];
 
-const curve = smooth(WAY, STEPS);
+const curve = curveThrough(WAY, STEPS);
 const lengths = curve.map((_, i) => curve.slice(1, i + 1).reduce((sum, p, k) => sum + distance(p, curve[k]), 0));
 
 /** Points of the cable while it is pulled in: dense near the plug, where it bends most. */

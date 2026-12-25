@@ -10,7 +10,7 @@ export const education: Chapter = {
   texts: [HOLD],
   camera: [
     { time: 0.6, target: [235, 14.5, -20], turn: 0.08, pitch: 0.15, reach: 21.5, shift: -0.1, upright: UPRIGHT },
-    { time: 1.15, target: [235, 14.5, -20], turn: 0.04, pitch: 0.16, reach: 21, shift: -0.1, upright: UPRIGHT },
+    { time: HOLD[1], target: [235, 14.5, -20], turn: 0.04, pitch: 0.16, reach: 21, shift: -0.1, upright: UPRIGHT },
   ],
-  light: [[0.48, 'trophyRim'], [1.15, 'trophyRim']],
+  light: [[0.48, 'trophyRim'], [HOLD[1], 'trophyRim']],
 };
