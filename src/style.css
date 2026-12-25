@@ -116,6 +116,8 @@ summary::-webkit-details-marker { display: none }
 .design h1 { margin: .5rem 0 .625rem }
 .design section { margin-top: 2.5rem }
 .design h2 { font-size: 1.3125rem }
+.design h3 { margin-top: 1.5rem; font-size: 1.0625rem }
+.design h3 + .rows { margin-top: .5rem; padding-top: .5rem }
 .design section > p { margin-top: .625rem; text-wrap: pretty }
 /* The way of a request, from left to right, and downwards on a phone. */
 .flow { display: flex; gap: 1.75rem; margin-top: 1.5rem }

@@ -423,6 +423,11 @@ export const stops: Stop[] = [
   },
 ];
 
+const decision = (title: string, problem: string, built: string, value: string): { title: string; rows: Row[] } => ({
+  title,
+  rows: [['Problem', problem], ['Built', built], ['Value', value]],
+});
+
 /** The page behind the "System design" button at CareerOps. */
 export const systemDesign = {
   path: careeropsDesign,
@@ -441,51 +446,76 @@ export const systemDesign = {
     {
       title: 'High-level design',
       text: [
-        'One ASP.NET Core service holds the business logic, in Clean Architecture layers. The React app uses its REST API, and agents use its MCP server. Changes from both go through the same application services and validation, so each rule is written once.',
+        'One ASP.NET Core service holds the business logic, in Clean Architecture layers. Changes from the web app and from agents go through the same application services and validation, so each rule is written once.',
+        'The app calls no AI model itself. Agents bring their own, so there are no AI keys to protect and no model costs.',
       ],
       flow: [
         [['Web app', 'React, REST API'], ['AI agents', 'OAuth 2.1, MCP']],
-        [['Backend', '.NET 10, shared services']],
-        [['Data access', 'Filtered by user']],
+        [['Reverse proxy', 'nginx, one entry point']],
+        [['Backend', '.NET 10, data filtered by user']],
         [['PostgreSQL', 'Jobs, resumes, user profile']],
       ],
     },
     {
       title: 'User profile',
       text: [
-        "I think of the app as an interface and the user's profile as its implementation. What agents know about a user was first kept in four places, which drifted apart. Now it's all in the database, and every agent reads the same profile.",
+        "I think of the app as an interface and the user's profile as its implementation. The guides that tell an agent how to search, score and write are the same for everyone. The profile holds one user's facts, preferences, writing rules and scoring criteria, and every agent reads the same one.",
+        'It has to keep up with the user. Facts change often, so an agent can update them at once. A preference is the user\'s call, so it needs their yes. The app shows an agent's change as a diff, and the last change can be undone.',
       ],
-      rows: [
-        ['Same for all', 'Guides that tell an agent how to search, score and write. They hold no personal data.'],
-        ['Per user', 'Facts, preferences, writing rules and scoring criteria. Facts and preferences carry a source and a date.'],
-        ['Over time', "Agents add facts they find, and the app marks them for review. Preferences and scoring criteria change only with the user's yes. Jobs scored on older criteria are marked."],
+      flow: [
+        [['Agent', 'Learns something new']],
+        [['Fact', 'Saved, marked for review'], ['Preference', "Waits for the user's yes"]],
+        [['User', 'Accepts or rejects']],
+        [['Profile', 'Used in the next search']],
       ],
     },
     {
       title: 'Key decisions',
-      rows: [
-        ['No AI in the app', "Agents bring their own model, so the app has no AI keys to protect and no model costs. An agent rates a job, and the backend calculates the score from the user's criteria."],
-        ['Three MCP tools', 'One tool per task came to 51 tools, and an agent needed 17 to 19 calls for three test tasks. Three tools over one GraphQL schema needed 13.'],
-        ['Access control', "Users approve an agent in the browser and can disconnect it at any time. Every request runs as that user. Integration tests act as a second user and try to read and change the first user's records."],
-        ['Human approval', "Jobs found by agents land in a review queue, where the user keeps or drops them. Agents can archive a job but can't delete it."],
+      decisions: [
+        decision(
+          'Three tools for agents',
+          'One MCP tool per task came to 51 tools. An agent needed 17 to 19 calls for three test tasks.',
+          'Three tools over one GraphQL schema. One explains, one reads and one makes changes.',
+          'The same tasks took 13 calls.',
+        ),
+        decision(
+          'Scoring in the backend',
+          'Saving 12 scored jobs took about 60 calls, and an agent once added up a score wrong.',
+          "The agent rates each job, and the backend calculates the score from the user's criteria. A whole batch is saved in one call.",
+          'Every job is scored by the same rules, whichever agent found it.',
+        ),
+        decision(
+          'Sign-in for agents',
+          "People had to copy a token into their agent, and ChatGPT and the Gemini app can't use one.",
+          "OAuth 2.1. Every request runs as the user who approved the agent. Integration tests act as a second user and try to reach the first user's data.",
+          'Nothing to copy, and an agent can be disconnected at any time.',
+        ),
+        decision(
+          'Rate limits',
+          'Keeping or dropping one job makes six API requests, so a strict limit would stop a person who works fast. An agent stuck in a loop has to be stopped.',
+          'The reverse proxy refuses floods before they reach the app. Behind it, the browser and each agent have their own limit.',
+          'A stuck agent only pauses itself, and the user keeps working.',
+        ),
+        decision(
+          'Repeated changes',
+          'In live tests, one agent sent some changes twice within seconds.',
+          'An exact copy from that agent gets the first result back and is not saved again.',
+          'No duplicate jobs, notes or follow-ups to clean up.',
+        ),
       ],
     },
     {
       title: 'Trade-offs',
       rows: [
-        ['Open queries', 'Agents write their own read queries. That saves calls but lets them ask for too much, so queries have cost and size limits.'],
         ['Own OAuth server', 'A hosted one would have given people a second login. Mine means more security code to maintain, so I kept it to a single sign-in flow.'],
         ['Small scope', "The app is invite-only. Email integration, a message broker and Kubernetes are left out, because they'd add work without helping anyone's job search."],
       ],
     },
     {
       title: 'Result',
-      text: [
-        "CareerOps is live, and I use it for my own job search. I've tested it with ChatGPT, Claude, Gemini, Claude Code, Codex and OpenCode.",
-        'Changes start from a short spec, and I log lasting decisions together with the options I rejected.',
-      ],
+      text: ["CareerOps is live, and I use it for my own job search. I've tested it with ChatGPT, Claude, Gemini, Claude Code, Codex and OpenCode."],
     },
-  ] as { title: string; text?: string[]; rows?: Row[]; flow?: [name: string, note: string][][] }[],
+  ] as { title: string; text?: string[]; rows?: Row[]; decisions?: { title: string; rows: Row[] }[]; flow?: [name: string, note: string][][] }[],
   links: [{ text: 'Open CareerOps', href: careerops }, { text: 'Back to the portfolio', href: '/#careerops' }],
 };
 

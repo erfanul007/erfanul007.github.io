@@ -257,7 +257,7 @@ Email, GitHub, LinkedIn and the resume file are the ones of the current site. Ea
 
 ## Detail pages
 
-A page exists only if it can show a problem, the options, the decision and the result. Otherwise the stop keeps its windows and the link is left out. Each page is at most 700 words with one diagram, and its text is written with the owner in S6.
+A page exists only if it can show a problem, the options, the decision and the result. Otherwise the stop keeps its windows and the link is left out. Each page is at most 700 words with up to two diagrams, and its text is written with the owner in S6.
 
 | Address | The decision it explains |
 |---|---|

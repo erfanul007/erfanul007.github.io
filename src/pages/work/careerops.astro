@@ -10,11 +10,12 @@ const { path, label, title, description, lead, sections, links } = systemDesign;
     <p class="label">{label}</p>
     <h1>{title}</h1>
     <p class="lead">{lead}</p>
-    {sections.map(({ title, text = [], rows, flow }) => (
+    {sections.map(({ title, text = [], rows, decisions = [], flow }) => (
       <section>
         <h2>{title}</h2>
         {text.map((paragraph) => <p>{paragraph}</p>)}
         {rows && <Rows rows={rows} />}
+        {decisions.map((decision) => <><h3>{decision.title}</h3><Rows rows={decision.rows} /></>)}
         {flow && <ol class="flow">{flow.map((step) => <li>{step.map(([name, note]) => <p><b>{name}</b> <span>{note}</span></p>)}</li>)}</ol>}
       </section>
     ))}
