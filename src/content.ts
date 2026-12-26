@@ -175,7 +175,7 @@ export const stops: Stop[] = [
     lead: "Self-hosted on the client's own GPU cluster.",
     rows: proof(
       'Answers were slow, mainly because the model kept rereading the same text.',
-      'Led six engineers across the assistant and a tax platform. Added sticky-session routing, so each task stays on one model instance and reuses its cache.',
+      'Led a team of six across the assistant and a tax platform. Added sticky-session routing, so each task stays on one model instance and reuses its cache.',
       'Response time went from 10 minutes to under 2.',
       tools.assistant,
     ),
