@@ -1,5 +1,6 @@
 import type { Renderer } from './renderer';
 
+/** Frames that are judged together, and the share of long ones that makes them slow. */
 const WINDOW = 90;
 const SHARE = 1 / 3;
 /** Seconds. A phone in battery saving draws 30 frames a second on purpose, so the offer starts above that. */
@@ -13,6 +14,7 @@ export class SlowDevice {
   private frames = 0;
   private long = 0;
   private veryLong = 0;
+  private told = false;
 
   constructor(
     private readonly renderer: Renderer,
@@ -35,6 +37,9 @@ export class SlowDevice {
     this.step++;
     if (this.step < PIXEL_RATIOS.length) this.onLighter();
     else if (!this.renderer.coarse) this.renderer.coarse = true;
-    else if (verySlow) this.onStillSlow();
+    else if (verySlow && !this.told) {
+      this.told = true;
+      this.onStillSlow();
+    }
   }
 }

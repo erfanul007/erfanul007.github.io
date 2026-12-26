@@ -3,7 +3,7 @@ import { checkedAt } from './chapters/check';
 import { CLOSING } from './chapters/closing';
 import { EXPERIENCE } from './chapters/experience';
 import { doneInSeries } from './chapters/series';
-import { bump, clamp, ease, ramp, range, type Vec3 } from './math';
+import { bump, clamp, ease, offset, ramp, range, type Vec3 } from './math';
 import { PLUG } from './parts/cable';
 import { FAN_AXIS } from './parts/fan';
 import { BOARD_LIGHT, memorySlot, SOCKET } from './parts/mainboard';
@@ -107,7 +107,7 @@ type State = ReturnType<typeof stateAt>;
 
 /** The scroll position turned into how open, lifted or faded each thing is, 0 to 1. */
 function stateAt(position: number) {
-  const opening = timeIn('experience', position);
+  const experience = timeIn('experience', position);
   const dental = timeIn('dental', position);
   const bid = timeIn('bid', position);
   const assistant = timeIn('assistant', position);
@@ -123,10 +123,10 @@ function stateAt(position: number) {
     assistant,
     invoices,
     skills,
-    pulled: ramp(opening, ...pull) * (1 - ramp(closing, ...CLOSING.push)),
-    lid: ramp(opening, ...lid) * (1 - ramp(closing, ...CLOSING.lid)),
-    apart: bump(opening, ...apart, ...together),
-    screw: (i: number) => ease(doneInSeries(i, opening, unscrew)) * (1 - ease(doneInSeries(i, closing, CLOSING.tighten))),
+    pulled: ramp(experience, ...pull) * (1 - ramp(closing, ...CLOSING.push)),
+    lid: ramp(experience, ...lid) * (1 - ramp(closing, ...CLOSING.lid)),
+    apart: bump(experience, ...apart, ...together),
+    screw: (i: number) => ease(doneInSeries(i, experience, unscrew)) * (1 - ease(doneInSeries(i, closing, CLOSING.tighten))),
     /** A part fades back while another one is the subject. */
     dims: {
       networkCard: behind(processor, graphicsCard),
@@ -150,9 +150,7 @@ function placeRack(add: Add, spots: Spots, { pulled, skills, shade }: State) {
   const dim = ramp(pulled, 0.45, 1);
   for (const part of ['rackFrame', 'screenUnit', 'bladeEnclosure', 'rackRails'] as const) add(part, [0, 0, z], { dim, shade });
   placeNetwork({ add, spots }, { dim, shade }, z, skills);
-  Object.assign(spots, {
-    port: [PLUG[0], PLUG[1], PLUG[2] + z],
-  } satisfies Spots);
+  spots.port = offset(PLUG, [0, 0, z]);
   return { z, dim };
 }
 
@@ -188,9 +186,10 @@ function placeCase(add: Add, spots: Spots, { pulled, apart, lid, invoices, dims:
 
 /** The mainboard and what stays on it. Returns the top of the socket, where the processor sits. */
 function placeBoard(add: Add, spots: Spots, { apart, bid, boardShade: shade, dims: { board, others } }: State, seconds: number): Vec3 {
-  const [x, y, z] = [BOARD_AT[0], BOARD_AT[1] - 1.5 * apart, BOARD_AT[2]];
+  const at = offset(BOARD_AT, [0, -1.5 * apart, 0]);
+  const [x, y, z] = at;
   const socket: Vec3 = [x + SOCKET[0], y + 0.52, z + SOCKET[1]];
-  add('mainboard', [x, y, z], { dim: board, shade, checked: checkedAt(bid, BID.clicks) });
+  add('mainboard', at, { dim: board, shade, checked: checkedAt(bid, BID.clicks) });
   range(8).forEach((i) => {
     const lift = (6 + (i % 4) * 1.1) * inTurn(apart, i / 10);
     add('memory', [x + memorySlot(i), y + 0.5 + lift, socket[2]], { dim: board, shade }, `memory${i}`);
@@ -201,6 +200,6 @@ function placeBoard(add: Add, spots: Spots, { apart, bid, boardShade: shade, dim
     add('fanBlades', [at[0], at[1] + FAN_AXIS, at[2]], { dim: others, spin: ['z', seconds * 4 + i] }, `fanBlades${i}`);
   });
   range(2).forEach((i) => add('powerSupply', [-16.8, 0.5 + i * 3.95 + i * 3.4 * apart, -23.2 - 9 * apart], { dim: others }, `powerSupply${i}`));
-  spots.boardLight = [x + BOARD_LIGHT[0], y + BOARD_LIGHT[1], z + BOARD_LIGHT[2]];
+  spots.boardLight = offset(at, BOARD_LIGHT);
   return socket;
 }

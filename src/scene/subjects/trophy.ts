@@ -1,11 +1,10 @@
-import type { Vec3 } from '../math';
+import { offset, type Vec3 } from '../math';
 import { BADGE_CLIP } from '../parts/badge';
 import { DESK_TOP, PLACE } from '../parts/desk';
 import { HANDLE_TOP, RIM_FRONT } from '../parts/trophy';
-import type { DeskSubject } from '../stage';
+import type { DeskSubject, Spots } from '../stage';
 
 const [X, Z] = PLACE.trophy;
-const offset = (start: Vec3, [x, y, z]: Vec3): Vec3 => [start[0] + x, start[1] + y, start[2] + z];
 
 /** The university trophy with the hackathon badge on its handle. */
 export function placeTrophy({ add, spots }: Pick<DeskSubject, 'add' | 'spots'>, shade: number) {
@@ -17,5 +16,5 @@ export function placeTrophy({ add, spots }: Pick<DeskSubject, 'add' | 'spots'>, 
     badgeClip: offset(hangs, BADGE_CLIP),
     trophyRim: offset(foot, RIM_FRONT),
     belowBadge: [X - 17.5, DESK_TOP + 0.4, Z + 7],
-  });
+  } satisfies Spots);
 }

@@ -6,7 +6,9 @@ import type { Spark } from './renderer';
 import { spotIn, type Spots } from './stage';
 import { lightPath } from './timeline';
 
+/** Points of light, with the head. */
 const TAIL = 16;
+/** From this reach of the camera on, the light has its full size. */
 const FULL_SIZE_REACH = 43;
 
 /** The orange light and its tail, on their way from part to part. It swells by `pulse` when a pointer leaves it or comes home. */

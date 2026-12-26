@@ -6,7 +6,6 @@ import type { Story } from './scene/story';
 /** Milliseconds. A quick reload would only flash the terminal, so it stays long enough to be read. */
 const TERMINAL_SHOWS = 1000;
 const TERMINAL_STAYS = 6000;
-const started = performance.now();
 const root = document.documentElement;
 const button = document.querySelector<HTMLButtonElement>('#mode')!;
 const offer = document.querySelector<HTMLElement>('#offer')!;
@@ -15,12 +14,14 @@ const linked = location.hash.slice(1);
 
 let story: Story | null = null;
 let skipped = still;
+/** When the visitor could first see the terminal. */
+let started = 0;
 const wanted = () => root.classList.contains('story');
 
-function remember(key: string, on: boolean) {
+function rememberPlain(on: boolean) {
   try {
-    if (on) sessionStorage.setItem(key, '1');
-    else sessionStorage.removeItem(key);
+    if (on) sessionStorage.setItem('plain', '1');
+    else sessionStorage.removeItem('plain');
   } catch {
     // Without storage the choice lasts until the page is closed.
   }
@@ -51,35 +52,38 @@ function giveUp() {
   button.hidden = true;
 }
 
+/** Shows the story at once if it can be drawn by now. Otherwise the loading hurries. */
 function skip() {
   skipped = true;
   if (root.classList.contains('running')) story!.finishOpening();
+  else if (story && wanted()) showStory(linked || undefined);
 }
 
 /** The terminal goes away in any case, to the story if it can be drawn by now. */
 function endTerminal() {
   if (!wanted() || root.classList.contains('running')) return;
+  // Nothing loads in a tab that nobody looks at, so its time starts again when it is seen.
+  if (document.hidden) return document.addEventListener('visibilitychange', () => setTimeout(endTerminal, TERMINAL_STAYS), { once: true });
   skip();
-  if (story) showStory();
-  else showPlain();
+  if (!root.classList.contains('running')) showPlain();
 }
 
 async function load() {
   const { Story } = await import('./scene/story');
-  const loading = new Story({
+  const opened = new Story({
     invitation: words.invitation,
     still,
     onTooSlow: () => (offer.hidden = false),
     onLost: giveUp,
   });
   const hurry = () => skipped;
-  await loading.prepare(hurry);
-  story = loading;
+  await opened.loading.prepare(hurry);
+  story = opened;
   button.hidden = false;
   // After a skip the first picture is enough, and the parts follow while it stands.
   const early = skipped && wanted();
   if (early && !still) showStory(linked || undefined);
-  await loading.build(hurry);
+  await opened.loading.build(hurry);
   if (!skipped) await new Promise((done) => setTimeout(done, started + TERMINAL_SHOWS - performance.now()));
   if (wanted() && !root.classList.contains('running')) showStory(linked || undefined);
   if (still) Object.assign(window, { story });
@@ -87,13 +91,16 @@ async function load() {
 
 button.addEventListener('click', () => {
   const toPlain = wanted();
-  remember('plain', toPlain);
+  rememberPlain(toPlain);
   if (toPlain) showPlain();
   else showStory(stopInView());
 });
 offer.addEventListener('click', ({ target }) => {
-  if (!(target as Element).closest('button')) return;
-  remember('plain', true);
+  const pressed = (target as Element).closest('button');
+  if (!pressed) return;
+  offer.hidden = true;
+  if (pressed.matches('.close')) return;
+  rememberPlain(true);
   showPlain();
 });
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({ matches }) => matches && wanted() && showPlain());
@@ -102,9 +109,13 @@ for (const type of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventLis
 if (wanted()) {
   button.textContent = words.plain;
   button.hidden = false;
-  if (!still) setTimeout(endTerminal, TERMINAL_STAYS);
 }
-requestAnimationFrame(() => setTimeout(() => load().catch((error) => {
-  console.error(error);
-  giveUp();
-})));
+// The first frame waits until the tab is seen, so a link opened in the background still gets its terminal.
+requestAnimationFrame(() => {
+  started = performance.now();
+  if (wanted() && !still) setTimeout(endTerminal, TERMINAL_STAYS);
+  setTimeout(() => load().catch((error) => {
+    console.error(error);
+    giveUp();
+  }));
+});

@@ -19,6 +19,7 @@ export const ALL_WRITTEN: Written = [1, 1, 1];
 /** Where something is on a page, as shares of its width and height. */
 const onLaptop = (x: number, y: number): At => [x / PAGE.width, y / PAGE.height];
 const onPicture = (x: number, y: number) => onLaptop(x, HEADER + y);
+/** Read off the pictures careerops.webp and expensexpert.webp. New pictures need new places. */
 export const ON_PAGE = {
   erfanulTab: onLaptop(TABS[0].left + 160, 34),
   careeropsTab: onLaptop(TABS[1].left + 150, 34),

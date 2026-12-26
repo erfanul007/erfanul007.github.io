@@ -6,11 +6,13 @@ import { bump, clamp, ease, mix, type Vec2 } from './math';
 import type { SpotName } from './stage';
 import { restIn, landing, stopTimes } from './timeline';
 
+/** Screens. */
 const FADE = { in: 0.25, out: 0.22 };
 /** Screens the part needs to make room for a text, and to grow back. */
 const STEP_BACK = 0.6;
 /** Screens before a text comes and after it is gone, in which the buttons give up or take over its place. */
 const MAKES_ROOM = 0.3;
+/** Pixels a text moves while it fades. */
 const DRIFT = 18;
 
 type TextBlock = { element: HTMLElement; time: Span; first: boolean; width: number; height: number; box: Box; onRight: boolean };
@@ -76,10 +78,10 @@ export class Texts {
     return { amount: Math.min(1, total), width: average('width'), height: average('height'), onRight: this.texts.some(({ onRight }, i) => onRight && weights[i] > 0) };
   }
 
-  /** Shows the texts of this moment. */
-  show(position: number, opening: number, layout: Layout) {
+  /** Shows the texts of this moment. `openingText` is how far the opening has brought in the first one, 0 to 1. */
+  show(position: number, openingText: number, layout: Layout) {
     for (const { element, time: [from, to], first } of this.texts) {
-      const amount = first ? opening * bump(position, -2, -1, to, to + FADE.out) : bump(position, from - FADE.in, from, to, to + FADE.out);
+      const amount = first ? openingText * bump(position, -2, -1, to, to + FADE.out) : bump(position, from - FADE.in, from, to, to + FADE.out);
       const drift = (1 - amount) * (position < (from + to) / 2 ? DRIFT : -DRIFT);
       element.style.opacity = amount.toFixed(3);
       element.style.transform = `translateY(${layout.kind === 'upright' ? `${drift}px` : `calc(-50% + ${drift}px)`})`;

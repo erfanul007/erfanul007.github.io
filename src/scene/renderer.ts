@@ -71,7 +71,7 @@ export type Shown = { from: PageName; to: PageName; turned: number };
 export type View = { matrix: Matrix; eye: Vec3; zoom: number };
 /** Which part of the two room pictures is seen, and where in the window one ends and the other begins. */
 export type RoomView = { server: Rect; home: Rect; focus: number; seam: number };
-/** Left, top, width and height, as shares. */
+/** Left, bottom, width and height, as shares. */
 export type Rect = [number, number, number, number];
 type ScreenPose = { away: number; dock: Dock; tilt: Vec3; at: Vec3; dim: number };
 export type Spark = { at: Vec3; size: number; dim: number };
@@ -90,8 +90,8 @@ type Picture = {
 };
 
 const LAMP_POWER = 2.3;
-/** Texture units of the pages on a display. The rooms take 1 to 4. */
-const [FROM_UNIT, TO_UNIT] = [5, 6];
+/** Where the shaders find each texture. A display shows the page `from`, and turns to the page `to`. */
+const UNITS = { dots: 0, server: { soft: 1, clear: 2 }, home: { soft: 3, clear: 4 }, from: 5, to: 6 };
 /** `FINEST_GAP` for a slow device. */
 const COARSE_GAP = 5;
 
@@ -104,22 +104,23 @@ export class Renderer {
   private programs!: Record<keyof typeof SHADERS, Program>;
   /** One point at the origin. */
   private readonly spark: WebGLVertexArrayObject;
-  private readonly glass: WebGLVertexArrayObject;
+  private readonly screenCorners: WebGLVertexArrayObject;
   private readonly dotTexture: WebGLTexture;
   private readonly pages = new Map<PageName, Page>();
   /** Stands in for a page that did not load. */
   private readonly emptyPage: Page;
   private pixelRatio = 1;
-  private size: Vec2 = [1, 1];
+  /** In CSS pixels. */
+  private windowSize: Vec2 = [1, 1];
 
   constructor(
     private readonly gl: WebGL2RenderingContext,
     private readonly colors: PageColors,
   ) {
     this.spark = this.vertexArray(this.buffer([0, 0, 0, -1]), [4]);
-    this.glass = this.vertexArray(this.buffer(SCREEN_SEAT.corners), [4]);
-    this.dotTexture = this.texture(gl.TEXTURE0);
-    this.emptyPage = { texture: this.texture(gl.TEXTURE0 + FROM_UNIT), color: [0, 0, 0] };
+    this.screenCorners = this.vertexArray(this.buffer(SCREEN_SEAT.corners), [4]);
+    this.dotTexture = this.texture(UNITS.dots);
+    this.emptyPage = { texture: this.texture(UNITS.from), color: [0, 0, 0] };
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -150,7 +151,7 @@ export class Renderer {
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     this.pixelRatio = pixelRatio;
-    this.size = [width, height];
+    this.windowSize = [width, height];
   }
 
   upload(mesh: Pick<Mesh, 'faces' | 'lines' | 'lights'>): Model {
@@ -174,6 +175,10 @@ export class Renderer {
     return model;
   }
 
+  get lost() {
+    return this.gl.isContextLost();
+  }
+
   free(model: Model) {
     [model.faces, model.lines, model.lights].forEach((array) => array && this.gl.deleteVertexArray(array));
     model.buffers.forEach((buffer) => this.gl.deleteBuffer(buffer));
@@ -181,9 +186,8 @@ export class Renderer {
 
   setRoom(room: 'server' | 'home', { soft, clear }: RoomPicture) {
     const { gl } = this;
-    const [softUnit, clearUnit] = room === 'server' ? [gl.TEXTURE1, gl.TEXTURE2] : [gl.TEXTURE3, gl.TEXTURE4];
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    ([[softUnit, soft], [clearUnit, clear]] as const).forEach(([unit, image]) => {
+    ([[UNITS[room].soft, soft], [UNITS[room].clear, clear]] as const).forEach(([unit, image]) => {
       this.texture(unit);
       // Beside the picture the room goes on in its mirror image, as the next row of racks.
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
@@ -195,7 +199,7 @@ export class Renderer {
   /** Stores a page for the displays, in every size, so its small print does not shimmer. */
   setPage(name: PageName, page: HTMLCanvasElement) {
     const { gl } = this;
-    const texture = this.texture(gl.TEXTURE0 + FROM_UNIT);
+    const texture = this.texture(UNITS.from);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -206,7 +210,7 @@ export class Renderer {
 
   setDots(dots: Uint8Array) {
     const { gl } = this;
-    gl.activeTexture(gl.TEXTURE0);
+    gl.activeTexture(gl.TEXTURE0 + UNITS.dots);
     gl.bindTexture(gl.TEXTURE_2D, this.dotTexture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, DOTS.width, DOTS.height, 0, gl.RG, gl.UNSIGNED_BYTE, dots);
   }
@@ -267,8 +271,8 @@ export class Renderer {
     const { away, dock, tilt, at, dim } = screen;
     const { glass, unlit, ink } = this.colors;
     const program = this.use(picture, 'screen');
-    program.set({ dots: 0, away, dock: [dock.x, dock.y, dock.halfWidth, dock.halfHeight], tilt, dim, glass, unlit, lit: ink, page: this.size, seatZ: SCREEN_SEAT.z, place: placement({ at }) });
-    gl.bindVertexArray(this.glass);
+    program.set({ dots: UNITS.dots, away, dock: [dock.x, dock.y, dock.halfWidth, dock.halfHeight], tilt, dim, glass, unlit, lit: ink, windowSize: this.windowSize, seatZ: SCREEN_SEAT.z, place: placement({ at }) });
+    gl.bindVertexArray(this.screenCorners);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
@@ -300,11 +304,11 @@ export class Renderer {
   private drawDisplays(picture: Picture) {
     const { gl } = this;
     const program = this.use(picture, 'display');
-    program.set({ from: FROM_UNIT, to: TO_UNIT, ground: this.colors.ground });
+    program.set({ from: UNITS.from, to: UNITS.to, ground: this.colors.ground });
     gl.bindVertexArray(null);
     for (const { at, spin, from, to, ...values } of picture.displays) {
-      [from, to].forEach((name, i) => {
-        gl.activeTexture(gl.TEXTURE0 + FROM_UNIT + i);
+      ([[UNITS.from, from], [UNITS.to, to]] as const).forEach(([unit, name]) => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
         gl.bindTexture(gl.TEXTURE_2D, this.pageOf(name).texture);
       });
       program.set({ ...values, place: placement({ at, spin }) });
@@ -381,10 +385,10 @@ export class Renderer {
       hot: this.colors.hot,
       canvas: [gl.canvas.width, gl.canvas.height],
       seconds,
-      serverSoft: 1,
-      serverClear: 2,
-      homeSoft: 3,
-      homeClear: 4,
+      serverSoft: UNITS.server.soft,
+      serverClear: UNITS.server.clear,
+      homeSoft: UNITS.home.soft,
+      homeClear: UNITS.home.clear,
       serverView: room.server,
       homeView: room.home,
       seam: room.seam,
@@ -422,7 +426,7 @@ export class Renderer {
   private texture(unit: number) {
     const { gl } = this;
     const texture = gl.createTexture()!;
-    gl.activeTexture(unit);
+    gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);

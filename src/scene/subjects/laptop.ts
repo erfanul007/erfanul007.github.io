@@ -4,12 +4,12 @@ import { CONTACT } from '../chapters/contact';
 import { PROJECTS } from '../chapters/projects';
 import { REONSIGHT } from '../chapters/reonsight';
 import { WAY_HOME } from '../chapters/way-home';
-import { ramp, range, type Vec3 } from '../math';
+import { offset, ramp, range } from '../math';
 import { ALL_WRITTEN, HELLO, ON_PAGE, TERMINAL_LINES, typedHello, writtenAfter, type Written } from '../pages';
 import { DESK_TOP, PLACE } from '../parts/desk';
 import { GLASS, HINGE } from '../parts/laptop';
 import type { LaptopLight, Shown } from '../renderer';
-import type { DeskSubject } from '../stage';
+import type { DeskSubject, Spots } from '../stage';
 import { timeIn } from '../timeline';
 import { onGlass } from './on-glass';
 
@@ -21,7 +21,7 @@ const [X, Z] = PLACE.laptop;
 /** The laptop stands still on the table. Only its lid opens, and the pages in its browser change. Returns the light of its display. */
 export function placeLaptop({ add, spots, displays, shade }: DeskSubject, position: number): LaptopLight | null {
   const lid = OPEN * ramp(timeIn('wayHome', position), ...WAY_HOME.lid);
-  const hinge: Vec3 = [X + HINGE[0], DESK_TOP + HINGE[1], Z + HINGE[2]];
+  const hinge = offset([X, DESK_TOP, Z], HINGE);
   const spin: ['x', number] = ['x', -lid];
   add('laptopBase', [X, DESK_TOP, Z], { shade });
   add('laptopLid', hinge, { shade, spin });
@@ -35,7 +35,7 @@ export function placeLaptop({ add, spots, displays, shade }: DeskSubject, positi
     savedJobs: on(ON_PAGE.savedJobs),
     laptopDeck: [X + 2, DESK_TOP + 1.1, Z + 7],
     laptopFront: [X - 13, DESK_TOP + 1.1, Z + 10],
-  });
+  } satisfies Spots);
 
   const lit = ramp(timeIn('wayHome', position), ...WAY_HOME.wakes);
   if (lit === 0) return null;

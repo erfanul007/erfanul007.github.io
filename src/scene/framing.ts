@@ -19,15 +19,29 @@ export type Reading = {
 const APPROACH = 1.22;
 /** The rack while it still stands in its row, seen from the side. */
 const IN_ROW = { target: [0, 7.5, -1], turn: -1.4, pitch: 0.02, reach: 72, halfWidth: 40, lift: 0.21 } as const;
+/** The part never gets smaller than this share of its full size beside a text. */
 const LEAST_SIZE = 0.5;
+/** What the part keeps free around it, in pixels at a text scale of 1. */
+const FREE = {
+  /** Between a text and the part next to it. */
+  text: 32,
+  /** At the far side of the window. */
+  side: { wide: 56, lying: 40 },
+  /** The header, and above an upright part the dot screen too. */
+  top: { small: 76, upright: 110 },
+  /** The map button below the text, and the gap between text and part. */
+  belowUpright: 74,
+  /** Both sides of an upright window together. */
+  sides: 28,
+};
 
 type Frame = { shot: Shot; room: Rect; hiddenLeft: number };
 
 /** Where the camera stands, so that the part fills the space the text leaves free. */
-export function frame(position: number, layout: Layout, reading: Reading, startHeight: number, opening: Opening): Frame {
+export function frame(position: number, layout: Layout, reading: Reading, startBottom: number, opening: Opening): Frame {
   const { uprightReach, ...path } = shotAt(position);
   const room = roomRect(path, layout, opening);
-  const shot = layout.kind === 'upright' ? above(path, uprightReach, position, layout, reading, startHeight) : beside(path, layout, reading);
+  const shot = layout.kind === 'upright' ? above(path, uprightReach, position, layout, reading, startBottom) : beside(path, layout, reading);
 
   const inRow = 1 - opening.turned;
   if (inRow <= 0) return { shot, room, hiddenLeft: 0 };
@@ -54,8 +68,8 @@ function beside(path: Shot, { kind, width, height, textScale, margin }: Layout, 
   const lying = kind === 'lying';
   const side = onRight ? -1 : 1;
   const roomy = lying ? 1.25 : Math.max(1, (1.55 * height) / width);
-  const left = margin + textWidth + 32 * textScale;
-  const right = width - margin - (lying ? 40 : 56) * textScale;
+  const left = margin + textWidth + FREE.text * textScale;
+  const right = width - margin - (lying ? FREE.side.lying : FREE.side.wide) * textScale;
   const size = clamp(((right - left) / (height * 0.97)) * roomy, LEAST_SIZE, 0.82);
   return {
     ...path,
@@ -66,13 +80,13 @@ function beside(path: Shot, { kind, width, height, textScale, margin }: Layout, 
 }
 
 /** Upright window: the part stands above the text, and at the start below it. */
-function above(path: Shot, uprightReach: number, position: number, { width, height, textScale, small }: Layout, reading: Reading, startHeight: number): Shot {
+function above(path: Shot, uprightReach: number, position: number, { width, height, textScale, small }: Layout, reading: Reading, startBottom: number): Shot {
   const reach = path.reach * uprightReach;
-  const underStart = 1 - 2 * ((startHeight + 16) / height + 18 / reach);
+  const underStart = 1 - 2 * ((startBottom + 16) / height + 18 / reach);
   const lift = mix(Math.min(path.lift, underStart), path.lift, ramp(position, 0.5, 1.5));
-  const top = (small ? 76 : 110) * textScale;
-  const bottom = height - 74 * textScale - reading.height;
-  const size = clamp(Math.min((bottom - top) / (height * 0.38), ((width - 28 * textScale) * uprightReach) / (height * 0.97)), LEAST_SIZE, 1);
+  const top = (small ? FREE.top.small : FREE.top.upright) * textScale;
+  const bottom = height - FREE.belowUpright * textScale - reading.height;
+  const size = clamp(Math.min((bottom - top) / (height * 0.38), ((width - FREE.sides * textScale) * uprightReach) / (height * 0.97)), LEAST_SIZE, 1);
   return {
     ...path,
     reach: reach / mix(1, size, reading.amount),

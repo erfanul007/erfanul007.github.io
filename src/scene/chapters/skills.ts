@@ -3,7 +3,7 @@ import { cordsOf } from '../parts/patch';
 import type { Chapter, Pointer } from './chapter';
 import { doneInSeries, type Series } from './series';
 
-/** The rows of the Skills list as the helper reads them out. */
+/** The rows of the Skills list as the helper reads them out. A copy, so the scene does not load every text of the site. A test compares them. */
 export const SKILL_ROWS = ['C#, .NET', 'Python, FastAPI', 'React, TypeScript', 'RabbitMQ, Temporal', 'LLMs, GraphRAG', 'PostgreSQL, SQL Server', 'Azure, AWS'];
 
 /** One row after the other. */

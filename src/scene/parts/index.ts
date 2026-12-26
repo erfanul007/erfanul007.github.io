@@ -25,6 +25,7 @@ import { wall } from './wall';
 type Draw = (m: Mesh) => void;
 /** Parts that differ only by a number, named `name0`, `name1` and so on. */
 type Numbered = 'cord' | 'panelLabel' | 'customer';
+// Typed as empty, so a part that is spelled wrong is still an error. `PartName` adds the numbered names.
 const numbered = (name: Numbered, count: number, draw: (i: number) => Draw) => Object.fromEntries(range(count).map((i) => [`${name}${i}`, draw(i)])) as Record<never, Draw>;
 
 /** Every part of the rack, in the order they are built. */

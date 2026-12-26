@@ -105,7 +105,7 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
         ))}
       </ol>
     </nav>
-    <p id="offer" hidden>{story.slow} <button type="button">{story.slowLink}</button></p>
+    <p id="offer" hidden>{story.slow} <button type="button">{story.slowLink}</button> <button type="button" class="close">{story.close}</button></p>
   </div></div>
   <dialog id="window" class="dialog">
     <canvas aria-hidden="true"></canvas>

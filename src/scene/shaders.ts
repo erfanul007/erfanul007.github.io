@@ -207,7 +207,7 @@ const screen: Source = {
 layout(location=0) in vec4 corner;
 uniform vec4 dock; // middle and half size on the page, in CSS pixels
 uniform vec3 tilt;
-uniform vec2 page;
+uniform vec2 windowSize;
 uniform float away, seatZ;
 out vec2 at;
 void main() {
@@ -220,7 +220,7 @@ void main() {
   p = vec3(p.x * c.y, p.y, -p.x * s.y);
   p.yz = vec2(p.y * c.x - p.z * s.x, p.y * s.x + p.z * c.x);
   float depth = 1. - p.z / 620., w = mix(seat.w, depth, away);
-  vec2 hung = vec2(dock.x + p.x / depth, -dock.y + p.y / depth) / page * 2. + vec2(-1, 1);
+  vec2 hung = vec2(dock.x + p.x / depth, -dock.y + p.y / depth) / windowSize * 2. + vec2(-1, 1);
   gl_Position = vec4(mix(seat.xyz / seat.w, vec3(hung, -.999), away) * w, w);
 }`,
   fragment: `${HEAD}${ROOM}

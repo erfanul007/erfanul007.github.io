@@ -1,7 +1,7 @@
 import { HELPERS } from '../chapters/chapter';
 import { checkedAt } from '../chapters/check';
 import { driveOut, invoiceAt, INVOICES, invoicesThere } from '../chapters/invoices';
-import { bump, clamp, ease, mix3, type Vec3 } from '../math';
+import { bump, clamp, ease, mix3, offset, type Vec3 } from '../math';
 import { DRIVE_LIGHT, DRIVE_TOP } from '../parts/drive';
 import type { Spots, Style, Subject } from '../stage';
 
@@ -21,12 +21,12 @@ export function placeCustomerDrives({ add, spots }: Pick<Subject, 'add' | 'spots
     const out = driveOut(customer, time);
     const at: Vec3 = [x, y, z + PULLED * out];
     add('drive', at, { ...style, checked }, `customerDrive${customer}`);
-    spots[`customerDrive${customer}`] = [at[0] + 4.1, at[1] + 1.2, at[2] + 0.4];
+    spots[`customerDrive${customer}`] = offset(at, [4.1, 1.2, 0.4]);
     // The last drive keeps the light.
-    spots.driveLight = [at[0] + DRIVE_LIGHT[0], at[1] + DRIVE_LIGHT[1], at[2] + DRIVE_LIGHT[2]];
+    spots.driveLight = offset(at, DRIVE_LIGHT);
     if (!out) continue;
     add(`customer${customer}`, at);
-    placeInvoice({ add, spots }, customer, [at[0], at[1] + DRIVE_TOP, at[2] + PAPER_AT], invoicesThere(time), seconds);
+    placeInvoice({ add, spots }, customer, offset(at, [0, DRIVE_TOP, PAPER_AT]), invoicesThere(time), seconds);
   }
   const [, y, z] = closed(0);
   Object.assign(spots, {

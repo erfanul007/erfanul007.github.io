@@ -1,5 +1,6 @@
 import type { Chapter, Span } from './chapter';
 
+/** When the text and its button stand still. */
 const HOLD: Span = [0.82, 1.62];
 const UPRIGHT = { reach: 1.5, lift: 0.3 };
 

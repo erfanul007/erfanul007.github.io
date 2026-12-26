@@ -60,12 +60,12 @@ export class HangingScreen {
     return bump(position, LEAVES_SEAT[1], LEAVES_SEAT[1] + 0.2, home - 0.15, home + COMES_HOME[0]);
   }
 
-  dock(position: number, { kind, small, width, margin, textScale }: Layout, startHeight: number): Dock {
+  dock(position: number, { kind, small, width, margin, textScale }: Layout, startBottom: number): Dock {
     const w = (small ? WIDTH.small : WIDTH[kind]) * textScale;
     const top = TOP[kind] * textScale;
     const right = kind === 'upright' ? 13 * textScale : margin + 1;
     // In an upright window the start text is at the top, so the screen waits below it.
-    const below = kind === 'upright' ? Math.max(0, startHeight + 14 - top) * (1 - ramp(position, 0.5, 1.2)) : 0;
+    const below = kind === 'upright' ? Math.max(0, startBottom + 14 - top) * (1 - ramp(position, 0.5, 1.2)) : 0;
     return {
       x: width - right - w / 2 + this.x.value,
       y: top + below + w / 4 + this.y.value,

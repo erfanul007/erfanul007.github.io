@@ -48,7 +48,7 @@
 
 /* The rows of the skills light up with their cords. */
 .running #skills .text > .rows > div > * { transition: opacity .25s }
-.running #skills .text > .rows > div:not(.lit) > * { opacity: .62 }
+.running #skills .text > .rows > div:not(.lit) > * { opacity: .72 }
 
 /* The full lists are buttons in the text, and the windows are buttons on the parts. */
 .story .fold { border: 0; background: none }
@@ -104,7 +104,6 @@
 .pointer span { position: absolute; left: 0; top: 0; padding: .0625rem .4375rem .125rem; border-radius: .1875rem .5rem .5rem; background: var(--color); color: var(--ground); font: 500 .75rem/1.4 Barlow, sans-serif; white-space: nowrap; opacity: 0; transition: background .2s, opacity .18s }
 .pointer.arrived span { opacity: 1 }
 .pointer span svg { display: inline-block; width: .625rem; height: .625rem; margin-right: .25rem; vertical-align: -.03125rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
-.pointer span svg[hidden] { display: none }
 .pointer.erfanul { --color: var(--hot) }
 .pointer:not(.arrived, .checked) { --color: var(--hot) }
 .pointer.checked { --color: var(--up) }
@@ -117,6 +116,7 @@
 
 #offer { position: fixed; left: 50%; bottom: 1rem; z-index: 6; translate: -50%; width: max-content; max-width: calc(100% - 1.5rem); padding: .625rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); font-size: .875rem }
 #offer button { all: unset; cursor: pointer; padding: .5rem; color: var(--hot); text-decoration: underline }
+#offer .close { color: var(--soft) }
 #offer button:focus-visible { outline: 2px solid var(--hot) }
 
 .dialog { width: min(36rem, 100vw - 1.5rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: .625rem; color: var(--ink); overscroll-behavior: contain }

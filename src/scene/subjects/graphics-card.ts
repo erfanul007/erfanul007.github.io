@@ -1,6 +1,6 @@
 import { ASSISTANT, layersOffAt } from '../chapters/assistant';
 import { checkedAt } from '../chapters/check';
-import { bump, clamp, mix, ramp, range, type Vec3 } from '../math';
+import { bump, clamp, mix, offset, ramp, range, type Vec3 } from '../math';
 import { BLOWER_AT, COOLER_Z, GRAPHICS_CHIP, LIGHT, NAMED_CHIPS } from '../parts/graphics-card';
 import { FACTS, reachedAt, WALK_LENGTH, walkAt } from '../parts/knowledge-graph';
 import type { Spots, Subject } from '../stage';
@@ -27,7 +27,7 @@ export function placeGraphicsCard({ add, spots, apart, dim }: Subject, assistant
   add('backPlate', [x, y - 0.5 - 3.4 * plate * (1 - away * 0.5), z], { dim: Math.max(board, 0.5 * away) });
   add('copperPlate', [x, up + 0.56 + 3.6 * plate, z + COOLER_Z], layer);
   add('coolingFins', [x, up + 1.28 + 9.7 * fins, z + COOLER_Z], layer);
-  add('blower', [x + BLOWER_AT[0], up + BLOWER_AT[1] + 13 * fans, z + BLOWER_AT[2]], { ...layer, spin: ['y', seconds * 3.5] });
+  add('blower', offset([x, up + 13 * fans, z], BLOWER_AT), { ...layer, spin: ['y', seconds * 3.5] });
   add('graphicsCover', [x, up + 17 * cover, z], { ...layer, ...light });
 
   const top = up + 3.8 + 17 * cover;
@@ -43,7 +43,7 @@ export function placeGraphicsCard({ add, spots, apart, dim }: Subject, assistant
     const { at, width } = NAMED_CHIPS[name];
     spots[`chip${name}`] = [x + at[0] + Math.sign(at[0] || 1) * width * 0.36, y + 0.5, z + at[1] + 1.1];
   }
-  placeFacts({ add, spots }, [x + GRAPHICS_CHIP[0], y + GRAPHICS_CHIP[1], z + GRAPHICS_CHIP[2]], graph, WALK_LENGTH * clamp((assistant - walk[0]) / (walk[1] - walk[0])));
+  placeFacts({ add, spots }, offset([x, y, z], GRAPHICS_CHIP), graph, WALK_LENGTH * clamp((assistant - walk[0]) / (walk[1] - walk[0])));
 }
 
 /** The facts grow out of the chip, and light up where the helper has been. */

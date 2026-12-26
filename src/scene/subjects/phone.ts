@@ -3,7 +3,7 @@ import { bump, type Vec3 } from '../math';
 import { ALL_WRITTEN, ON_PAGE } from '../pages';
 import { DESK_TOP, PLACE } from '../parts/desk';
 import { PHONE_GLASS } from '../parts/phone';
-import type { DeskSubject } from '../stage';
+import type { DeskSubject, Spots } from '../stage';
 import { onGlass } from './on-glass';
 
 const LIFT = 9;
@@ -30,5 +30,5 @@ export function placePhone({ add, spots, displays, shade }: DeskSubject, time: n
     phoneTop: on([0.5, 0.01]),
     repayment: on(ON_PAGE.repayment),
     besidePhone: [X + 5.5, DESK_TOP + 0.5, Z + 8],
-  });
+  } satisfies Spots);
 }

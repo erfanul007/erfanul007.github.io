@@ -3,8 +3,11 @@ import { ramp, type Vec3 } from './math';
 
 /** Seconds before the light arrives at the rack. The terminal fades out during them. */
 const LEAD_IN = 1.5;
+/** Seconds after the light arrives. */
 const ENDS = 2.1;
+/** Centimetres of the cable the light runs along. */
 const CABLE_SEEN = 230;
+/** Seconds the light needs for one screen of its tail. */
 const TAIL = 0.9;
 
 /** The two seconds in which the cable draws the rack out of its row. Zero is when the light arrives. */

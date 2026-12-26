@@ -16,6 +16,8 @@ export const ramp = (x: number, from: number, to: number) => ease(clamp((x - fro
 /** Up between a and b, down between c and d. */
 export const bump = (x: number, a: number, b: number, c: number, d: number) => ramp(x, a, b) * (1 - ramp(x, c, d));
 
+/** A point moved by a vector, or a place on a part turned into a place in the scene. */
+export const offset = (start: Vec3, by: Vec3): Vec3 => [start[0] + by[0], start[1] + by[1], start[2] + by[2]];
 export const subtract = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const cross = (a: Vec3, b: Vec3): Vec3 => [

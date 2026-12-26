@@ -1,11 +1,11 @@
 import type { Mesh } from '../mesh';
-import { clamp, curveThrough, distance, mix3, ramp, TURN, type Vec3 } from '../math';
+import { clamp, curveThrough, distance, mix3, offset, ramp, TURN, type Vec3 } from '../math';
 import { DESK_TOP, PLACE } from './desk';
 import { CABLE_PORT } from './laptop';
 
 const RADIUS = 0.3;
 /** The port of the laptop that the cable ends in. */
-const PORT: Vec3 = [PLACE.laptop[0] + CABLE_PORT[0], DESK_TOP + CABLE_PORT[1], PLACE.laptop[1] + CABLE_PORT[2]];
+const PORT = offset([PLACE.laptop[0], DESK_TOP, PLACE.laptop[1]], CABLE_PORT);
 const STEPS = 8;
 
 /** The orange fibre from the patch panel, down the side of the rack and away to the desk. */

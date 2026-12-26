@@ -8,7 +8,7 @@ export const WAY_HOME = {
 
 const LEVEL = { turn: 0, shift: 0, level: 1, upright: { reach: 1.5, lift: 0.05 } };
 
-/** The camera moves in on the cable, stays with the light through the wall, and moves out again at the desk. From close by the wall is never a tall slab that slides past. It has no text and no place on the map. */
+/** The camera follows the light through the wall from close by, so the wall is never a tall slab that slides past. */
 export const wayHome: Chapter = {
   id: 'wayHome',
   length: 4.25,

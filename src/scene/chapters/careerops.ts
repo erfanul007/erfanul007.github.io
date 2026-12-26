@@ -3,17 +3,18 @@ import { press } from './press';
 
 /** When the orange pointer clicks the tab, shared with the laptop. */
 export const CAREEROPS = { clicks: 0.2 } as const;
+const HOLD: Span = [0.5, 1.2];
 /** When the agents work. */
 const AGENTS: Span = [0.42, 1.25];
 
 export const careerops: Chapter = {
   id: 'careerops',
   length: 1.45,
-  texts: [[0.5, 1.2]],
+  texts: [HOLD],
   camera: [],
   points: {
-    'AI agents': { spot: 'laptopDeck', time: [0.5, 1.2] },
-    'How it is built': { spot: 'laptopFront', time: [0.5, 1.2] },
+    'AI agents': { spot: 'laptopDeck', time: HOLD },
+    'How it is built': { spot: 'laptopFront', time: HOLD },
   },
   pointers: (time, seconds) => [...press('careeropsTab', 'Erfanul', time, [0.02, CAREEROPS.clicks, 0.42]), ...working(time, seconds)],
 };

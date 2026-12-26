@@ -11,6 +11,8 @@ export const PAGE_COUNT = 2 + Object.keys(PICTURES).length;
 
 const { width: WIDTH, height: HEIGHT } = PAGE;
 
+const BAR = '#23292c';
+
 type Context = CanvasRenderingContext2D;
 type Colors = Record<'ground' | 'ink' | 'soft' | 'hot' | 'up', string>;
 
@@ -51,10 +53,10 @@ function browser(current: number, draw: (g: Context, colors: Colors) => void) {
   card(0, 0, WIDTH, HEIGHT, 0, colors.ground);
   draw(g, colors);
   card(0, 0, WIDTH, TAB_BAR, 0, '#14181a');
-  card(0, TAB_BAR - 2, WIDTH, HEADER - TAB_BAR + 2, 0, '#23292c');
+  card(0, TAB_BAR - 2, WIDTH, HEADER - TAB_BAR + 2, 0, BAR);
   range(3).forEach((i) => card(24 + i * 25, 19, 14, 14, 7, '#434c50'));
   TABS.forEach(({ name, left, width }, i) => {
-    if (i === current) card(left, 9, width, 50, 10, '#23292c');
+    if (i === current) card(left, 9, width, 50, 10, BAR);
     write(g, name, left + 20, 37, `${i === current ? 600 : 400} 21px Barlow`, i === current ? colors.ink : colors.soft);
   });
   card(104, 59, 780, 32, 9, '#0f1315');

@@ -1,12 +1,16 @@
 import type { Pointer } from './chapters/chapter';
 import { ease } from './math';
 
+/** Seconds until the pointer comes, and from there to its first pull. */
 const WAITS = 1.5;
 const PAUSE = 0.6;
-const EVERY = 4;
+/** It pulls this many times. A pull starts every so many seconds and takes `PULL_TAKES`. */
 const PULLS = 3;
+const EVERY = 4;
 const PULL_TAKES = 1.2;
+/** Centimetres. */
 const PULL_LENGTH = 2.6;
+/** Screens after which the visitor has understood. */
 const SCROLLED = 0.005;
 
 /** The orange pointer tugs the server's handle, until the visitor scrolls. */

@@ -1,6 +1,6 @@
 import { checkedAt } from '../chapters/check';
 import { DENTAL, groupMoved, GROUPS } from '../chapters/dental';
-import { bump, ease, mix, ramp, range, type Vec3 } from '../math';
+import { bump, ease, mix, offset, ramp, range, type Vec3 } from '../math';
 import { CARD_LIGHT, CHIP_TOP, COOLER_Z } from '../parts/network-card';
 import type { Spots, Subject } from '../stage';
 
@@ -17,22 +17,22 @@ export const networkCardOut = (dental: number) => bump(dental, ...DENTAL.lift, .
 /** The part of the dental platform: the card, its cooler and the groups of users that cross it. */
 export function placeNetworkCard({ add, spots, apart, dim }: Subject, dental: number) {
   const cooler = bump(dental, ...DENTAL.coolerOff, ...DENTAL.coolerOn);
-  const [x, y, z] = [CARD_AT[0], CARD_AT[1] + 9 * apart(0.2) + 25 * networkCardOut(dental), CARD_AT[2] - 3 * apart()];
+  const at = offset(CARD_AT, [0, 9 * apart(0.2) + 25 * networkCardOut(dental), -3 * apart()]);
+  const [x, y, z] = at;
   const checked = checkedAt(dental, DENTAL.clicks);
   const coolerAt: Vec3 = [x, y + CHIP_TOP + 5 * cooler, z + COOLER_Z];
-  add('networkCard', [x, y, z], { dim, checked });
+  add('networkCard', at, { dim, checked });
   add('networkCooler', coolerAt, { dim: Math.max(dim, ramp(cooler, 0.35, 0.95)) });
   if (cooler > 0) {
     range(GROUPS).forEach((i) => {
-      const at = groupAt(i, groupMoved(i, dental));
-      const spot: Vec3 = [x + at[0], y + at[1], z + at[2]];
+      const spot = offset(at, groupAt(i, groupMoved(i, dental)));
       add('userGroup', spot, { scale: Math.max(0.02, cooler) * 0.62, glow: 0.85 * ramp(groupMoved(i, dental), 0.45, 0.6) }, `group${i}`);
       spots[`group${i}`] = spot;
     });
   }
   Object.assign(spots, {
     card: [x + 3.8, y + 0.1, z + 2.4],
-    cardLight: [x + CARD_LIGHT[0], y + CARD_LIGHT[1], z + CARD_LIGHT[2]],
+    cardLight: offset(at, CARD_LIGHT),
     cardCooler: [x, y + CHIP_TOP + 1.3 + 5 * cooler, z + COOLER_Z],
     cardPorts: [x - 1, y + 1.3, z - 4.2],
     cardEdge: [x - 1.6, y + 0.3, z + 5.6],
