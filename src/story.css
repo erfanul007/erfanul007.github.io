@@ -40,8 +40,8 @@
 /* At the desk the text stands on the other side. */
 .story :is(#projects, #projects ~ .stop) .text { left: auto; right: var(--pad) }
 /* A soft dark ground behind the words, so a bright part never runs into them. */
-.story .text::before { content: ''; position: absolute; z-index: -1; inset: -3rem -3rem -3rem calc(var(--pad) * -1); background: linear-gradient(90deg, var(--ground) 70%, transparent); opacity: .82; mask: linear-gradient(transparent, #000 3rem calc(100% - 3rem), transparent) }
-.story :is(#projects, #projects ~ .stop) .text::before { inset: -3rem calc(var(--pad) * -1) -3rem -3rem; background: linear-gradient(-90deg, var(--ground) 70%, transparent) }
+.story .text::before { content: ''; position: absolute; z-index: -1; inset: -3rem -3rem -3rem calc(var(--pad) * -1); background: linear-gradient(90deg, var(--ground) calc(100% - 3rem), transparent); opacity: .82; mask: linear-gradient(transparent, #000 3rem calc(100% - 3rem), transparent) }
+.story :is(#projects, #projects ~ .stop) .text::before { inset: -3rem calc(var(--pad) * -1) -3rem -3rem; background: linear-gradient(-90deg, var(--ground) calc(100% - 3rem), transparent) }
 /* Until the scene is ready the words stand there alone. */
 .story:not(.running) #start .text, .story:not(.running) section:target > .text:first-child { opacity: 1; transform: translateY(-50%) }
 .story:not(.running):has(section:target) #start .text { opacity: 0 }
@@ -124,6 +124,8 @@
 /* Its colours are read by the script: ground, lit dots and unlit dots. */
 .dialog canvas { flex: none; display: block; width: 100%; background: var(--glass); color: var(--ink); border-bottom: 1px solid var(--unlit) }
 .window { overflow: auto; padding: 1.375rem 1.625rem 0 }
+/* The window cuts off what lies outside it. */
+.window:focus-visible { outline-offset: -2px }
 .window h2 { margin-bottom: 1rem; font-size: 1.3125rem }
 .window .in { padding: 0 }
 .window .in > .rows { padding: 0; border: 0 }
@@ -140,6 +142,7 @@
 .boot #terminal > * { opacity: 1 }
 #terminal li { display: flex; gap: 1.5rem; margin-bottom: .5rem }
 #terminal li span:first-child { width: 14rem }
+#terminal li span:last-child { white-space: nowrap }
 #terminal li.ok { color: var(--ink) }
 #terminal li.ok span:last-child { color: var(--up) }
 #terminal .say { display: block; margin: 0 0 1rem; color: var(--ink) }

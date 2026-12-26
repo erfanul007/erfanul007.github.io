@@ -150,8 +150,7 @@ summary::-webkit-details-marker { display: none }
 .system button { all: unset; cursor: pointer }
 .system button:focus-visible { outline: 2px solid var(--hot) }
 .system .jump { position: absolute; display: grid; place-items: center }
-/* A number is 20 wide, in a target of 34. */
-.system .jump::before { content: ''; width: 59%; aspect-ratio: 1; border-radius: 50% }
+.system .jump::before { content: ''; width: var(--number); aspect-ratio: 1; border-radius: 50% }
 .system .jump:hover::before { background: var(--hot); opacity: .35 }
 .system .pause { display: block; width: max-content; margin: auto; padding: 1rem; font: 400 .75rem var(--mono); color: var(--soft) }
 .system .pause:hover { color: var(--hot) }

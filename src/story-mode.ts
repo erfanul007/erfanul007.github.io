@@ -38,12 +38,13 @@ function showStory(stop?: string) {
 }
 
 function showPlain() {
-  const stop = root.classList.contains('running') ? story!.leave() : '';
+  // Before its first frame the story has no stop yet, and the reader still wants the one in the link.
+  const stop = (root.classList.contains('running') && story!.leave()) || (wanted() && linked);
   root.classList.remove('story', 'boot', 'running');
   offer.hidden = true;
   button.textContent = words.name;
   button.hidden = !story;
-  if (stop) document.getElementById(stop)!.scrollIntoView();
+  if (stop) document.getElementById(stop)?.scrollIntoView();
 }
 
 function giveUp() {
@@ -59,7 +60,7 @@ function skip() {
   else if (story && wanted()) showStory(linked || undefined);
 }
 
-/** The terminal goes away in any case, to the story if it can be drawn by now. */
+/** The terminal of a tab that is seen goes away in any case, to the story if it can be drawn by now. */
 function endTerminal() {
   if (!wanted() || root.classList.contains('running')) return;
   // Nothing loads in a tab that nobody looks at, so its time starts again when it is seen.
@@ -105,7 +106,8 @@ offer.addEventListener('click', ({ target }) => {
 });
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({ matches }) => matches && wanted() && showPlain());
 
-for (const type of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(type, skip, { once: true, passive: true });
+// A click, not the press before it, so the same press never lands on the story it brings up.
+for (const type of ['click', 'keydown', 'wheel', 'touchmove']) addEventListener(type, skip, { once: true, passive: true });
 if (wanted()) {
   button.textContent = words.plain;
   button.hidden = false;

@@ -497,6 +497,22 @@ test('when the scene does not load, the plain page appears after six seconds at 
   await expect(page.getByRole('link', { name: 'Email me' }).first()).toBeInViewport();
 });
 
+test('the plain page opens at the linked stop when the story never starts', async ({ page }) => {
+  await page.route('**/story.*.js', () => {});
+  await page.goto('/#dental', { waitUntil: 'commit' });
+  await expect(page.locator('html')).not.toHaveClass(/story/);
+  await expect(page.getByRole('heading', { name: 'One sign-in for 100,000+ users' })).toBeInViewport();
+});
+
+test('the header button works while the pictures still load', async ({ page }) => {
+  await page.route('**/*.webp', () => {});
+  await page.goto('/#all-projects', { waitUntil: 'commit' });
+  await expect(page.locator('#terminal')).toContainText('project pictures');
+  await page.getByRole('button', { name: words.plain }).click();
+  await expect(page.locator('html')).not.toHaveClass(/story/);
+  await expect(page.locator('#all-projects')).toBeInViewport();
+});
+
 test('a browser without WebGL gets the plain page', async ({ page }) => {
   await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
   await page.goto('/');

@@ -13,8 +13,9 @@ const share = 1 / steps.length;
 /** Each step has its turn in one long loop, and its marks show only then. */
 const turn = (i: number) => ({ dur: `${SECONDS * steps.length}s`, begin: `${i * SECONDS}s`, repeatCount: 'indefinite' });
 const showsOnce = { attributeName: 'opacity', values: '1;0', keyTimes: `0;${share}`, calcMode: 'discrete' } as const;
-/** The place to press around a number, larger than the number itself. The stylesheet draws the number's own size in it. */
+/** The place to press around a number, larger than the number itself. */
 const TARGET = { width: 34, height: 44 };
+const NUMBER_RADIUS = 10;
 const target = ([x, y]: [number, number], [width, height]: [number, number]) =>
   `left: ${(x - TARGET.width / 2) / width * 100}%; top: ${(y - TARGET.height / 2) / height * 100}%; width: ${TARGET.width / width * 100}%; height: ${TARGET.height / height * 100}%`;
 /** Boxes for the notes inside a part, below its name. */
@@ -27,7 +28,7 @@ const partBoxes = ([x, y, width, height]: Box, count: number, way: 'down' | 'alo
 };
 const rect = ([x, y, width, height]: Box) => ({ x, y, width, height, rx: 7 });
 ---
-<div class="system" data-seconds={SECONDS}>
+<div class="system" data-seconds={SECONDS} style={`--number: ${2 * NUMBER_RADIUS / TARGET.width * 100}%`}>
   {layouts.map(({ name, size, boxes, groups: around, inside = {}, marks = [], labelAt, routes }) => (
     <div class={name}>
       <svg viewBox={`0 0 ${size.join(' ')}`} role="img" aria-label={alt}>
@@ -60,13 +61,13 @@ const rect = ([x, y, width, height]: Box) => ({ x, y, width, height, rx: 7 });
         })}
         {marks.map((mark) => <Mark {...mark} />)}
         {routes.map(({ number: [x, y] }, i) => (
-          <><circle class="number" cx={x} cy={y} r="10" /><text class="digit" x={x} y={y + 4.5}>{i + 1}</text></>
+          <><circle class="number" cx={x} cy={y} r={NUMBER_RADIUS} /><text class="digit" x={x} y={y + 4.5}>{i + 1}</text></>
         ))}
         {routes.map(({ number: [cx, cy], marks = [] }, i) => (
           <g class="now" opacity="0">
             {lit[i].map((id) => <rect class="lit" {...rect(boxes[id])} />)}
             {marks.map((mark) => <Mark {...mark} />)}
-            <circle class="ring" cx={cx} cy={cy} r="10" />
+            <circle class="ring" cx={cx} cy={cy} r={NUMBER_RADIUS} />
             <animate {...showsOnce} {...turn(i)} />
           </g>
         ))}

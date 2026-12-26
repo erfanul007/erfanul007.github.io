@@ -20,7 +20,7 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** Brings everything the scene needs onto the graphics chip, and writes each step into the terminal. `hurry` tells whether the visitor wants to skip. */
 export class Loading {
-  /** The story can start now. The terminal still waits for the pictures, 6 seconds at the most. */
+  /** The opening and the slow device test wait for this. */
   partsBuilt = false;
   private readonly terminal = new Terminal(STEPS);
   private readonly pictures = loadPictures();
