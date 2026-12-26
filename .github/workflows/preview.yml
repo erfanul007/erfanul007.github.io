@@ -24,6 +24,8 @@ jobs:
 
       - run: npm ci
 
+      - run: npm run lint
+
       - run: npm run build
 
       # Pinned to a commit and a version, because this step holds the Cloudflare token.

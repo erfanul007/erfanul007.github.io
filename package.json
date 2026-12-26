@@ -9,7 +9,7 @@
     "build": "astro check && astro build",
     "lint": "eslint .",
     "preview": "astro preview",
-    "test": "playwright test --project=chromium --project=firefox --project=webkit",
+    "test": "playwright test --project=timeline --project=chromium --project=firefox --project=webkit",
     "test:links": "playwright test --project=links"
   },
   "devDependencies": {

@@ -103,7 +103,7 @@ for (const { path } of content.systemDesigns) test(`the system diagram on ${path
 
 for (const id of ['experience', 'projects', 'skills', 'education', 'contact']) {
   test(`the old address /${id} leads to its stop`, async ({ page }) => {
-    await page.goto(`/${id}`);
+    await page.goto(`/${id}`, { waitUntil: 'commit' });
     await page.waitForURL(`/#${id}`);
     await expect(page.locator(`#${id}`)).toBeInViewport();
   });

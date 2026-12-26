@@ -2,6 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   forbidOnly: true,
+  // The clock of the story runs slower than real time while the tests keep every core busy.
+  timeout: 90_000,
+  expect: { timeout: 10_000 },
   use: { baseURL: 'http://localhost:4321' },
   webServer: { command: 'npm run build && npx astro preview --ignore-lock', url: 'http://localhost:4321', reuseExistingServer: false },
   projects: [
@@ -18,6 +21,7 @@ export default defineConfig({
       testMatch: ['site.spec.ts', 'story.spec.ts'],
     },
     { name: 'webkit', use: devices['Desktop Safari'], testMatch: ['site.spec.ts', 'story.spec.ts'] },
+    { name: 'timeline', testMatch: 'timeline.spec.ts' },
     // Needs the internet, so it runs by itself: npm run test:links
     { name: 'links', testMatch: 'links.spec.ts' },
   ],

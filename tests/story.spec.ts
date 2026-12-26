@@ -1,15 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { stops, story as words } from '../src/content';
-import { HELPERS } from '../src/scene/chapters/chapter';
+import { story as words } from '../src/content';
 import { LABELS } from '../src/scene/chapters/experience';
-import { rowAt, SKILL_ROWS, skills } from '../src/scene/chapters/skills';
-import { invoiceAt, ROUND } from '../src/scene/chapters/invoices';
 import type { Story } from '../src/scene/story';
-import { ANSWER, HELLO, typedHello } from '../src/scene/pages';
-import { cordsOf, PANEL_LABELS } from '../src/scene/parts/patch';
-import { setStage } from '../src/scene/stage';
-import type { Model } from '../src/scene/renderer';
-import { landing, LENGTH, messageAt, pointersAt, startOf, stopTimes } from '../src/scene/timeline';
+import { landing, LENGTH, startOf, stopTimes } from '../src/scene/timeline';
 import { SIZES } from './sizes';
 
 type StoryWindow = typeof globalThis & { story: Story };
@@ -214,7 +207,7 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [820, 1180], 
     await page.goto('/#dental');
     await page.waitForSelector('.running');
     const button = page.getByRole('button', { name: 'Map' });
-    await expect(button).toHaveText(/Dental platform/, { timeout: 10_000 });
+    await expect(button).toHaveText(/Dental platform/);
     await button.focus();
     await page.keyboard.press('Enter');
     const map = (await page.locator('#map').boundingBox())!;
@@ -226,7 +219,7 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [820, 1180], 
     expect(Math.max(...rows) - Math.min(...rows), 'a name on two lines').toBeLessThan(1);
     await page.locator('#map').getByRole('link', { name: 'Contact' }).press('Enter');
     await expect(page.locator('#map')).toBeHidden();
-    await expect(page).toHaveURL(/#contact$/, { timeout: 10_000 });
+    await expect(page).toHaveURL(/#contact$/);
   });
 }
 
@@ -239,7 +232,7 @@ test('the address follows the story, and the back button leaves the site', async
   await expect(page.getByRole('heading', { name: 'One sign-in for 100,000+ users' })).toBeInViewport();
   await expect(page.locator('#map a[href="#dental"]')).toHaveAttribute('aria-current', 'location');
   await page.locator('#map a[href="#contact"]').dispatchEvent('click');
-  await expect(page).toHaveURL(/#contact$/, { timeout: 10_000 });
+  await expect(page).toHaveURL(/#contact$/);
   await page.goBack();
   expect(page.url()).toBe('about:blank');
 });
@@ -259,14 +252,14 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 836]]) {
       const { x, y, width, height } = (await label.boundingBox())!;
       await page.mouse.click(x + width / 2, y + height / 2);
       await expect(page).toHaveURL(new RegExp(`#${stop}$`));
-      await expect(page.locator(`#${stop} .text`).first()).toHaveCSS('opacity', '1', { timeout: 10_000 });
+      await expect(page.locator(`#${stop} .text`).first()).toHaveCSS('opacity', '1');
       await page.goBack();
-      await expect(label).toHaveCSS('opacity', '1', { timeout: 10_000 });
+      await expect(label).toHaveCSS('opacity', '1');
       await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(20);
       await expect(page).toHaveURL(/#experience$/);
     }
     await page.evaluate(() => (location.hash = '#dental'));
-    await expect(page.locator('#dental .text').first()).toHaveCSS('opacity', '1', { timeout: 10_000 });
+    await expect(page.locator('#dental .text').first()).toHaveCSS('opacity', '1');
   });
 }
 
@@ -379,7 +372,7 @@ test('the header button switches to the plain page and back, and the choice last
   await expect(page.getByRole('heading', { name: 'One sign-in for 100,000+ users' })).toBeInViewport();
   await page.reload();
   await expect(page.locator('html')).not.toHaveClass(/story/);
-  await expect(page.locator('#start img')).toBeAttached();
+  await expect(page.locator('#start img')).toBeVisible();
   // Playwright's own click would scroll the page first.
   await page.locator('#dental').evaluate((stop) => stop.scrollIntoView());
   await page.getByRole('button', { name: words.name, exact: true }).dispatchEvent('click');
@@ -417,7 +410,7 @@ test('a button on a part opens its window even with a key held down', async ({ p
 });
 
 test('the terminal shows on every load for a second, and any key skips it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'commit' });
   await expect(page.locator('html')).toHaveClass(/boot/);
   await page.keyboard.press('a');
   await expect(page.locator('html')).toHaveClass(/running/);
@@ -436,6 +429,65 @@ test('the terminal shows on every load for a second, and any key skips it', asyn
     expect(Number(await page.locator('html').getAttribute('data-ready'))).toBeGreaterThan(1000);
   }
   await expect(page.getByRole('heading', { name: 'One sign-in for 100,000+ users' })).toBeInViewport();
+});
+
+for (const [stop, name] of [['bid', 'Bid platform'], ['contact', 'Contact']]) {
+  test(`the story stays at ${stop} when a phone is turned`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/#${stop}`);
+    await page.waitForSelector('.running');
+    await expect(page.locator('#here')).toHaveText(name);
+    for (const [width, height] of [[844, 390], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => page.locator('#stage').evaluate((e) => e.clientHeight)).toBe(height);
+      await expect(page.locator(`#${stop} .text`).first()).toHaveCSS('opacity', '1');
+      await expect(page.locator('#here')).toHaveText(name);
+    }
+  });
+}
+
+test('a link to a full list from another tab opens the list over its stop', async ({ page }) => {
+  await page.goto('/#all-projects');
+  await expect(page.getByRole('dialog', { name: 'All projects' })).toBeVisible();
+  await expect(page.locator('#here')).toHaveText('Projects');
+});
+
+test('a tab opened in the background starts with the terminal once it is seen', async ({ page }) => {
+  // Browsers hold back every frame of a hidden tab.
+  await page.addInitScript(() => {
+    const frame = requestAnimationFrame.bind(window);
+    const held: FrameRequestCallback[] = [];
+    window.requestAnimationFrame = (callback) => held.push(callback);
+    setTimeout(() => {
+      window.requestAnimationFrame = frame;
+      held.forEach((callback) => frame(callback));
+    }, 7000);
+  });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/running/, { timeout: 15_000 });
+});
+
+test('a click ends the terminal while the pictures still load, and keeps the linked stop', async ({ page }) => {
+  await page.route('**/*.webp', () => {});
+  await page.goto('/#dental', { waitUntil: 'commit' });
+  await expect(page.locator('#terminal')).toContainText('project pictures');
+  await expect(page.locator('html')).toHaveClass(/boot/);
+  await page.mouse.click(5, 300);
+  await expect(page.locator('html')).toHaveClass(/running/, { timeout: 500 });
+  await expect(page.locator('#here')).toHaveText('Dental platform');
+});
+
+test('the offer of the plain page can be closed', async ({ page }) => {
+  await page.goto('/#dental');
+  await page.waitForSelector('.running');
+  const offer = page.locator('#offer');
+  await offer.evaluate((element: HTMLElement) => (element.hidden = false));
+  await offer.getByRole('button', { name: words.close }).click();
+  await expect(offer).toBeHidden();
+  await expect(page.locator('html')).toHaveClass(/running/);
+  await offer.evaluate((element: HTMLElement) => (element.hidden = false));
+  await offer.getByRole('button', { name: words.slowLink }).click();
+  await expect(page.locator('html')).not.toHaveClass(/story/);
 });
 
 test('when the scene does not load, the plain page appears after six seconds at the latest', async ({ page }) => {
@@ -493,91 +545,6 @@ for (const [width, height] of [[1440, 836], [390, 844], [844, 390]]) {
     expect(y).toBeLessThan(email.y + email.height);
   });
 }
-
-test('the terminal at Contact types its lines one letter after another', () => {
-  const [first, second] = HELLO;
-  const ends = (done: number[]) => typedHello(done)[2];
-  expect(ends([0, 0, 0])).toBeLessThan(ends([0.5, 0, 0]));
-  expect(ends([1 / first.words.length, 0, 0])).toBe(ends([1.9 / first.words.length, 0, 0]));
-  expect(typedHello([1, 0, 0])[0]).toBeGreaterThan(typedHello([0.99, 0, 0])[1] - 0.001);
-  expect(ends([1, 1 / second.words.length, 0])).toBeGreaterThan(ends([1, 0, 0]));
-  expect(typedHello([1, 1, 1])).toEqual([1, 1, 1]);
-});
-
-test('the screen fills one bar for each message and never blinks between two moves', () => {
-  const steps = (from: number, to: number) => Array.from({ length: Math.round((to - from) * 100) }, (_, i) => messageAt(from + i / 100));
-  const dental = startOf('dental');
-  // The card and its cooler come out under one message.
-  const out = steps(dental + 0.06, dental + 1.34);
-  expect(new Set(out.map((message) => message?.says[1]))).toEqual(new Set(['TAKING OUT ITS PART']));
-  out.forEach((message, i) => i && expect(message!.done).toBeGreaterThan(out[i - 1]!.done));
-  expect(messageAt(dental + 2)).toBeUndefined();
-  const invoices = startOf('invoices');
-  for (const [from, to] of [[startOf('experience') + 0.06, startOf('experience') + 2.54], [startOf('assistant') + 4.7, startOf('closing') + 2.09], [invoices + 0.06, invoices + 0.84], [invoices + 2.86, invoices + 3.64]]) {
-    expect(steps(from, to)).not.toContain(undefined);
-  }
-});
-
-test('four helpers read documents, and all wait while the AI service is down', () => {
-  const bid = startOf('bid');
-  const states = (time: number, seconds: number) => pointersAt(bid + time, seconds).map(({ state }) => state);
-  for (let seconds = 0; seconds < 10; seconds += 0.1) {
-    expect(states(2.2, seconds)).toEqual(['failed', 'waiting', 'waiting', 'waiting']);
-    for (const time of [1.2, 2.9]) {
-      expect(states(time, seconds)).toHaveLength(4);
-      expect(states(time, seconds).filter((state) => state === 'working').length).toBeGreaterThanOrEqual(3);
-      expect(states(time, seconds)).not.toContain('failed');
-    }
-  }
-});
-
-test('all four helpers check invoices, and one of the eight invoices is refused', () => {
-  const verdicts = new Map<string, boolean>();
-  for (let seconds = 0; seconds < ROUND; seconds += 0.1) {
-    expect(new Set(HELPERS.map((customer) => invoiceAt(customer, seconds).step)).size).toBe(4);
-    for (const customer of HELPERS) {
-      const { verdict, refused } = invoiceAt(customer, seconds);
-      if (verdict === 1) verdicts.set(`${customer} ${refused}`, refused);
-    }
-  }
-  expect([...verdicts.values()].filter(Boolean)).toHaveLength(1);
-  expect(verdicts.size).toBe(5);
-});
-
-test('no document changes its size at once when the queue stops or goes on', () => {
-  const models = new Map([['page', {} as Model]]);
-  const sizes = (time: number, seconds: number) => new Map(setStage({ position: startOf('bid') + time, seconds, tug: 0 }, models).items.map(({ name, scale = 0 }) => [name, scale]));
-  for (let seconds = 0; seconds < 10; seconds += 0.1) {
-    for (let time = 1.8; time < 2.85; time += 0.002) {
-      const [before, after] = [sizes(time, seconds), sizes(time + 0.002, seconds)];
-      for (const name of new Set([...before.keys(), ...after.keys()])) {
-        const change = Math.abs((after.get(name) ?? 0) - (before.get(name) ?? 0));
-        if (change > 0.1) throw new Error(`${name} changes by ${change.toFixed(2)} at ${time.toFixed(3)}, second ${seconds.toFixed(1)}`);
-      }
-    }
-  }
-});
-
-test('the names on the open server say the same as their stops', () => {
-  for (const { stop, name, when } of LABELS) {
-    const { label } = stops.find(({ id }) => id === stop)!;
-    for (const word of `${name} ${when}`.split(/,? /)) expect(label, `${name}, ${when}`).toContain(word);
-  }
-});
-
-test('the terminal on the laptop lists the systems of the story', () => {
-  const jobs = stops.filter(({ parent }) => parent === 'experience').map(({ name }) => name.toLowerCase());
-  expect(ANSWER.systems.map((system) => system.toLowerCase())).toEqual(jobs);
-});
-
-test('the patch panel has the rows of the Skills list, and each row gets its own two cords and its turn', () => {
-  const { rows } = stops.find(({ id }) => id === 'skills')!;
-  expect(SKILL_ROWS).toEqual(rows!.map(([name]) => name));
-  PANEL_LABELS.forEach((label, row) => expect(SKILL_ROWS[row].toUpperCase()).toContain(label));
-  expect(new Set(SKILL_ROWS.flatMap((_, row) => cordsOf(row))).size).toBe(14);
-  const turns = Array.from({ length: Math.round(skills.length * 100) }, (_, i) => rowAt(i / 100)).filter((row) => row !== null);
-  expect([...new Set(turns)]).toEqual(SKILL_ROWS.map((_, row) => row));
-});
 
 test('the line around the map button grows with the story, and the open map shows the same', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
