@@ -349,7 +349,7 @@ export const stops: Stop[] = [
     rows: proof(
       'Splitting costs is hard when not everyone shares everything.',
       'Rebuilt my university app for Android and iOS with Kotlin Multiplatform.',
-      'Shipped on both. Works offline, and load-tested on Android with groups of 50,000 transactions.',
+      'Runs on both. Works offline, and load-tested on Android with groups of 50,000 transactions.',
       tools.expensexpert,
     ),
     links: [{ text: 'Open ExpenseXpert', href: expensexpert }, allProjects],
@@ -904,7 +904,7 @@ export const projects = {
     {
       name: 'ExpenseXpert',
       href: expensexpert,
-      state: 'Shipped, Android and iOS',
+      state: 'Android and iOS',
       about: 'Splits trip costs',
       tools: tools.expensexpert,
     },
