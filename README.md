@@ -2,7 +2,7 @@
 
 The portfolio of Md Erfanul Islam Bhuiyan, Software Engineer in Berlin: [erfanul.com](https://erfanul.com/)
 
-A static site built with Astro. Every word of it is in [`src/content.ts`](src/content.ts).
+A static site built with Astro. Its texts are in [`src/content.ts`](src/content.ts), and the 3D scene is in [`src/scene/`](src/scene).
 
 ## Run it
 

@@ -66,7 +66,7 @@ h2, h3 { font-size: 1.65rem; letter-spacing: -.02em }
 .tools li { padding: .3125rem .25rem; border-radius: .25rem; background: rgb(255 255 255 / .07); font: 400 .75rem/1 var(--mono); letter-spacing: -.03em; color: var(--soft); overflow-wrap: anywhere }
 
 .links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem }
-.links > * { font: inherit; font-size: .875rem; color: inherit; padding: .5rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); text-decoration: none; cursor: pointer; display: grid; align-items: center }
+.links > * { font-size: .875rem; padding: .5rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); text-decoration: none; display: grid; align-items: center }
 .links > :hover { border-color: var(--soft) }
 #start .links > :first-child, #contact .links > :first-child { background: var(--ink); color: var(--ground); border-color: var(--ink) }
 
@@ -120,7 +120,7 @@ summary::-webkit-details-marker { display: none }
 .design h3 + .rows { margin-top: .5rem; padding-top: .5rem }
 .design section > p { margin-top: .625rem; text-wrap: pretty }
 /* The drawing of a system. It has one layout across the page and one down a phone. */
-.system { position: relative; margin-top: 1.25rem }
+.system { --mark: #7b8589; position: relative; margin-top: 1.25rem }
 .system svg { display: block; width: 100%; height: auto; font-family: Barlow, system-ui, sans-serif }
 .system .down { max-width: 26rem; margin: auto }
 .system rect, .system path { fill: none; stroke: var(--line) }
@@ -128,15 +128,15 @@ summary::-webkit-details-marker { display: none }
 .system .node { fill: var(--surface) }
 .system .part { fill: #1f2427; stroke: none }
 .system .empty { fill: var(--surface); stroke: #3a4246 }
-.system .full { fill: #7b8589; stroke: none }
+.system .full { fill: var(--mark); stroke: none }
 .system .kept { fill: #3f474b; stroke: none }
-.system .frame { stroke: #7b8589; stroke-dasharray: 4 3 }
-.system .way { stroke: #4a5357 }
-.system marker path { stroke: #7b8589 }
+.system .frame { stroke: var(--mark); stroke-dasharray: 4 3 }
+.system .route { stroke: #4a5357 }
+.system marker path { stroke: var(--mark) }
 .system .icon { stroke: var(--soft) }
 .system text { fill: var(--soft); font-size: 12px }
-.system .name, .system .of { fill: var(--ink); font-size: 14px; font-weight: 600 }
-.system .of { fill: var(--soft) }
+.system .name, .system .group-name { fill: var(--ink); font-size: 14px; font-weight: 600 }
+.system .group-name { fill: var(--soft) }
 .system .down text { font-size: 14px }
 .system .down .name { font-size: 15px }
 .system .number { fill: var(--ground); stroke: var(--hot) }
@@ -148,9 +148,9 @@ summary::-webkit-details-marker { display: none }
 .system .now .ring { fill: none; stroke: var(--hot); stroke-width: 3 }
 .system :is(.across, .down) { position: relative }
 .system button { all: unset; cursor: pointer }
-.system button[hidden] { display: none }
 .system button:focus-visible { outline: 2px solid var(--hot) }
 .system .jump { position: absolute; display: grid; place-items: center }
+/* A number is 20 wide, in a target of 34. */
 .system .jump::before { content: ''; width: 59%; aspect-ratio: 1; border-radius: 50% }
 .system .jump:hover::before { background: var(--hot); opacity: .35 }
 .system .pause { display: block; width: max-content; margin: auto; padding: 1rem; font: 400 .75rem var(--mono); color: var(--soft) }

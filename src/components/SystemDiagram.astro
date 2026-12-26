@@ -5,12 +5,18 @@ import Mark from './Mark.astro';
 type Props = SystemWords & Drawing;
 const { alt, nodes, groups, steps, layouts, lit, icons } = Astro.props;
 
+if ([lit, ...layouts.map(({ routes }) => routes)].some((list) => list.length !== steps.length)) throw new Error(`"${alt}" needs one route and one list of lit parts for each step.`);
+
 /** The time one step has, enough to read its line. */
 const SECONDS = 4;
 const share = 1 / steps.length;
-/** The place to press around a number, larger than the number itself. */
+/** Each step has its turn in one long loop, and its marks show only then. */
+const turn = (i: number) => ({ dur: `${SECONDS * steps.length}s`, begin: `${i * SECONDS}s`, repeatCount: 'indefinite' });
+const showsOnce = { attributeName: 'opacity', values: '1;0', keyTimes: `0;${share}`, calcMode: 'discrete' } as const;
+/** The place to press around a number, larger than the number itself. The stylesheet draws the number's own size in it. */
+const TARGET = { width: 34, height: 44 };
 const target = ([x, y]: [number, number], [width, height]: [number, number]) =>
-  `left: ${(x - 17) / width * 100}%; top: ${(y - 22) / height * 100}%; width: ${34 / width * 100}%; height: ${44 / height * 100}%`;
+  `left: ${(x - TARGET.width / 2) / width * 100}%; top: ${(y - TARGET.height / 2) / height * 100}%; width: ${TARGET.width / width * 100}%; height: ${TARGET.height / height * 100}%`;
 /** Boxes for the notes inside a part, below its name. */
 const partBoxes = ([x, y, width, height]: Box, count: number, way: 'down' | 'along' | 'none'): Box[] => {
   if (way === 'none') return [];
@@ -27,14 +33,14 @@ const rect = ([x, y, width, height]: Box) => ({ x, y, width, height, rx: 7 });
       <svg viewBox={`0 0 ${size.join(' ')}`} role="img" aria-label={alt}>
         <defs><marker id={`tip-${name}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l6 3-6 3" /></marker></defs>
         {Object.entries(groups).filter(([id]) => around[id]).map(([id, group]) => (
-          <><rect class="group" {...rect(around[id])} /><text class="of" x={around[id][0] + labelAt} y={around[id][1] + 21}>{group}</text></>
+          <><rect class="group" {...rect(around[id])} /><text class="group-name" x={around[id][0] + labelAt} y={around[id][1] + 21}>{group}</text></>
         ))}
-        {routes.map(({ path }) => <path class="way" d={path} marker-end={`url(#tip-${name})`} />)}
+        {routes.map(({ path }) => <path class="route" d={path} marker-end={`url(#tip-${name})`} />)}
         {routes.map(({ path }, i) => (
           <g class="now" opacity="0">
             <path d={path} />
-            <circle r="4"><animateMotion path={path} dur={`${SECONDS * steps.length}s`} begin={`${i * SECONDS}s`} repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes={`0;${share * 0.8};1`} /></circle>
-            <animate attributeName="opacity" values="1;0" keyTimes={`0;${share}`} calcMode="discrete" dur={`${SECONDS * steps.length}s`} begin={`${i * SECONDS}s`} repeatCount="indefinite" />
+            <circle r="4"><animateMotion path={path} {...turn(i)} calcMode="linear" keyPoints="0;1;1" keyTimes={`0;${share * 0.8};1`} /></circle>
+            <animate {...showsOnce} {...turn(i)} />
           </g>
         ))}
         {Object.entries(nodes).map(([id, [title, ...notes]]) => {
@@ -61,7 +67,7 @@ const rect = ([x, y, width, height]: Box) => ({ x, y, width, height, rx: 7 });
             {lit[i].map((id) => <rect class="lit" {...rect(boxes[id])} />)}
             {marks.map((mark) => <Mark {...mark} />)}
             <circle class="ring" cx={cx} cy={cy} r="10" />
-            <animate attributeName="opacity" values="1;0" keyTimes={`0;${share}`} calcMode="discrete" dur={`${SECONDS * steps.length}s`} begin={`${i * SECONDS}s`} repeatCount="indefinite" />
+            <animate {...showsOnce} {...turn(i)} />
           </g>
         ))}
       </svg>

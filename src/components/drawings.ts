@@ -89,42 +89,57 @@ const careerops: Drawing = {
   icons: { web: browser, agent: spark, boards: magnifier, proxy: shield },
 };
 
-/** Twelve invoices in three rows. */
+const INVOICES = 12;
+/** One tile for each invoice, in three rows. */
 const tiles = (left: number, top: number, width: number, height: number, gap: number): Box[] =>
-  Array.from({ length: 12 }, (_, i) => [left + (i % 4) * (width + gap), top + Math.floor(i / 4) * (height + gap), width, height]);
+  Array.from({ length: INVOICES }, (_, i) => [left + (i % 4) * (width + gap), top + Math.floor(i / 4) * (height + gap), width, height]);
+/** The part of a bar between two shares of its width. */
 const stretch = ([x, y, width, height]: Box, from: number, to: number): Box => [x + width * from, y, width * (to - from), height];
 
+/** Shares of a worker's memory. Kept is what its invoices may still need. */
+type Memory = { used: number; kept: number };
+const EMPTY: Memory = { used: 0, kept: 0 };
+/** A worker between two runs, at the start of its invoices, and near the end of them. */
+const IDLE: Memory = { used: 0.12, kept: 0 };
+const EARLY: Memory = { used: 0.3, kept: 0.45 };
+const LATE: Memory = { used: 0.6, kept: 0.15 };
+
 type Places = { queue: Box[]; results: Box[]; memoryA: Box; memoryB: Box; progress: Box; letter: Box; transaction: Box; busy: Box; chosen: Box; crash: Box };
-/** One run of twelve invoices, step by step. Those neither waiting nor saved are with a worker. */
+/** One run of twelve invoices, step by step. An invoice that neither waits nor is saved is with a worker. */
 const run = ({ queue, results, memoryA, memoryB, progress, letter, transaction, busy, chosen, crash }: Places) => {
-  const state = (waiting: number, saved: number, a: [used: number, kept: number], b: [used: number, kept: number]): Mark[] => [
+  const state = (waiting: number, saved: number, a: Memory, b: Memory): Mark[] => [
     ...queue.map((at, i): Mark => ({ as: i < waiting ? 'full' : 'empty', at })),
     ...results.map((at, i): Mark => ({ as: i < saved ? 'full' : 'empty', at })),
-    ...([[memoryA, a], [memoryB, b]] as const).flatMap(([bar, [used, kept]]): Mark[] => [
+    ...([[memoryA, a], [memoryB, b]] as const).flatMap(([bar, { used, kept }]): Mark[] => [
       { as: 'empty', at: bar },
       { as: 'full', at: stretch(bar, 0, used) },
       { as: 'kept', at: stretch(bar, used, used + kept) },
     ]),
     { as: 'empty', at: progress },
-    { as: 'full', at: stretch(progress, 0, saved / 12) },
+    { as: 'full', at: stretch(progress, 0, saved / INVOICES) },
     { as: 'empty', at: letter },
   ];
-  const idle: [number, number] = [0.12, 0];
-  const early: [number, number] = [0.3, 0.45];
-  const late: [number, number] = [0.6, 0.15];
   return {
-    still: [...state(3, 7, early, late), { as: 'frame', at: transaction }] as Mark[],
+    still: [...state(3, 7, EARLY, LATE), { as: 'frame', at: transaction }] as Mark[],
     steps: [
-      state(0, 0, idle, idle),
-      [...state(12, 0, idle, idle), ...queue.map((at): Mark => ({ as: 'hot', at }))],
-      [...state(10, 0, [0.12, 0], early), { as: 'hot', at: queue[10] }, { as: 'hot', at: stretch(memoryA, 0.12, 0.75) }],
-      [...state(6, 4, early, early), { as: 'cross', at: busy }, { as: 'frame', at: chosen }],
-      [...state(3, 7, early, late), { as: 'hot', at: results[7] }],
-      [...state(2, 8, late, [0, 0]), { as: 'hot', at: queue[2] }, { as: 'cross', at: crash }],
-      [...state(0, 12, idle, idle), { as: 'hot', at: progress }, { as: 'letter', at: letter }, { as: 'frame', at: transaction }],
+      // The run is asked for.
+      state(0, 0, IDLE, IDLE),
+      // Every invoice waits in the queue.
+      [...state(INVOICES, 0, IDLE, IDLE), ...queue.map((at): Mark => ({ as: 'hot', at }))],
+      // Worker A takes an invoice and keeps memory free for it.
+      [...state(10, 0, IDLE, EARLY), { as: 'hot', at: queue[10] }, { as: 'hot', at: stretch(memoryA, IDLE.used, EARLY.used + EARLY.kept) }],
+      // One model is busy, so the gateway chooses the other.
+      [...state(6, 4, EARLY, EARLY), { as: 'cross', at: busy }, { as: 'frame', at: chosen }],
+      // A result is saved.
+      [...state(3, 7, EARLY, LATE), { as: 'hot', at: results[7] }],
+      // Worker B crashes, and its invoice waits again.
+      [...state(2, 8, LATE, EMPTY), { as: 'hot', at: queue[2] }, { as: 'cross', at: crash }],
+      // The last result and the message are saved together.
+      [...state(0, INVOICES, IDLE, IDLE), { as: 'hot', at: progress }, { as: 'letter', at: letter }, { as: 'frame', at: transaction }],
     ] as Mark[][],
   };
 };
+const withMarks = (routes: Route[], marks: Mark[][]): Route[] => routes.map((route, i) => ({ ...route, marks: marks[i] }));
 const across = run({
   queue: tiles(298, 92, 22, 28, 5), results: tiles(372, 328, 17, 13, 5),
   memoryA: [462, 90, 90, 9], memoryB: [462, 176, 90, 9],
@@ -153,7 +168,7 @@ const invoices: Drawing = {
       inside: { api: 'down', gateway: 'down', customerA: 'along', customerB: 'along' },
       marks: across.still,
       labelAt: 12,
-      routes: [
+      routes: withMarks([
         { path: 'M97 116H236V268', number: [114, 96] },
         { path: 'M252 116H288', number: [270, 96] },
         { path: 'M412 73H452', number: [426, 53] },
@@ -161,7 +176,7 @@ const invoices: Drawing = {
         { path: 'M507 196V222H420V268', number: [464, 222] },
         { path: 'M452 159H412', number: [426, 179] },
         { path: 'M144 296H49V348', number: [115, 276] },
-      ].map((route, i) => ({ ...route, marks: across.steps[i] }) as Route),
+      ], across.steps),
     },
     {
       name: 'down',
@@ -177,7 +192,7 @@ const invoices: Drawing = {
       inside: { workerA: 'none', workerB: 'none', gateway: 'along', customerA: 'along', customerB: 'none' },
       marks: down.still,
       labelAt: 12,
-      routes: [
+      routes: withMarks([
         { path: 'M81 33H114', number: [97, 33] },
         { path: 'M216 65V82H71V99', number: [146, 82] },
         { path: 'M141 127H180', number: [160, 127] },
@@ -185,7 +200,7 @@ const invoices: Drawing = {
         { path: 'M302 219V381', number: [302, 333] },
         { path: 'M180 191H141', number: [160, 191] },
         { path: 'M57 475V582H189', number: [57, 541] },
-      ].map((route, i) => ({ ...route, marks: down.steps[i] }) as Route),
+      ], down.steps),
     },
   ],
   lit: [

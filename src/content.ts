@@ -1,4 +1,4 @@
-// Every word of the site. The pages only lay it out.
+// Every text of the page. The pages only lay it out. The few words inside the scene are in src/scene.
 
 export type Link = { text: string; href: string };
 /** Plain text, or text with links in it. */
@@ -6,7 +6,8 @@ export type Text = string | (string | Link)[];
 /** The tools something is built with, shown as chips. */
 export type Tools = { tools: string[] };
 export type Row = [label: string | Link, content: Text | Tools];
-export type Window = { name: string; title: string; rows: Row[] };
+/** A short text that opens from a part of the scene. */
+export type Detail = { name: string; title: string; rows: Row[] };
 
 export type Stop = {
   id: string;
@@ -21,7 +22,7 @@ export type Stop = {
   /** Further text blocks of the same stop. */
   more?: { label: string; title: string; lead: string; link?: Link }[];
   links?: Link[];
-  windows?: Window[];
+  windows?: Detail[];
 };
 
 const email = 'eib.erfan@gmail.com';
@@ -37,7 +38,7 @@ const reonsight = 'https://github.com/erfanul007/ReonSightAI';
 const expensexpert = 'https://expensexpert.erfanul.com';
 const litmusDemo = 'https://youtu.be/UBt5ZFu-RE4';
 
-const detail = (name: string, title: string, problem: string, solution: string, result: string): Window => ({
+const detail = (name: string, title: string, problem: string, solution: string, result: string): Detail => ({
   name,
   title,
   rows: [['Problem', problem], ['Solution', solution], ['Result', result]],
@@ -80,6 +81,7 @@ export const start = {
   lead: "I design systems and build them, from the first vague request to the release. These days there's often an AI model inside, and I make sure people can depend on what it does.",
   rows: [
     ['Based in', 'Berlin, Germany'],
+    // The dot screen and the last page on the laptop say so too.
     ['Available', 'Immediately, anywhere in Germany'],
     ['Permit', 'Opportunity Card (Chancenkarte)'],
     ['Experience', 'Around 5 years, mainly .NET and Python'],
