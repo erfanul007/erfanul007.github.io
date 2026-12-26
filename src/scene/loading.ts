@@ -62,7 +62,7 @@ export class Loading {
     await this.buildParts('server parts', SERVER_PARTS, hurry);
     await this.buildParts('desk parts', DESK_PARTS, hurry);
     this.partsBuilt = true;
-    const page = this.terminal.step('project pictures', PAGE_COUNT);
+    const page = this.terminal.step('laptop screens', PAGE_COUNT);
     await drawPages(this.pictures, (name, canvas) => {
       this.renderer.setPage(name, canvas);
       page();

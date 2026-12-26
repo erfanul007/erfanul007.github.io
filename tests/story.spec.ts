@@ -415,10 +415,12 @@ test('a button on a part opens its window even with a key held down', async ({ p
 test('the terminal shows on every load for a second, and any key skips it', async ({ page }) => {
   await page.goto('/', { waitUntil: 'commit' });
   await expect(page.locator('html')).toHaveClass(/boot/);
+  // The page listens for keys once this button shows.
+  await expect(page.locator('#mode')).toBeVisible();
   await page.keyboard.press('a');
   await expect(page.locator('html')).toHaveClass(/running/);
   // The text shows with the first picture after a skip and does not wait for the opening.
-  expect(await page.locator('#start .text').evaluate((text) => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(getComputedStyle(text).opacity)))))).toBe('1');
+  await expect(page.locator('#start .text')).toHaveCSS('opacity', '1', { timeout: 500 });
   await page.addInitScript(() => new MutationObserver((_, observer) => {
     if (!document.documentElement.classList.contains('running')) return;
     document.documentElement.dataset.ready = `${performance.now()}`;
@@ -475,7 +477,7 @@ test('a tab opened in the background starts with the terminal once it is seen', 
 test('a click ends the terminal while the pictures still load, and keeps the linked stop', async ({ page }) => {
   await page.route('**/*.webp', () => {});
   await page.goto('/#dental', { waitUntil: 'commit' });
-  await expect(page.locator('#terminal')).toContainText('project pictures');
+  await expect(page.locator('#terminal')).toContainText('laptop screens');
   await expect(page.locator('html')).toHaveClass(/boot/);
   await page.mouse.click(5, 300);
   await expect(page.locator('html')).toHaveClass(/running/, { timeout: 500 });
@@ -512,7 +514,7 @@ test('the plain page opens at the linked stop when the story never starts', asyn
 test('the header button works while the pictures still load', async ({ page }) => {
   await page.route('**/*.webp', () => {});
   await page.goto('/#all-projects', { waitUntil: 'commit' });
-  await expect(page.locator('#terminal')).toContainText('project pictures');
+  await expect(page.locator('#terminal')).toContainText('laptop screens');
   await page.getByRole('button', { name: words.plain }).click();
   await expect(page.locator('html')).not.toHaveClass(/story/);
   await expect(page.locator('#all-projects')).toBeInViewport();

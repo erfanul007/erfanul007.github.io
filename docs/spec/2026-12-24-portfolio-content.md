@@ -60,7 +60,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The terminal loads the site and sends the question. The orange light runs along the cable, the cable goes tight and draws the rack out of its row. Then the scroll hint starts.
 
-**Terminal.** start erfanul.com. The name and role. Then one line for each step with its count: fonts, light and materials, the two rooms, server parts, desk parts and project pictures. Last: send the question. At the bottom: Tap or press any key to skip, and the share that is done.
+**Terminal.** start erfanul.com. The name and role. Then one line for each step with its count: fonts, light and materials, the two rooms, server parts, desk parts and laptop screens. Last: send the question. At the bottom: Tap or press any key to skip, and the share that is done.
 
 **Screen.** ERFANUL / SOFTWARE ENGINEER, AVAILABLE NOW. When the visitor starts to scroll: WHAT HAVE YOU BUILT? / YOUR QUESTION.
 
