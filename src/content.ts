@@ -747,7 +747,7 @@ export const mapName = 'Map';
 
 export type Job = { dates: string; title: string; company: string; about: string; tools?: string[]; place?: string; bullets?: string[] };
 
-// Bullets are the ones of the published resume, unchanged.
+// Bullets are the ones of the published resume, except the first of the dental platform, which was team work.
 export const jobs = {
   id: 'all-jobs',
   name: allJobs.text,
@@ -839,7 +839,7 @@ export const jobs = {
       tools: tools.dental,
       place: 'Dhaka, Bangladesh',
       bullets: [
-        'Migrated a US-based B2B SaaS, one of North America’s largest dental practice management platforms, from VB.NET 3.5 to C# .NET 6, preparing it for Azure cloud services.',
+        'Worked on moving a US-based B2B SaaS, one of North America’s largest dental practice management platforms, from VB.NET 3.5 to C# .NET 6, preparing it for Azure cloud services.',
         'Fixed unauthorised access to sensitive patient data in production with a central policy-based access control (PBAC) layer across APIs, restricting who sees which records.',
         'Implemented Microsoft Entra SSO (OAuth2/OIDC) for 100k+ users through a feature-flagged progressive rollout.',
         'Built a serverless, independently scaling email service on Azure Functions and Service Bus that sends mail from practices’ own accounts and templates.',

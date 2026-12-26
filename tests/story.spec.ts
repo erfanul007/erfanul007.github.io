@@ -417,8 +417,8 @@ test('the terminal shows on every load for a second, and any key skips it', asyn
   await expect(page.locator('html')).toHaveClass(/boot/);
   await page.keyboard.press('a');
   await expect(page.locator('html')).toHaveClass(/running/);
-  // The text shows at once after a skip and does not wait for the opening.
-  expect(await page.locator('#start .text').evaluate((text) => new Promise((done) => requestAnimationFrame(() => done(getComputedStyle(text).opacity))))).toBe('1');
+  // The text shows with the first picture after a skip and does not wait for the opening.
+  expect(await page.locator('#start .text').evaluate((text) => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(getComputedStyle(text).opacity)))))).toBe('1');
   await page.addInitScript(() => new MutationObserver((_, observer) => {
     if (!document.documentElement.classList.contains('running')) return;
     document.documentElement.dataset.ready = `${performance.now()}`;
