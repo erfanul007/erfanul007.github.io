@@ -747,7 +747,7 @@ export const mapName = 'Map';
 
 export type Job = { dates: string; title: string; company: string; about: string; tools?: string[]; place?: string; bullets?: string[] };
 
-// Bullets start with the ones of the published resume. The work that found no room there follows them.
+// Bullets tell the same facts as the resume, in the words of the page and shorter. The page has room for work the resume leaves out.
 export const jobs = {
   id: 'all-jobs',
   name: allJobs.text,
@@ -767,14 +767,13 @@ export const jobs = {
       tools: tools.invoices,
       place: 'Dhaka, Bangladesh',
       bullets: [
-        'Designed the Python/FastAPI and PostgreSQL backend of an AI VAT-validation product that checks invoices against German and EU tax law and cites the legal provision behind every verdict.',
-        'Took the proof of concept to a multi-tenant SaaS MVP used by pilot customers, with SSO, role-based access, credit billing and audit logs. Each customer has its own PostgreSQL schema and database role.',
-        'Moved validation runs to durable Temporal workflows that resume after a restart. In a load test, 1,000 simulated invoices went through the queue without a failure.',
-        'Stopped worker crashes under load by fixing a memory leak, cutting what a worker held after a finished invoice from about 1.3 GB to about 200 MB, and by admitting invoices only when memory is free.',
-        'Set up an AI gateway (Bifrost) with the DevOps team, giving every developer and app its own key to track and control token costs. Traced the API, workers and LLM calls with OpenTelemetry and Grafana.',
-        'Versioned each customer’s tax-law knowledge graph so a law change goes live only after human approval and can be rolled back.',
-        'Introduced an AI-assisted delivery workflow with Claude Code and reusable agent skills. Reviewed 35+ pull requests and mentored two junior developers.',
-        'Worked on the product’s React frontend.',
+        'Designed the Python backend of a product that checks invoices against German and EU tax law. Every verdict cites the law behind it.',
+        "Took the proof of concept to a multi-tenant SaaS MVP used by pilot customers, with single sign-on, role-based access, credit billing and audit logs. The database itself keeps each customer's data apart.",
+        'Moved the checks to Temporal, so they carry on after a restart. In a load test, 1,000 simulated invoices went through the queue without a failure.',
+        'Stopped workers crashing under load. Fixed a memory leak, which cut what a worker held after each invoice from about 1.3 GB to about 200 MB, and made workers take an invoice only when memory is free.',
+        'Set up an AI gateway (Bifrost) with the DevOps team to track and control token costs for each app. Traced the API, workers and AI calls with OpenTelemetry and Grafana.',
+        "Added versioning to each customer's tax rules. A law change needs human approval, and can be rolled back.",
+        "Brought Claude Code and reusable agent skills into the team's workflow, reviewed 35+ pull requests and mentored two junior developers.",
       ],
     },
     {
@@ -785,10 +784,10 @@ export const jobs = {
       tools: ['.NET 10', 'RabbitMQ', 'Quartz.NET', 'OpenTelemetry'],
       place: 'Dhaka, Bangladesh',
       bullets: [
-        'Created a .NET document-intelligence service that chunks documents and indexes them in pgvector for hybrid search with BM25 sparse vectors and dense embeddings.',
-        'Led development of the background-job system shared by the quality-management microservices. It runs custom recurrence schedules and is traced with OpenTelemetry.',
-        'Turned RabbitMQ messaging into a shared library for the microservices, and set up CI/CD for several of them.',
-        'Developed an email template manager with branding, multi-language support and placeholders, so admins edit notification emails themselves.',
+        'Built a .NET service that makes documents searchable. It splits them into chunks and indexes them in pgvector for hybrid search, by keyword (BM25) and by meaning (embeddings).',
+        'Led development of the background-job system that the quality-management microservices share, with custom recurrence schedules and OpenTelemetry tracing.',
+        'Turned RabbitMQ messaging into a shared library, and set up CI/CD for several of the microservices.',
+        'Built an email template manager, so admins can edit notification emails themselves, in several languages.',
       ],
     },
     {
@@ -799,12 +798,11 @@ export const jobs = {
       tools: tools.assistant,
       place: 'Dhaka, Bangladesh',
       bullets: [
-        'Led a team of six on a transfer-pricing tax platform and a multi-agent GraphRAG assistant (Python, CrewAI), a private chat over the client’s documents. Set technical direction and mentored two engineers.',
-        'Cut the assistant’s response time from 10 minutes to under 2 minutes on the client’s own GPU cluster by keeping each agent conversation on the model instance that already has its context cached.',
-        'Scored answer quality with LLM-as-a-judge evaluation, and kept long conversations within the context window by summarising earlier turns.',
-        'Converted 3 TB of PDFs, Office files and images into text with Docling (Python) for the knowledge graph.',
-        'Handled technical communication with the client for both products, and contributed to both React frontends.',
-        'Reviewed 45+ pull requests across both products.',
+        "Led a team of six on two products, a tax platform and a private multi-agent assistant that answers from the client's documents (GraphRAG). Set the technical direction and mentored two engineers.",
+        "Cut the assistant's response time from 10 minutes to under 2. Each conversation stays on one self-hosted model instance and reuses its cache.",
+        'Had an AI model score the answers (LLM-as-a-judge), and summarised long conversations to fit the context window.',
+        'Converted 3 TB of PDFs, Office files and images into text for the knowledge graph, with a pipeline around Docling.',
+        'Handled the technical communication with the client, reviewed 45+ pull requests and worked on both React frontends.',
       ],
     },
     {
@@ -815,11 +813,11 @@ export const jobs = {
       tools: tools.bid,
       place: 'Dhaka, Bangladesh',
       bullets: [
-        'Built core modules of a .NET bid-management platform for a large German energy company, and was the platform’s largest contributor with 150+ merged pull requests.',
-        'Orchestrated AI analysis of bid documents (RFQ, technical, pricing) in background jobs, with progress tracking and a circuit breaker that pauses calls when the AI service keeps failing.',
-        'Connected the modules through MassTransit and RabbitMQ events, opened bids automatically from CRM opportunities in Snowflake, and integrated SharePoint and AWS (S3, SES, CloudWatch).',
-        'Automated bid approval and e-signature with workflow rules, document version locking and approval reports.',
-        'Designed the architecture and AWS cost model of a power-utility platform sized for 7,500 sensor messages/sec.',
+        'Built core modules of the platform as its largest contributor, with 150+ merged pull requests.',
+        'Built the background jobs that run the AI analysis of bid documents, with progress tracking and a circuit breaker for when the AI service fails.',
+        "Connected the modules with RabbitMQ events, and integrated SharePoint and AWS. A new opportunity in the client's CRM opens a bid automatically, through Snowflake.",
+        'Automated approval and e-signature, with document version locking and approval reports.',
+        'Also designed the architecture and AWS cost model of a power-utility platform, with a target of 7,500 sensor messages a second.',
       ],
     },
     {
@@ -830,9 +828,8 @@ export const jobs = {
       tools: ['.NET 8', 'Node.js', 'Angular'],
       place: 'Dhaka, Bangladesh',
       bullets: [
-        'Migrated a hiring platform from Node.js to .NET 8, restructuring it as a modular monolith.',
-        'Delivered task management and other major UI features for a leading Angular-based project management product.',
-        'Reviewed pull requests and mentored teammates.',
+        'Moved the hiring platform to .NET 8 and restructured it as a modular monolith.',
+        'Built task management and other major UI features for an Angular project management product. Also reviewed pull requests and mentored teammates.',
       ],
     },
     {
@@ -843,10 +840,10 @@ export const jobs = {
       tools: tools.dental,
       place: 'Dhaka, Bangladesh',
       bullets: [
-        'Worked in a team of about 40 engineers migrating one of North America’s largest dental practice management platforms from VB.NET (.NET Framework 3.5) to C# (.NET 6), preparing it for Azure.',
-        'Owned the Microsoft Entra SSO (OAuth2/OIDC) rollout for 100,000+ users, one practice group at a time.',
-        'Tightened patient-data access under HIPAA by leading the central policy-based access control (PBAC) work.',
-        'Built a serverless email service on Azure Functions that sends mail from each practice’s own account.',
+        'Built single sign-on with Microsoft Entra for 100,000+ users, and rolled it out one practice group at a time.',
+        'Led the work on central policy-based access control (PBAC) for patient records, under HIPAA requirements.',
+        "Built a serverless email service on Azure Functions and Service Bus that sends mail from each practice's own account.",
+        "Worked in a team of about 40 engineers moving one of North America's largest platforms for dental practices from VB.NET to C# and .NET 6.",
       ],
     },
   ] as Job[],
