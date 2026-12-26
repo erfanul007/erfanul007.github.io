@@ -19,7 +19,9 @@ npm run dev
 
 ## Deploy
 
-A push to `main` builds the site and publishes it to [GitHub Pages](.github/workflows/deploy.yml) and [Cloudflare Pages](.github/workflows/cloudflare.yml) until the domain has moved to Cloudflare. A push to a `feature/` branch gets a preview link on Cloudflare.
+A push to `main` builds the site and publishes it to [Cloudflare Pages](.github/workflows/cloudflare.yml). A push to a `feature/` branch gets a preview link.
+
+GitHub Pages stays switched on in the repo settings with `erfanul.com` as its domain, because it redirects the old `erfanul007.github.io` links.
 
 ## Work on it
 

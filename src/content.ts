@@ -7,7 +7,7 @@ export type Text = string | (string | Link)[];
 export type Tools = { tools: string[] };
 export type Row = [label: string | Link, content: Text | Tools];
 /** A short text that opens from a part of the scene. */
-export type Detail = { name: string; title: string; rows: Row[] };
+type Detail = { name: string; title: string; rows: Row[] };
 
 export type Stop = {
   id: string;
@@ -745,7 +745,7 @@ export const story = {
 };
 export const mapName = 'Map';
 
-export type Job = { dates: string; title: string; company: string; about: string; tools?: string[]; place?: string; bullets?: string[] };
+type Job = { dates: string; title: string; company: string; about: string; tools?: string[]; place?: string; bullets?: string[] };
 
 // Bullets tell the same facts as the resume, in the words of the page and shorter. The page has room for work the resume leaves out.
 export const jobs = {
@@ -881,7 +881,7 @@ export const skills = {
   ] as Row[],
 };
 
-export type Project = { name: string; href?: string; state: string; about: string; tools: string[] };
+type Project = { name: string; href?: string; state: string; about: string; tools: string[] };
 
 export const projects = {
   id: 'all-projects',
