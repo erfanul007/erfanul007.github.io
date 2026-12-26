@@ -261,5 +261,5 @@ The system drawing on each page is our own SVG, because Mermaid cannot play numb
 
 | Address | The decision it explains |
 |---|---|
-| `/work/invoice-checks` | How a proof of concept became a product for several customers. It covers isolation, durable work and load. How the checks work stays with the company. Built, and opened by the System design button at Invoice checks |
+| `/work/invoice-checks` | How a proof of concept became a product for several customers. It covers isolation, durable work, load and working with the team. How the checks work stays with the company. Built, and opened by the System design button at Invoice checks |
 | `/work/careerops` | How one backend serves people and their AI agents. The page covers the whole system. The user profile has its own section, because it decides how the agents work for each user. Built, and opened by the System design button at CareerOps |
