@@ -1,0 +1,130 @@
+---
+import Link from '../components/Link.astro';
+import Fold from '../components/Fold.astro';
+import Links from '../components/Links.astro';
+import Rows from '../components/Rows.astro';
+import Stop from '../components/Stop.astro';
+import Stage from '../components/Stage.astro';
+import Tools from '../components/Tools.astro';
+import { jobs, mapName, projects, site, skills, start, stops, story } from '../content';
+import Page from '../layouts/Page.astro';
+import { LENGTH } from '../scene/timeline';
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  description: site.description,
+  url: `${site.url}/`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Berlin', addressCountry: 'DE' },
+  sameAs: site.profiles,
+};
+const chapters = stops.filter((stop) => !stop.parent);
+const under = (id: string) => stops.filter((stop) => stop.parent === id);
+---
+<Page title={site.title} description={site.description} path="/">
+  <script type="application/ld+json" is:inline slot="head" set:html={JSON.stringify(person)} />
+  <script is:inline slot="head">
+    // Runs before the first paint, so neither way to read the site flashes up in the other.
+    try {
+      if (window.WebGL2RenderingContext && !sessionStorage.plain && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('story', 'boot');
+      }
+    } catch {
+      // A browser that blocks storage gets the plain page.
+    }
+  </script>
+  <button slot="bar" id="mode" type="button" hidden>{story.name}</button>
+  <button slot="bar" class="open-map" type="button" popovertarget="map"><b id="here"></b><span>{mapName}</span><svg class="ring" aria-hidden="true"><rect width="100%" height="100%" pathLength="1" /></svg><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12" /><path d="M2 8h12" /><path d="M2 12h12" /></svg></button>
+  <div id="track" style={`--screens: ${LENGTH}`}><div id="stage" class="page">
+    <Stage />
+    <main>
+      <section id="start">
+        <div class="text">
+          <h1>{site.name}</h1>
+          <p class="role">{site.role} ({site.focus})</p>
+          <p class="lead">{start.lead}</p>
+          <Rows rows={start.rows} />
+          <Links links={start.links} />
+        </div>
+        <img src="/rack.webp" width="1200" height="800" loading="lazy" alt={story.rackPicture} />
+      </section>
+      {
+        chapters.map((chapter) => (
+          <>
+            <Stop stop={chapter}>
+              {chapter.id === 'projects' && <img src="/desk.webp" width="1200" height="800" loading="lazy" alt={story.deskPicture} />}
+            </Stop>
+            {under(chapter.id).map((stop) => <Stop stop={stop} />)}
+            {chapter.id === 'experience' && (
+              <div class="full">
+                <Fold id={jobs.id} name={jobs.name} open>
+                  <ol class="list">
+                    {jobs.items.map((job) => (
+                      <li>
+                        <p class="label">{job.dates}</p>
+                        <p><b>{job.title}</b>, {job.company}</p>
+                        <p class="lead">{job.about}</p>
+                        {job.tools && <Tools tools={job.tools} />}
+                        {job.bullets && (
+                          <details class="job">
+                            <summary aria-label={`${jobs.details}: ${job.title}, ${job.dates}`}>{jobs.details}</summary>
+                            <p class="label">{job.place}</p>
+                            <ul>{job.bullets.map((bullet) => <li>{bullet}</li>)}</ul>
+                          </details>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                </Fold>
+              </div>
+            )}
+            {chapter.id === 'skills' && <div class="full"><Fold id={skills.id} name={skills.name} open={false}><Rows rows={skills.rows} /></Fold></div>}
+            {chapter.id === 'projects' && (
+              <div class="full">
+                <Fold id={projects.id} name={projects.name} open={false}>
+                  <ul class="list">
+                    {projects.items.map((project) => (
+                      <li>
+                        <p class="label">{project.state}</p>
+                        <p>{project.href ? <Link href={project.href}><b>{project.name}</b></Link> : <b>{project.name}</b>}</p>
+                        <p class="lead">{project.about}</p>
+                        <Tools tools={project.tools} />
+                      </li>
+                    ))}
+                  </ul>
+                </Fold>
+              </div>
+            )}
+          </>
+        ))
+      }
+    </main>
+    <nav id="map" popover aria-label={mapName}>
+      <ol>
+        {chapters.map((stop) => (
+          <li>
+            <a href={`#${stop.id}`}>{stop.name}</a>
+            {under(stop.id).length > 0 && (
+              <ol>{under(stop.id).map((sub) => <li><a href={`#${sub.id}`}>{sub.name}</a></li>)}</ol>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <p id="offer" hidden>{story.slow} <button type="button">{story.slowLink}</button> <button type="button" class="close">{story.close}</button></p>
+  </div></div>
+  <dialog id="window" class="dialog">
+    <canvas aria-hidden="true"></canvas>
+    <div class="window"></div>
+    <button type="button" class="close">{story.close}</button>
+  </dialog>
+  <script>
+    import '../story-mode';
+
+    // Following a link does not close a popover.
+    const map = document.querySelector<HTMLElement>('#map')!;
+    map.addEventListener('click', (e) => (e.target as Element).closest('a') && map.matches(':popover-open') && map.hidePopover());
+  </script>
+</Page>

@@ -1,0 +1,52 @@
+---
+import Link from '../components/Link.astro';
+import { site, story } from '../content';
+import '../style.css';
+import '../plain.css';
+import '../story.css';
+type Props = { title: string; description: string; path?: string };
+const { title, description, path } = Astro.props;
+const url = path && new URL(path, site.url).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0c0e10" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {['barlow-400', 'barlow-600', 'b612-mono'].map((font) => (
+      <link rel="preload" href={`/fonts/${font}.woff2`} as="font" type="font/woff2" crossorigin />
+    ))}
+    {url ? (
+      <>
+        <link rel="canonical" href={url} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={url} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:site_name" content={site.name} />
+        <meta property="og:image" content={new URL('/share.jpg', site.url).href} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={story.deskPicture} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="bar">
+      <a href="/">{site.shortName}</a>
+      <slot name="bar" />
+      <Link href={site.resume.href}>{site.resume.text}</Link>
+    </header>
+    <slot />
+  </body>
+</html>

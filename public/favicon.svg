@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- An E for Erfanul, placed by the orange pointer of the scene. The E follows the browser's light or dark theme. -->
+  <style>.e{stroke:#0c0e10}@media (prefers-color-scheme:dark){.e{stroke:#e9ecec}}</style>
+  <mask id="gap">
+    <path fill="#fff" d="M0 0h32v32H0z"/>
+    <path d="M13.4 11.4l17.6 7.4-7.7 2.9-3 7.7z" stroke="#000" stroke-width="7.5" stroke-linejoin="round"/>
+  </mask>
+  <path class="e" mask="url(#gap)" d="M20 4H7a5 5 0 0 0-5 5v14a5 5 0 0 0 5 5h10M2 16h6" fill="none" stroke-width="4"/>
+  <path d="M13.4 11.4l17.6 7.4-7.7 2.9-3 7.7z" fill="#ff8a4c" stroke="#ff8a4c" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

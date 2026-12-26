@@ -1,0 +1,12 @@
+---
+import { DOT_LETTER, eachDot } from '../scene/lettering';
+// The name of a chapter in the letters of the dot screen. The page text holds the name too.
+type Props = { name: string };
+const { name } = Astro.props;
+let dots = '';
+eachDot(name.toUpperCase(), 0, 0, 1, (x, y) => (dots += `M${x + 0.5} ${y + 0.5}h0`));
+const columns = name.length * DOT_LETTER.step;
+---
+<div class="sign" aria-hidden="true" style={`--columns: ${columns}; --rows: ${DOT_LETTER.height}`}>
+  <svg viewBox={`0 0 ${columns} ${DOT_LETTER.height}`}><path d={dots} /></svg>
+</div>

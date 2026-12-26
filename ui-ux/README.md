@@ -1,20 +1,16 @@
 # UI and UX
 
-How the site looks and moves. The code owns the implementation. This file owns the choices and why they were made.
-
-## Chosen look
-
-Nothing chosen yet. Once the owner picks a direction, record colour, type, space and motion here, each with its reason.
+How the site looks and moves. The code owns the implementation. The spec in `docs/spec/` owns the choices and why they were made. This file owns how a look gets chosen.
 
 ## Prototypes
 
 The owner approves the look from working prototypes, not static mockups.
 
-- One round is one page: `ui-ux/prototypes/YYYY-MM-DD-<topic>.html`. It opens in a browser without a build step.
-- It holds 2 or 3 versions with a switcher, using the site's real text and real motion.
-- Versions differ in idea, not only in colour.
+- Prototypes live on a local `prototype/<topic>` branch. That branch is never pushed or merged. Once the owner has decided, only the approved page stays on it, and the branch is deleted when the build has replaced it.
+- The spec records the decision in words: colour, type, space and motion, each with its reason. No prototype, mockup or screenshot reaches `main`.
+- The owner agrees to the idea in a few sentences before anything is built.
+- One round is one HTML page that opens without a build step, using the site's real text and real motion.
+- With 2 or 3 versions, they differ in idea, not only in colour.
 - Each version works at phone width and with reduced motion, and states its download size.
-- After the pick, delete the other versions and record the choice above.
-- The chosen version stays as the reference. The build does not reuse its code.
 
 A section needs its own prototype only when it adds a new kind of motion.

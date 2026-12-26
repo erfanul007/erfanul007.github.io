@@ -1,0 +1,39 @@
+---
+import type { Stop } from '../content';
+import Fold from './Fold.astro';
+import Links from './Links.astro';
+import Rows from './Rows.astro';
+import Sign from './Sign.astro';
+type Props = { stop: Stop };
+const { stop } = Astro.props;
+const { id, parent, label, title, lead, rows, more = [], links, windows = [] } = stop;
+const Heading = parent ? 'h3' : 'h2';
+const Subheading = parent ? 'h4' : 'h3';
+---
+<section id={id} class:list={['stop', { chapter: !parent }]}>
+  {!parent && <Sign name={label} />}
+  <div class="text">
+    <p class="label">{label}</p>
+    <Heading>{title}</Heading>
+    {lead && <p class="lead">{lead}</p>}
+    {rows && <Rows rows={rows} />}
+    {links && <Links links={links} />}
+  </div>
+  <slot />
+  {
+    more.map((block) => (
+      <div class="text more">
+        <p class="label">{block.label}</p>
+        <Subheading>{block.title}</Subheading>
+        <p class="lead">{block.lead}</p>
+        {block.link && <Links links={[block.link]} />}
+      </div>
+    ))
+  }
+  {windows.length > 0 && (
+    <div class="folds">
+      {/* More than two open details would be longer than the text of their stop. */}
+      {windows.map((w, i) => <Fold name={w.name} title={w.title} open={i < 2}><Rows rows={w.rows} /></Fold>)}
+    </div>
+  )}
+</section>

@@ -1,0 +1,7 @@
+---
+import Link from './Link.astro';
+import type { Text } from '../content';
+type Props = { text: Text };
+const { text } = Astro.props;
+---
+{[text].flat().map((part) => (typeof part === 'string' ? part : <Link href={part.href}>{part.text}</Link>))}

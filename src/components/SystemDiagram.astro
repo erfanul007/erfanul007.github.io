@@ -1,0 +1,115 @@
+---
+import { diagramButton, type SystemWords } from '../content';
+import type { Box, Drawing } from './drawings';
+import Mark from './Mark.astro';
+type Props = SystemWords & Drawing;
+const { alt, nodes, groups, steps, layouts, lit, icons } = Astro.props;
+
+if ([lit, ...layouts.map(({ routes }) => routes)].some((list) => list.length !== steps.length)) throw new Error(`"${alt}" needs one route and one list of lit parts for each step.`);
+
+/** The time one step has, enough to read its line. */
+const SECONDS = 4;
+const share = 1 / steps.length;
+/** Each step has its turn in one long loop, and its marks show only then. */
+const turn = (i: number) => ({ dur: `${SECONDS * steps.length}s`, begin: `${i * SECONDS}s`, repeatCount: 'indefinite' });
+const showsOnce = { attributeName: 'opacity', values: '1;0', keyTimes: `0;${share}`, calcMode: 'discrete' } as const;
+/** The place to press around a number, larger than the number itself. */
+const TARGET = { width: 34, height: 44 };
+const NUMBER_RADIUS = 10;
+const target = ([x, y]: [number, number], [width, height]: [number, number]) =>
+  `left: ${(x - TARGET.width / 2) / width * 100}%; top: ${(y - TARGET.height / 2) / height * 100}%; width: ${TARGET.width / width * 100}%; height: ${TARGET.height / height * 100}%`;
+/** Boxes for the notes inside a part, below its name. */
+const partBoxes = ([x, y, width, height]: Box, count: number, way: 'down' | 'along' | 'none'): Box[] => {
+  if (way === 'none') return [];
+  const high = (height - 44) / count;
+  const wide = (width - 10) / count;
+  return Array.from({ length: count }, (_, i) =>
+    way === 'down' ? [x + 8, y + 36 + i * high, width - 16, high - 6] : [x + 8 + i * wide, y + 32, wide - 6, height - 40]);
+};
+const rect = ([x, y, width, height]: Box) => ({ x, y, width, height, rx: 7 });
+---
+<div class="system" data-seconds={SECONDS} style={`--number: ${2 * NUMBER_RADIUS / TARGET.width * 100}%`}>
+  {layouts.map(({ name, size, boxes, groups: around, inside = {}, marks = [], labelAt, routes }) => (
+    <div class={name}>
+      <svg viewBox={`0 0 ${size.join(' ')}`} role="img" aria-label={alt}>
+        <defs><marker id={`tip-${name}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l6 3-6 3" /></marker></defs>
+        {Object.entries(groups).filter(([id]) => around[id]).map(([id, group]) => (
+          <><rect class="group" {...rect(around[id])} /><text class="group-name" x={around[id][0] + labelAt} y={around[id][1] + 21}>{group}</text></>
+        ))}
+        {routes.map(({ path }) => <path class="route" d={path} marker-end={`url(#tip-${name})`} />)}
+        {routes.map(({ path }, i) => (
+          <g class="now" opacity="0">
+            <path d={path} />
+            <circle r="4"><animateMotion path={path} {...turn(i)} calcMode="linear" keyPoints="0;1;1" keyTimes={`0;${share * 0.8};1`} /></circle>
+            <animate {...showsOnce} {...turn(i)} />
+          </g>
+        ))}
+        {Object.entries(nodes).map(([id, [title, ...notes]]) => {
+          const [x, y, width] = boxes[id];
+          return (
+            <>
+              <rect class="node" {...rect(boxes[id])} />
+              {icons[id] && <path class="icon" d={icons[id]} transform={`translate(${x + width - 22} ${y + 9})`} />}
+              <text class="name" x={x + 10} y={y + 23}>{title}</text>
+              {id in inside
+                ? partBoxes(boxes[id], notes.length, inside[id]).map((box, i) => (
+                    <><rect class="part" {...rect(box)} /><text x={box[0] + 7} y={inside[id] === 'down' ? box[1] + box[3] / 2 + 4 : box[1] + 17}>{notes[i]}</text></>
+                  ))
+                : <text x={x + 10} y={y + 42}>{[notes[0], ...notes.slice(1).map((note) => note.toLowerCase())].join(', ')}</text>}
+            </>
+          );
+        })}
+        {marks.map((mark) => <Mark {...mark} />)}
+        {routes.map(({ number: [x, y] }, i) => (
+          <><circle class="number" cx={x} cy={y} r={NUMBER_RADIUS} /><text class="digit" x={x} y={y + 4.5}>{i + 1}</text></>
+        ))}
+        {routes.map(({ number: [cx, cy], marks = [] }, i) => (
+          <g class="now" opacity="0">
+            {lit[i].map((id) => <rect class="lit" {...rect(boxes[id])} />)}
+            {marks.map((mark) => <Mark {...mark} />)}
+            <circle class="ring" cx={cx} cy={cy} r={NUMBER_RADIUS} />
+            <animate {...showsOnce} {...turn(i)} />
+          </g>
+        ))}
+      </svg>
+      {routes.map(({ number }, i) => <button type="button" class="jump" data-step={i} style={target(number, size)} aria-label={`${i + 1}. ${steps[i]}`} hidden></button>)}
+    </div>
+  ))}
+  <ol>{steps.map((step, i) => <li class:list={{ on: i === 0 }}>{step}</li>)}</ol>
+  <button type="button" class="pause" data-play={diagramButton.play} data-pause={diagramButton.pause} hidden>{diagramButton.pause}</button>
+</div>
+<script>
+  for (const system of document.querySelectorAll<HTMLElement>('.system')) {
+    const drawings = system.querySelectorAll('svg');
+    const steps = system.querySelectorAll('li');
+    const jumps = system.querySelectorAll<HTMLButtonElement>('.jump');
+    const pause = system.querySelector<HTMLButtonElement>('.pause')!;
+    const seconds = Number(system.dataset.seconds);
+
+    // The line and the numbers follow the drawing.
+    const follow = () => {
+      const now = Math.floor(drawings[0].getCurrentTime() / seconds) % steps.length;
+      steps.forEach((step, i) => step.classList.toggle('on', i === now));
+      for (const jump of jumps) jump.ariaCurrent = Number(jump.dataset.step) === now ? 'step' : null;
+    };
+    setInterval(follow, 100);
+
+    for (const jump of jumps) {
+      jump.hidden = false;
+      jump.addEventListener('click', () => {
+        for (const drawing of drawings) drawing.setCurrentTime(Number(jump.dataset.step) * seconds);
+        follow();
+      });
+    }
+    // Movement that goes on needs a way to stop it.
+    pause.hidden = false;
+    pause.addEventListener('click', () => {
+      const stop = !drawings[0].animationsPaused();
+      for (const drawing of drawings) {
+        if (stop) drawing.pauseAnimations();
+        else drawing.unpauseAnimations();
+      }
+      pause.textContent = stop ? pause.dataset.play! : pause.dataset.pause!;
+    });
+  }
+</script>

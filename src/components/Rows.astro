@@ -1,0 +1,16 @@
+---
+import type { Row } from '../content';
+import Tools from './Tools.astro';
+import Words from './Words.astro';
+type Props = { rows: Row[] };
+---
+<dl class="rows">
+  {
+    Astro.props.rows.map(([label, content]) => (
+      <div>
+        <dt><Words text={[label]} /></dt>
+        <dd>{typeof content === 'object' && 'tools' in content ? <Tools tools={content.tools} /> : <Words text={content} />}</dd>
+      </div>
+    ))
+  }
+</dl>

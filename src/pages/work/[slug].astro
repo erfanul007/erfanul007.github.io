@@ -1,0 +1,30 @@
+---
+import Links from '../../components/Links.astro';
+import Rows from '../../components/Rows.astro';
+import SystemDiagram from '../../components/SystemDiagram.astro';
+import { drawings } from '../../components/drawings';
+import { systemDesigns, site } from '../../content';
+import Page from '../../layouts/Page.astro';
+
+export const getStaticPaths = () => systemDesigns.map((design) => ({ params: { slug: design.path.split('/')[2] }, props: design }));
+type Props = (typeof systemDesigns)[number];
+const { id, path, label, title, description, lead, sections, links } = Astro.props;
+---
+<Page title={`${label}, ${site.shortName}`} description={description} path={path}>
+  <main class="design">
+    <p class="label">{label}</p>
+    <h1>{title}</h1>
+    <p class="lead">{lead}</p>
+    {sections.map(({ title, text = [], system, rows, decisions = [], flow }) => (
+      <section>
+        <h2>{title}</h2>
+        {text.map((paragraph) => <p>{paragraph}</p>)}
+        {system && <SystemDiagram {...system} {...drawings[id]} />}
+        {rows && <Rows rows={rows} />}
+        {decisions.map((decision) => <><h3>{decision.title}</h3><Rows rows={decision.rows} /></>)}
+        {flow && <ol class="flow">{flow.map((step) => <li>{step.map(([name, note]) => <p><b>{name}</b> <span>{note}</span></p>)}</li>)}</ol>}
+      </section>
+    ))}
+    <Links links={links} />
+  </main>
+</Page>

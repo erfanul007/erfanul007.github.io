@@ -1,0 +1,9 @@
+---
+import Link from './Link.astro';
+import type { Link as LinkText } from '../content';
+type Props = { links: LinkText[] };
+const { links } = Astro.props;
+---
+<div class="links">
+  {links.map((link) => <Link href={link.href}>{link.text}</Link>)}
+</div>

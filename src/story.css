@@ -1,0 +1,230 @@
+/* The story: the page's own texts over the scene. The class is on the root while it runs. */
+
+.story { --pad: max(clamp(1.25rem, 4.4vw, 4rem), (100vw - 110rem) / 2) }
+
+/* The map and the windows are smoked glass, like the door of a rack: nearly black, with the colours of the scene glowing through. */
+.story :is(#map, .open-map, .dialog) {
+  --soft: #bec7ca;
+  --line: rgb(255 255 255 / .12);
+  border-color: var(--line);
+  background: linear-gradient(160deg, rgb(255 255 255 / .05), transparent 40%), rgb(12 15 17 / .5);
+  backdrop-filter: blur(1.5rem) saturate(1.9) brightness(.8);
+  box-shadow: inset 0 1px rgb(255 255 255 / .1), 0 1.25rem 3rem rgb(0 0 0 / .5);
+}
+/* The scene goes out of focus, so its words do not compete with the ones in the window. */
+.dialog::backdrop { background: rgb(0 0 0 / .35); backdrop-filter: blur(.25rem); animation: haze .3s ease-out }
+@keyframes haze { from { background: transparent; backdrop-filter: blur(0) } }
+@media (prefers-reduced-transparency: reduce) {
+  .story :is(#map, .open-map, .dialog) { background: var(--surface); backdrop-filter: none }
+  .dialog::backdrop { background: rgb(0 0 0 / .6); backdrop-filter: none }
+}
+/* Without blur the words would stand on a sharp scene. */
+@supports not (backdrop-filter: blur(1px)) {
+  .story :is(#map, .open-map, .dialog) { background: var(--surface) }
+  .dialog::backdrop { background: rgb(0 0 0 / .6) }
+}
+
+/* The scene places these, or the plain page has no use for them. */
+#scene, #wires, #lead, #dock, #terminal, .pointer, .part-label { display: none }
+.story :is(#start img, .chapter img, .sign, .full) { display: none }
+
+.story .bar { position: fixed; inset: 0 0 auto; z-index: 10; padding: 0 var(--pad); background: none; border: 0 }
+.story #track { height: calc(var(--screens) * 100svh + 100lvh) }
+/* A phone hides its address bar while scrolling. The layout keeps the small height, and only the picture goes on below it. */
+.story #stage { position: sticky; top: 0; height: 100svh; overflow-x: clip }
+.story :is(#scene, #lead, #wires) { display: block; position: absolute; inset: 0 auto auto 0; width: 100%; height: 100lvh; pointer-events: none }
+
+.story .text { position: absolute; left: var(--pad); top: 50%; z-index: 2; width: min(28.75rem, 36vw); margin: 0; opacity: 0; pointer-events: none }
+.story .text.on { pointer-events: auto }
+/* At the desk the text stands on the other side. */
+.story :is(#projects, #projects ~ .stop) .text { left: auto; right: var(--pad) }
+/* A soft dark ground behind the words, so a bright part never runs into them. */
+.story .text::before { content: ''; position: absolute; z-index: -1; inset: -3rem -3rem -3rem calc(var(--pad) * -1); background: linear-gradient(90deg, var(--ground) calc(100% - 3rem), transparent); opacity: .82; mask: linear-gradient(transparent, #000 3rem calc(100% - 3rem), transparent) }
+.story :is(#projects, #projects ~ .stop) .text::before { inset: -3rem calc(var(--pad) * -1) -3rem -3rem; background: linear-gradient(-90deg, var(--ground) calc(100% - 3rem), transparent) }
+/* Until the scene is ready the words stand there alone. */
+.story:not(.running) #start .text, .story:not(.running) section:target > .text:not(.more) { opacity: 1; transform: translateY(-50%) }
+.story:not(.running):has(section:target) #start .text { opacity: 0 }
+
+/* The rows of the skills light up with their cords. */
+.running #skills .text > .rows > div > * { transition: opacity .25s }
+.running #skills .text > .rows > div:not(.lit) > * { opacity: .72 }
+
+/* The windows are buttons on the parts. */
+.story .fold > summary span { display: none }
+/* Above the pointers, so no arrow covers a name. */
+.story .folds > .fold { position: absolute; left: 0; top: 0; z-index: 5; opacity: 0; pointer-events: none }
+.story .folds > .fold.on { pointer-events: auto }
+.story .folds > .fold > summary { display: flex; align-items: center; gap: .5625rem; width: max-content; min-height: 2.25rem; padding: 0 .75rem 0 .625rem; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--surface); font-size: .75rem; line-height: 1 }
+.story .folds > .fold > summary::before { content: ''; width: .4375rem; height: .4375rem; margin: 0 .1875rem; border-radius: 50%; background: var(--hot); outline: 1px solid var(--hot); outline-offset: .1875rem; transition: outline-offset .2s }
+.story .folds > .fold > summary:hover { border-color: var(--hot) }
+.story .folds > .fold > summary:hover::before { outline-offset: .3125rem }
+
+/* These move in most frames. A layer of their own spares the page under them a repaint. */
+.story :is(.folds > .fold, .part-label, .pointer, #dock, #lead, #wires) { will-change: transform, opacity }
+
+#lead path { fill: none; stroke: #000; stroke-width: 5; stroke-linecap: round }
+#lead path + path { stroke: #4b5458; stroke-width: 3 }
+#lead path + path + path { stroke: var(--hot); stroke-width: 1.4; stroke-dasharray: 3 22; animation: feed .7s linear infinite }
+#lead rect { fill: #59646a; stroke: #000 }
+#lead .left, #lead .right { transition: translate .2s }
+#lead .closed .left { translate: 3px }
+#lead .closed .right { translate: -3px }
+@keyframes feed { to { stroke-dashoffset: -25 } }
+
+#wires { z-index: 1 }
+#wires path { fill: none; stroke: var(--soft) }
+#wires .hot { stroke: var(--hot) }
+#wires .route { stroke: var(--hot); stroke-dasharray: 2 5 }
+#wires circle { fill: var(--hot) }
+.story .part-label { display: block; position: absolute; left: 0; top: 0; z-index: 3; opacity: 0; pointer-events: none; text-decoration: none; text-shadow: 0 0 .5rem var(--ground), 0 0 .25rem var(--ground) }
+.story .part-label.on { pointer-events: auto }
+/* Room for a thumb around the words. */
+.part-label::after { content: ''; position: absolute; inset: -.625rem }
+.story .part-label:is(:hover, :focus-visible) { color: var(--hot); border-color: var(--hot) }
+.part-label b, .part-label span { display: block }
+.part-label.left { text-align: right }
+.part-label span { font: 400 .75rem/1.6 var(--mono); color: var(--soft) }
+
+.story #dock:not([hidden]) { display: block; position: absolute; left: 0; top: 0; z-index: 3; border-radius: .4375rem; cursor: pointer }
+#dock:hover { outline: 1px solid var(--hot); outline-offset: .625rem }
+#dock span { position: absolute; right: 0; top: 100%; padding-top: .875rem; font: 400 .75rem var(--mono); color: var(--soft) }
+
+.story .pointer { --color: var(--ink); contain: layout; display: block; position: absolute; left: 0; top: 0; z-index: 4; opacity: 0; pointer-events: none; transform-origin: 0 0 }
+/* The trail of the light a pointer flies out of, and back into. */
+.pointer i { position: absolute; left: .125rem; top: 0; width: 4rem; height: .1875rem; border-radius: 1rem; background: linear-gradient(90deg, var(--hot), transparent); transform-origin: 0 50% }
+.pointer > svg { display: block; width: .9375rem; height: 1.125rem; fill: var(--color); stroke: var(--ground); stroke-width: 1.2; stroke-linejoin: round; transform-origin: 0 0; transition: scale .12s, fill .35s }
+.pointer span { position: absolute; left: 0; top: 0; padding: .0625rem .4375rem .125rem; border-radius: .1875rem .5rem .5rem; background: var(--color); color: var(--ground); font: 500 .75rem/1.4 Barlow, sans-serif; white-space: nowrap; opacity: 0; transition: background .2s, opacity .18s }
+.pointer.arrived span { opacity: 1 }
+.pointer span svg { display: inline-block; width: .625rem; height: .625rem; margin-right: .25rem; vertical-align: -.03125rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+.pointer.erfanul { --color: var(--hot) }
+.pointer:not(.arrived, .checked) { --color: var(--hot) }
+.pointer.checked { --color: var(--up) }
+.pointer.checked .tick { stroke-dasharray: 1; animation: tick .3s ease-out }
+.pointer.checked.arrived::before { content: ''; position: absolute; left: -1.25rem; top: -1.25rem; width: 2.5rem; height: 2.5rem; border: 2px solid var(--up); border-radius: 50%; opacity: 0; animation: ring .7s cubic-bezier(.2, .6, .4, 1) }
+@keyframes tick { from { stroke-dashoffset: 1 } }
+@keyframes ring { from { scale: .2; opacity: 1 } 50% { opacity: .9 } to { scale: 1.3; opacity: 0 } }
+.pointer.failed { --color: var(--bad) }
+.pointer.pressed > svg { scale: .78 }
+
+#offer { position: fixed; left: 50%; bottom: 1rem; z-index: 6; translate: -50%; width: max-content; max-width: calc(100% - 1.5rem); padding: .625rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); font-size: .875rem }
+#offer button { all: unset; cursor: pointer; padding: .5rem; color: var(--hot); text-decoration: underline }
+#offer .close { color: var(--soft) }
+#offer button:focus-visible { outline: 2px solid var(--hot) }
+
+.dialog { width: min(36rem, 100vw - 1.5rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: .625rem; color: var(--ink); overscroll-behavior: contain }
+.dialog[open] { display: flex; flex-direction: column; animation: slit .42s cubic-bezier(.6, 0, .15, 1) }
+/* Its colours are read by the script: ground, lit dots and unlit dots. */
+.dialog canvas { flex: none; display: block; width: 100%; background: var(--glass); color: var(--ink); border-bottom: 1px solid var(--unlit) }
+.window { overflow: auto; padding: 1.375rem 1.625rem 0 }
+/* The window cuts off what lies outside it. */
+.window:focus-visible { outline-offset: -2px }
+.window h2 { margin-bottom: 1rem; font-size: 1.3125rem }
+.window .in { padding: 0 }
+.window .in > .rows { padding: 0; border: 0 }
+.window .list > li:first-child { padding-top: 0; border: 0 }
+.dialog .close { all: unset; flex: none; align-self: start; margin: 1.25rem 1.625rem 1.5rem; padding: .5rem .875rem; min-height: 1.5rem; border: 1px solid var(--line); border-radius: .4375rem; font-size: .875rem; cursor: pointer }
+.dialog .close:hover { border-color: var(--soft) }
+.dialog .close:focus-visible { outline: 2px solid var(--hot); outline-offset: .1875rem }
+@keyframes slit { 0% { clip-path: inset(49.8% 50%) } 45% { clip-path: inset(49.6% 0) } 100% { clip-path: inset(0) } }
+
+#terminal { position: absolute; inset: 0; z-index: 9; height: 100lvh; padding: 5.25rem var(--pad) 4rem; background: var(--ground); font: 400 .8125rem/1.6 var(--mono); color: var(--soft); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .75s .15s, visibility 0s .9s }
+.story #terminal { display: block }
+.boot #terminal { opacity: 1; visibility: visible; transition: none }
+#terminal > * { transition: opacity .2s; opacity: 0 }
+.boot #terminal > * { opacity: 1 }
+#terminal li { display: flex; gap: 1.5rem; margin-bottom: .5rem }
+#terminal li span:first-child { width: 14rem }
+#terminal li span:last-child { white-space: nowrap }
+#terminal li.ok { color: var(--ink) }
+#terminal li.ok span:last-child { color: var(--up) }
+#terminal .say { display: block; margin: 0 0 1rem; color: var(--ink) }
+#terminal .say:not(:first-child) { margin-top: 1rem }
+#terminal .say::before { content: '$ '; color: var(--hot) }
+#terminal .say:last-child::after { content: ''; display: inline-block; width: .5rem; height: 1rem; margin-left: .4rem; vertical-align: -.15rem; background: var(--hot); animation: blink 1s steps(2, jump-none) infinite }
+@keyframes blink { to { opacity: 0 } }
+#terminal li:nth-child(2) { margin-bottom: 1.5rem }
+#terminal > p { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(100lvh - 100svh + 1.5rem); display: flex; justify-content: space-between; padding-top: .75rem; border-top: 1px solid var(--line) }
+#terminal > p::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--hot); transform-origin: 0; transform: scaleX(var(--done, 0)); transition: transform .12s linear }
+
+/* One button on every screen: where you are, and the way to everywhere else. Its width stays, so it never jumps with the name. */
+.story .open-map { position: fixed; right: var(--pad); bottom: 1.5rem; z-index: 5; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 10rem; height: 2.5rem; margin: 0; padding: 0 .875rem; border: 1px solid var(--line); border-radius: 1.25rem; font: 500 .8125rem Barlow, sans-serif; color: var(--ink) }
+/* Clear of the progress line, which has the same colour. */
+.story .open-map:focus-visible { outline-offset: .3125rem }
+.story .open-map:hover { border-color: var(--soft); color: var(--ink) }
+/* How far the story is. It starts at the top left and closes at the end. */
+.story .open-map .ring { display: block; position: absolute; inset: -.5px; width: calc(100% + 1px); height: calc(100% + 1px); overflow: visible; pointer-events: none }
+.ring rect { rx: 1.25rem; fill: none; stroke: var(--hot); stroke-width: 2; stroke-dasharray: 0 2 }
+/* Room for a thumb around the button. */
+.story .open-map::after { content: ''; position: absolute; inset: -.25rem }
+/* The name replaces the word on the button, not in what a screen reader says. */
+.open-map b { font-weight: inherit }
+.open-map b:empty { display: none }
+.open-map b:not(:empty) + span { position: absolute; clip-path: inset(50%) }
+.story .open-map .icon { display: block; width: 1rem; height: 1rem; fill: none; stroke: var(--hot); stroke-width: 1.5; stroke-linecap: round }
+.open-map path { transform-origin: center; transition: transform .2s, opacity .2s }
+.story:has(#map:popover-open) .open-map path:nth-child(1) { transform: translateY(4px) rotate(45deg) }
+.story:has(#map:popover-open) .open-map path:nth-child(2) { opacity: 0 }
+.story:has(#map:popover-open) .open-map path:nth-child(3) { transform: translateY(-4px) rotate(-45deg) }
+.boot .open-map { visibility: hidden }
+.story #map { width: 17.5rem; inset: auto var(--pad) 4.5rem auto; max-height: calc(100dvh - 5rem) }
+/* The same line, rolled out beside the names: orange as far as the story is, grey ahead. */
+.story #map a { position: relative; padding-left: .75rem }
+.story #map ol ol { padding: 0; border: 0 }
+.story #map ol ol a { padding-left: 1.25rem }
+.story #map a::before { content: ''; position: absolute; inset: 0 auto 0 0; width: .125rem; background: linear-gradient(var(--hot), var(--hot)) no-repeat 0 0 / 100% calc(var(--passed, 0) * 100%) var(--line) }
+/* White, because orange words would be hard to read where the orange light shines through. */
+.story #map a[aria-current=location] { color: var(--ink); font-weight: 500 }
+
+/* Phones and upright windows: the text is below the part, and the map button is closer to the corner. */
+@media not ((min-width: 801px) and (min-height: 521px) and (orientation: landscape)) {
+  .story { --pad: 1.25rem }
+  .story .text, .story :is(#projects, #projects ~ .stop) .text { top: auto; bottom: 4rem; left: var(--pad); right: var(--pad); width: auto; max-width: 30rem }
+  .story #start .text { top: 4.25rem; bottom: auto }
+  .story:not(.running) #start .text, .story:not(.running) section:target > .text:not(.more) { transform: none }
+  .story .text::before, .story :is(#projects, #projects ~ .stop) .text::before { inset: -2.5rem auto -5rem calc(var(--pad) * -1); width: 100vw; background: var(--ground) }
+  .story #start .text::before { inset: -5rem auto -2rem calc(var(--pad) * -1) }
+  .story .rows { margin-top: .8rem; padding-top: .8rem }
+  /* The tools fit on one line without their label. */
+  .story .text > .rows > div:has(.tools) > dt { display: none }
+  .story .text > .rows > div:has(.tools) > dd { grid-column: 1 / -1 }
+  .story .part-label { padding: .1875rem .5rem; border: 1px solid var(--line); border-radius: .375rem; background: var(--surface); font-size: .75rem; line-height: 1.4; white-space: nowrap }
+  .story .part-label span, #dock span { display: none }
+  .story .folds > .fold > summary { min-height: 2.75rem }
+  .story .open-map { right: .75rem; bottom: .75rem }
+  .story #map { right: .75rem; bottom: 3.75rem }
+  .story #offer { bottom: 3.75rem }
+}
+/* A small phone has no room for the lead where proof rows follow it, nor for the tools. The full lists show them. */
+@media (max-height: 639px) and (orientation: portrait) {
+  .story :is(.lead:has(+ .rows), .text > .rows > div:has(.tools)) { display: none }
+  .story .folds > .fold > summary { min-height: 2.5rem }
+  .story .rows { font-size: .8125rem }
+}
+/* The whole list of skills does not fit here, so the rows share one place and only the lit one shows. */
+@media (max-height: 520px) and (orientation: landscape), (max-height: 639px) and (orientation: portrait) {
+  .running #skills .text > .rows > div > * { grid-row: 1 }
+  .running #skills .text > .rows > div > dt { grid-column: 1 }
+  .running #skills .text > .rows > div > dd { grid-column: 2 }
+  .running #skills .text > .rows > div:is(:not(.lit), :has(~ .lit)) > * { opacity: 0 }
+  /* Before the first cord the first row stands there already. */
+  .running #skills .text > .rows:not(:has(.lit)) > div:first-child > * { opacity: 1 }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .story { --pad: clamp(1.25rem, 4.4vw, 4rem) }
+  .story .text, .story #start .text { top: 54%; bottom: auto; right: auto; width: 42% }
+  /* Far enough from the edge that its buttons stand beside the map button. */
+  .story :is(#projects, #projects ~ .stop) .text { --edge: calc(var(--pad) + 2.5rem); top: 55%; bottom: auto; left: auto; right: var(--edge); width: 45% }
+  /* The longest text at the desk. It ends above the map button. */
+  .story #projects ~ #education .text { top: 50% }
+  .story #start .text { width: 44% }
+  .story:not(.running) #start .text, .story:not(.running) section:target > .text:not(.more) { transform: translateY(-50%) }
+  .story .text::before, .story #start .text::before { inset: -1rem -2rem -1rem calc(var(--pad) * -1); width: auto; background: linear-gradient(90deg, var(--ground) 70%, transparent) }
+  .story :is(#projects, #projects ~ .stop) .text::before { inset: -1rem calc(var(--edge) * -1) -1rem -2rem; width: auto; background: linear-gradient(-90deg, var(--ground) 70%, transparent) }
+  .story .rows { margin-top: .5rem; padding-top: .5rem }
+  .story .links { margin-top: .625rem }
+  .story .part-label { padding: 0; border: 0; background: none }
+  .story .part-label span { display: block }
+  #terminal { padding-top: 3.25rem; line-height: 1.35 }
+  #terminal li { margin-bottom: .2rem }
+  #terminal li:nth-child(2), #terminal .say { margin-bottom: .4rem }
+}

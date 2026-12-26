@@ -1,0 +1,195 @@
+@font-face { font-family: Barlow; src: url(/fonts/barlow-400.woff2); font-weight: 400; font-display: swap }
+@font-face { font-family: Barlow; src: url(/fonts/barlow-500.woff2); font-weight: 500; font-display: swap }
+@font-face { font-family: Barlow; src: url(/fonts/barlow-600.woff2); font-weight: 600; font-display: swap }
+@font-face { font-family: 'B612 Mono'; src: url(/fonts/b612-mono.woff2); font-display: swap }
+
+:root {
+  color-scheme: dark;
+  --ground: #0c0e10;
+  --surface: #16191b;
+  --ink: #e9ecec;
+  --soft: #9aa3a6;
+  --line: #2a3033;
+  /* The dot screen and the name on a window. */
+  --glass: #090b0c;
+  --unlit: #1b2023;
+  --hot: #ff8a4c;
+  --up: #5fd39a;
+  --bad: #ff5a5f;
+  --mono: 'B612 Mono', monospace;
+  --pad: clamp(1.25rem, 4.4vw, 4rem);
+  --bar: 3.25rem;
+  /* The widest the plain page gets. The header follows it on every page. */
+  --page: 80rem;
+  /* Grows with the window's width and height, and never drops below the reader's own setting. */
+  font-size: clamp(100%, .375rem + .35vw + .65vh, 200%);
+  /* A little more than the header, whose height is not a whole number of pixels. */
+  scroll-padding-top: calc(var(--bar) + .125rem);
+}
+
+* { box-sizing: border-box; margin: 0 }
+body { overflow-wrap: break-word; background: var(--ground); color: var(--ink); font: 400 1rem/1.55 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100% }
+a { color: inherit; text-underline-offset: .2em; text-decoration-color: var(--soft) }
+a:hover { text-decoration-color: var(--hot) }
+b { font-weight: 600 }
+ol, ul { list-style: none; padding: 0 }
+[hidden] { display: none !important }
+:focus-visible { outline: 2px solid var(--hot); outline-offset: .1875rem; border-radius: .25rem }
+
+h1, h2, h3, h4 { font-weight: 600; line-height: 1.2; text-wrap: balance }
+h1 { font-size: 2.2rem; letter-spacing: -.025em }
+h2, h3, h4 { font-size: 1.65rem; letter-spacing: -.02em }
+.label { font: 400 .75rem/1.5 var(--mono); color: var(--soft); text-wrap: balance }
+.lead { color: var(--soft); font-size: 1.0625rem; text-wrap: pretty }
+
+.bar { position: sticky; top: 0; z-index: 1; height: var(--bar); padding: 0 calc(max(0px, (100% - var(--page)) / 2) + var(--pad)); display: flex; align-items: center; justify-content: space-between; background: var(--ground); border-bottom: 1px solid var(--line) }
+.bar a { padding: .75rem 0; text-decoration: none; font-weight: 500 }
+.bar > * { flex: none }
+.bar a:first-child { flex: 0 1 auto; min-width: 0; margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.bar a:last-child { padding: 1rem 0; font: 400 .75rem var(--mono); color: var(--soft) }
+.bar button { all: unset; margin-right: 1.25rem; padding: 1rem .25rem; font: 400 .75rem var(--mono); color: var(--soft); cursor: pointer }
+.bar button:focus-visible { outline: 2px solid var(--hot) }
+.bar :is(a, button):hover { color: var(--hot) }
+
+.role { font-size: 1.0625rem; margin: .375rem 0 1.1rem }
+.stop :is(h2, h3, h4) { margin: .5rem 0 .625rem }
+
+.rows { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: .5rem 1.1rem }
+.rows div { display: contents }
+.rows dt { font: 400 .75rem/2.0667 var(--mono); color: var(--hot) }
+.rows dd { margin: 0; text-wrap: pretty }
+
+/* Flat and quiet, so they do not look like buttons. */
+.tools { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: .1875rem 0 0 }
+.tools li { padding: .3125rem .25rem; border-radius: .25rem; background: rgb(255 255 255 / .07); font: 400 .75rem/1 var(--mono); letter-spacing: -.03em; color: var(--soft); overflow-wrap: anywhere }
+
+.links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem }
+.links > * { font-size: .875rem; padding: .5rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); text-decoration: none; display: grid; align-items: center }
+.links > :hover { border-color: var(--soft) }
+#start .links > :first-child, #contact .links > :first-child { background: var(--ink); color: var(--ground); border-color: var(--ink) }
+
+summary { cursor: pointer; list-style: none; max-width: 100% }
+summary::-webkit-details-marker { display: none }
+.fold > summary b { font-weight: 500 }
+.in > .rows { margin-top: 0 }
+.list > li { padding: 1rem 0; border-top: 1px solid var(--line) }
+.list > li:last-child { padding-bottom: 0 }
+.list .lead { font-size: 1rem }
+.job { margin-top: .375rem }
+.job summary { width: max-content; padding: .375rem 0; font-size: .875rem }
+.job summary::after { content: '+' / ''; margin-left: .5rem; font: 400 1rem/1 var(--mono); color: var(--hot) }
+.job[open] summary::after { content: '-' / '' }
+.job summary:hover { color: var(--hot) }
+.job ul { margin-top: .375rem; padding-left: 1.1rem; list-style: square }
+.job li { margin-bottom: .375rem; text-wrap: pretty }
+.job li::marker { color: var(--soft) }
+
+/* The map is a small panel that a button opens. Its seven rows fit a phone on its side. */
+#map { inset: var(--bar) var(--pad) auto auto; width: 17rem; max-width: calc(100vw - 2 * var(--pad)); max-height: calc(100dvh - 4.5rem); margin: 0; padding: .5rem 1rem; font-size: .8125rem; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: .625rem }
+#map > ol { display: grid; grid: repeat(7, auto) / auto-flow minmax(0, 1fr); column-gap: 1rem }
+/* Experience and Projects take a row for every name in them. */
+#map > ol > li:nth-child(1) { grid-row: span 5 }
+#map > ol > li:nth-child(3) { grid-row: span 4 }
+#map a { display: flex; align-items: center; min-height: min(2.25rem, (100dvh - 6.5rem) / 7); color: var(--soft); text-decoration: none }
+#map > ol > li > a { color: var(--ink) }
+#map a:hover { color: var(--hot) }
+#map ol ol { padding-left: .75rem; border-left: 1px solid var(--line) }
+.open-map svg { display: none }
+
+.lost { max-width: 35rem; padding: 4.5rem var(--pad) }
+.lost .lead { margin-top: .625rem }
+
+.design { max-width: calc(44rem + 2 * var(--pad)); margin: auto; padding: 4.5rem var(--pad) }
+.design h1 { margin: .5rem 0 .625rem }
+.design section { margin-top: 2.5rem }
+.design h2 { font-size: 1.3125rem }
+.design h3 { margin-top: 1.5rem; font-size: 1.0625rem }
+.design h3 + .rows { margin-top: .5rem; padding-top: .5rem }
+.design section > p { margin-top: .625rem; text-wrap: pretty }
+/* The drawing of a system. It has one layout across the page and one down a phone. */
+.system { --mark: #7b8589; position: relative; margin-top: 1.25rem }
+.system svg { display: block; width: 100%; height: auto; font-family: Barlow, system-ui, sans-serif }
+.system .down { max-width: 26rem; margin: auto }
+.system rect, .system path { fill: none; stroke: var(--line) }
+.system .group { fill: var(--glass) }
+.system .node { fill: var(--surface) }
+.system .part { fill: #1f2427; stroke: none }
+.system .empty { fill: var(--surface); stroke: #3a4246 }
+.system .full { fill: var(--mark); stroke: none }
+.system .kept { fill: #3f474b; stroke: none }
+.system .frame { stroke: var(--mark); stroke-dasharray: 4 3 }
+.system .route { stroke: #4a5357 }
+.system marker path { stroke: var(--mark) }
+.system .icon { stroke: var(--soft) }
+.system text { fill: var(--soft); font-size: 12px }
+.system .name, .system .group-name { fill: var(--ink); font-size: 14px; font-weight: 600 }
+.system .group-name { fill: var(--soft) }
+.system .down text { font-size: 14px }
+.system .down .name { font-size: 15px }
+.system .number { fill: var(--ground); stroke: var(--hot) }
+.system text.digit { fill: var(--ink); font-weight: 600; text-anchor: middle }
+.system .now :is(path, .lit, .frame) { stroke: var(--hot); stroke-width: 1.5 }
+.system .hot { fill: var(--hot); stroke: none }
+.system .now .cross { stroke-width: 2.5 }
+.system .now circle { fill: var(--hot) }
+.system .now .ring { fill: none; stroke: var(--hot); stroke-width: 3 }
+.system :is(.across, .down) { position: relative }
+.system button { all: unset; cursor: pointer }
+.system button:focus-visible { outline: 2px solid var(--hot) }
+.system .jump { position: absolute; display: grid; place-items: center }
+.system .jump::before { content: ''; width: var(--number); aspect-ratio: 1; border-radius: 50% }
+.system .jump:hover::before { background: var(--hot); opacity: .35 }
+.system .pause { display: block; width: max-content; margin: auto; padding: 1rem; font: 400 .75rem var(--mono); color: var(--soft) }
+.system .pause:hover { color: var(--hot) }
+.system ol { list-style: decimal inside; margin-top: .75rem }
+.system li { padding: .1875rem 0; text-wrap: balance }
+.system li::marker { color: var(--hot); font: 400 .75rem var(--mono) }
+@media (min-width: 780px) {
+  .system .down { display: none }
+  .system .pause { position: absolute; right: 0; bottom: 0; padding: .5rem 0 }
+}
+@media (max-width: 779.98px) { .system .across { display: none } }
+@media (prefers-reduced-motion: reduce) { .system :is(.now, button) { display: none } }
+/* While the drawing plays, its steps share one place and only the current one shows. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .system ol { display: grid; text-align: center }
+  .system li { grid-area: 1 / 1 }
+  .system li.on { transition: opacity .3s }
+  .system li:not(.on) { opacity: 0 }
+}
+
+/* The way of a request, from left to right, and downwards on a phone. */
+.flow { display: flex; gap: 1.75rem; margin-top: 1.5rem }
+.flow li { position: relative; flex: 1; display: grid; gap: .5rem; align-items: center }
+.flow p { padding: .625rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface); font-size: .875rem; line-height: 1.35 }
+.flow b, .flow span { display: block }
+.flow span { margin-top: .25rem; font-size: .75rem; color: var(--soft) }
+.flow li + li::before { content: '\2192' / ''; position: absolute; right: calc(100% + .375rem); top: 50%; translate: 0 -50%; color: var(--hot) }
+
+/* Phones and upright windows: one column. */
+@media not ((min-width: 801px) and (min-height: 521px) and (orientation: landscape)) {
+  h1 { font-size: 1.6875rem }
+  h2, h3, h4 { font-size: 1.3125rem }
+  .lead { font-size: 1rem }
+  .rows { font-size: .9375rem; gap: .375rem .9rem }
+  /* A window is narrow, and the names of the skill groups are long. */
+  :is(.window .in, #all-skills) > .rows { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  :is(.window .in, #all-skills) > .rows dd { margin-bottom: .625rem }
+  .links > *, .job summary { min-height: 2.75rem }
+  .job summary { display: flex; align-items: center }
+  /* A taller target for a thumb, without moving the lines apart. */
+  .rows a, .list a { padding: .75rem 0 }
+  .design { padding-block: 2.5rem }
+  .flow { flex-direction: column }
+  .flow li { grid-auto-flow: column; grid-auto-columns: 1fr }
+  .flow li + li::before { content: '\2193' / ''; right: auto; left: 50%; top: auto; bottom: calc(100% + .125rem); translate: -50% 0 }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  h2, h3, h4 { font-size: 1.1875rem }
+  .lead { font-size: .875rem }
+  .rows { font-size: .8125rem; gap: .125rem .9rem }
+  .links > * { font-size: .8125rem }
+  #start .role { margin-bottom: .5rem }
+  #start .rows { margin-top: .625rem; padding-top: .625rem }
+  #start .links { margin-top: .75rem }
+}
