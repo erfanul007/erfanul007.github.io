@@ -71,7 +71,7 @@ export const site = {
   shortName: 'Erfanul Islam',
   role: 'Software Engineer',
   focus: 'AI Systems & Backend',
-  title: 'Md Erfanul Islam Bhuiyan, Software Engineer in Berlin',
+  title: 'Md Erfanul Islam Bhuiyan, Software Engineer',
   description:
     'Software engineer in Berlin with around 5 years of experience. Designs and builds AI systems and backends in .NET and Python.',
   email,
