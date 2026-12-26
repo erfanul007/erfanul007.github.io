@@ -27,7 +27,7 @@ What a hiring manager or recruiter looks for, and the clicks it takes on a lapto
 | Places and all bullets | An entry in All my jobs | 2 |
 | The newest work | Map, then Invoice checks | 1 |
 | .NET at scale | Dental platform and its windows | 1 or 2 |
-| System design | Bid platform, Invoice checks and their windows | 1 or 2 |
+| System design | Bid platform. The System design pages of Invoice checks and CareerOps | 1 or 2 |
 | The tools of a system or a project | Its Built with row. All my jobs, All projects | 0 or 1 |
 | AI in production | AI assistant, Invoice checks and their windows | 1 or 2 |
 | Security and privacy | Dental platform, Invoice checks | 1 |
@@ -60,7 +60,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The terminal loads the site and sends the question. The orange light runs along the cable, the cable goes tight and draws the rack out of its row. Then the scroll hint starts.
 
-**Terminal.** start erfanul.com. The name and role. Then one line for each step with its count: fonts, light and materials, server room and evening window, server parts, desk parts, screens and project pictures. Last: send the question. At the bottom: Tap or press any key to skip, and the share that is done.
+**Terminal.** start erfanul.com. The name and role. Then one line for each step with its count: fonts, light and materials, the two rooms, server parts, desk parts and project pictures. Last: send the question. At the bottom: Tap or press any key to skip, and the share that is done.
 
 **Screen.** ERFANUL / SOFTWARE ENGINEER, AVAILABLE NOW. When the visitor starts to scroll: WHAT HAVE YOU BUILT? / YOUR QUESTION.
 
@@ -168,7 +168,7 @@ This is a move between two stops. It has no text and is not on the map.
 
 **Pointers.** Orange: Erfanul. White: Agent: scoring, Agent: saving jobs.
 
-**Link.** Read how it works, to `/work/careerops`, if the page exists.
+**Link.** System design, to `/work/careerops`.
 
 ## ReonSight AI
 
@@ -212,26 +212,6 @@ This is a move between two stops. It has no text and is not on the map.
 
 **Laptop.** say hello. Software Engineer. Berlin, available now.
 
-## Where the build differs from the prototype
-
-The prototype is the reference for look and motion. The build changes these points.
-
-| In the prototype | In the build |
-|---|---|
-| The drives say TENANT | CUSTOMER 1 to 4 |
-| Some helpers are named after a thing, such as Worker 1 and Email | A job with a verb, as listed at each stop |
-| All my jobs shows one line for each job | Each entry opens to its bullets |
-| Contact shows the email address only behind its button | The address is a row of its own, so it can be read and copied |
-| Some titles, rows and windows have older words | The words of `src/content.ts` |
-| The AI assistant has a window on its three parts | A window on answer quality |
-| The full lists are headed EXPERIENCE, SKILLS and PROJECTS | ALL MY JOBS, ALL SKILLS and ALL PROJECTS |
-| The ReonSight AI tab shows `localhost:8000` | The project's name |
-| Texts and buttons of other stops are hidden from the keyboard and a screen reader | They can be reached, and the page scrolls to their stop |
-| The terminal's part names are dimmed to 4.4:1 | The full Soft colour |
-| Slow part building can hold the terminal for more than 6 seconds | The limit counts all steps |
-| Awards and Education have no links to their proof | They link to it |
-| Ten texts stand still too briefly, most of all at the desk | Each holds as long as the Motion table in the master spec says |
-
 ## Links
 
 Email, GitHub, LinkedIn and the resume file are the ones of the current site. Each of the others is checked to open on the day it is added.
@@ -253,13 +233,13 @@ Email, GitHub, LinkedIn and the resume file are the ones of the current site. Ea
 
 ## Detail pages
 
-A page exists only if it can show a problem, the options, the decision and the result. Otherwise the stop keeps its windows and the link is left out. A page is as long as its decisions need, and each decision shows its problem, solution and value. The text is written with the owner in S6.
+A page is as long as its decisions need, and each decision shows its problem, solution and value.
 
-The dental platform and the AI assistant have no page. Each has one decision to show, and its stop already tells it.
+The other systems have no page. The Dental platform and the AI assistant have one decision each to show, and their stops already tell it. The Bid platform keeps its windows.
 
 The system drawing on each page is our own SVG, because Mermaid cannot play numbered steps along a route. Each step lights its route and its parts, and one centred line under the drawing says what happens. Pressing a number jumps to its step, and a button pauses the drawing. With reduced motion it stands still, and all steps are listed. They are also listed without JavaScript. The drawing is as wide as the text, and phones get a second layout.
 
 | Address | The decision it explains |
 |---|---|
-| `/work/invoice-checks` | How a proof of concept became a product for several customers. It covers isolation, durable work, load and working with the team. How the checks work stays with the company. Built, and opened by the System design button at Invoice checks |
-| `/work/careerops` | How one backend serves people and their AI agents. The page covers the whole system. The user profile has its own section, because it decides how the agents work for each user. Built, and opened by the System design button at CareerOps |
+| `/work/invoice-checks` | How a proof of concept became a product for several customers. It covers isolation, durable work, load and working with the team. How the checks work stays with the company. |
+| `/work/careerops` | How one backend serves people and their AI agents. The page covers the whole system. The user profile has its own section, because it decides how the agents work for each user. |
