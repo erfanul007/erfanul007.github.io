@@ -48,6 +48,7 @@ test.describe('without JavaScript', () => {
     await page.locator(`#${id}`).getByRole('link', { name: 'System design' }).click();
     await expect(page).toHaveURL(path);
     await expect(page.locator('h1')).toHaveText(title);
+    await expect(page).toHaveTitle(`${rest.label}, ${content.site.shortName}`);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', content.site.url + path);
     const text = flat(await page.locator('main').innerText());
     const { description, ...shown } = rest;

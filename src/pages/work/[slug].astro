@@ -10,7 +10,7 @@ export const getStaticPaths = () => systemDesigns.map((design) => ({ params: { s
 type Props = (typeof systemDesigns)[number];
 const { id, path, label, title, description, lead, sections, links } = Astro.props;
 ---
-<Page title={`${title}, ${site.shortName}`} description={description} path={path}>
+<Page title={`${label}, ${site.shortName}`} description={description} path={path}>
   <main class="design">
     <p class="label">{label}</p>
     <h1>{title}</h1>
