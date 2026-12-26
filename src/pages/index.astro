@@ -59,7 +59,7 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
             {under(chapter.id).map((stop) => <Stop stop={stop} />)}
             {chapter.id === 'experience' && (
               <div class="full">
-                <Fold id={jobs.id} name={jobs.name}>
+                <Fold id={jobs.id} name={jobs.name} open>
                   <ol class="list">
                     {jobs.items.map((job) => (
                       <li>
@@ -80,10 +80,10 @@ const under = (id: string) => stops.filter((stop) => stop.parent === id);
                 </Fold>
               </div>
             )}
-            {chapter.id === 'skills' && <div class="full"><Fold id={skills.id} name={skills.name}><Rows rows={skills.rows} /></Fold></div>}
+            {chapter.id === 'skills' && <div class="full"><Fold id={skills.id} name={skills.name} open={false}><Rows rows={skills.rows} /></Fold></div>}
             {chapter.id === 'projects' && (
               <div class="full">
-                <Fold id={projects.id} name={projects.name}>
+                <Fold id={projects.id} name={projects.name} open={false}>
                   <ul class="list">
                     {projects.items.map((project) => (
                       <li>

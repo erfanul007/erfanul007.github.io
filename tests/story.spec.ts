@@ -371,10 +371,11 @@ test('the header button switches to the plain page and back, and the choice last
   await page.waitForSelector('.running');
   await page.getByRole('button', { name: words.plain }).click();
   await expect(page.getByRole('heading', { name: 'One sign-in for 100,000+ users' })).toBeInViewport();
+  await expect(page.locator('#dental .fold[open], .fold[data-name="All my jobs"][open]')).toHaveCount(3);
+  await expect(page.locator('.fold[data-name="All skills"][open]')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('html')).not.toHaveClass(/story/);
   await expect(page.locator('#start img')).toBeVisible();
-  await expect(page.locator('.fold:not([open])')).toHaveCount(0);
   // Playwright's own click would scroll the page first.
   await page.locator('#dental').evaluate((stop) => stop.scrollIntoView());
   await page.getByRole('button', { name: words.name, exact: true }).dispatchEvent('click');

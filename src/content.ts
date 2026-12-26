@@ -110,7 +110,7 @@ export const stops: Stop[] = [
     id: 'dental',
     name: 'Dental platform',
     parent: 'experience',
-    label: 'Dental platform / Enosis Solutions, 2022 to 2024',
+    label: 'Dental platform / Enosis, Jan 2022 to Mar 2024',
     title: 'One sign-in for 100,000+ users',
     lead: "For one of North America's largest platforms for dental practices.",
     rows: proof(
@@ -140,7 +140,7 @@ export const stops: Stop[] = [
     id: 'bid',
     name: 'Bid platform',
     parent: 'experience',
-    label: 'Bid platform / InfinitiBit, 2024 to 2025',
+    label: 'Bid platform / InfinitiBit, Nov 2024 to Nov 2025',
     title: 'AI reads the bid documents in the background',
     lead: 'For a leading German energy company.',
     rows: proof(
@@ -170,7 +170,7 @@ export const stops: Stop[] = [
     id: 'assistant',
     name: 'AI assistant',
     parent: 'experience',
-    label: 'AI assistant / InfinitiBit, 2025 to 2026',
+    label: 'AI assistant / InfinitiBit, Nov 2025 to Mar 2026',
     title: 'Faster answers from a private AI assistant',
     lead: "Self-hosted on the client's own GPU cluster.",
     rows: proof(
@@ -319,7 +319,7 @@ export const stops: Stop[] = [
     id: 'reonsight',
     name: 'ReonSight AI',
     parent: 'projects',
-    label: 'Project, Big Berlin Hack, November 2026',
+    label: 'Project, Big Berlin Hack, Nov 2026',
     title: 'ReonSight AI',
     lead: "Fills an energy installer's checklist from a home visit.",
     rows: proof(

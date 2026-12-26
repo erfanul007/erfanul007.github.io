@@ -58,8 +58,8 @@ function screwdrivers(time: number): Pointer[] {
 
 /** The systems inside the server. The label is a link to the stop, and stands at a side, at a share of the window's height. A test compares the names with the content file. */
 export const LABELS: { stop: string; spot: SpotName; name: string; when: string; side: 'left' | 'right'; height: number }[] = [
-  { stop: 'dental', spot: 'card', name: 'Dental platform', when: 'Enosis, 2022 to 2024', side: 'left', height: 0.16 },
-  { stop: 'bid', spot: 'processor', name: 'Bid platform', when: 'InfinitiBit, 2024 to 2025', side: 'left', height: 0.58 },
-  { stop: 'assistant', spot: 'graphicsCard', name: 'AI assistant', when: 'InfinitiBit, 2025 to 2026', side: 'right', height: 0.62 },
-  { stop: 'invoices', spot: 'drives', name: 'Invoice checks', when: 'InfinitiBit, 2026', side: 'right', height: 0.85 },
+  { stop: 'dental', spot: 'card', name: 'Dental platform', when: 'Enosis, Jan 2022 to Mar 2024', side: 'left', height: 0.16 },
+  { stop: 'bid', spot: 'processor', name: 'Bid platform', when: 'InfinitiBit, Nov 2024 to Nov 2025', side: 'left', height: 0.58 },
+  { stop: 'assistant', spot: 'graphicsCard', name: 'AI assistant', when: 'InfinitiBit, Nov 2025 to Mar 2026', side: 'right', height: 0.62 },
+  { stop: 'invoices', spot: 'drives', name: 'Invoice checks', when: 'InfinitiBit, Aug to Oct 2026', side: 'right', height: 0.85 },
 ];

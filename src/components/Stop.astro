@@ -32,7 +32,8 @@ const Subheading = parent ? 'h4' : 'h3';
   }
   {windows.length > 0 && (
     <div class="folds">
-      {windows.map((w) => <Fold name={w.name} title={w.title}><Rows rows={w.rows} /></Fold>)}
+      {/* More than two open details would be longer than the text of their stop. */}
+      {windows.map((w, i) => <Fold name={w.name} title={w.title} open={i < 2}><Rows rows={w.rows} /></Fold>)}
     </div>
   )}
 </section>

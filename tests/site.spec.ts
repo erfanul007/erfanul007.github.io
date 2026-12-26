@@ -59,10 +59,12 @@ test.describe('without JavaScript', () => {
     await expect(page.locator(`#${id}`)).toBeInViewport();
   });
 
-  test('every detail and full list is open and can be folded away, and the map works', async ({ page }) => {
+  test('only what a shorter text stands above is folded, every part opens and folds, and the map works', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await expect(page.locator('.fold:not([open])')).toHaveCount(0);
+    expect(await page.locator('.fold:not([open])').evaluateAll((folds) => folds.map((fold) => (fold as HTMLElement).dataset.name))).toEqual(['Tax platform', 'Tracing and cost', 'All skills', 'All projects']);
+    await page.locator('#projects').getByRole('link', { name: 'All projects' }).click();
+    await expect(page.locator('#all-projects li').first()).toBeInViewport();
     const detail = page.getByText('users could open patient records');
     await expect(detail).toBeVisible();
     await page.locator('summary', { hasText: 'Access control' }).click();

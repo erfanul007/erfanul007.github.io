@@ -1,4 +1,4 @@
-/* The plain page: the same texts as the story, laid out as a document with every detail open. */
+/* The plain page: the same texts as the story, laid out as a document. */
 :root:not(.story) {
   .page { max-width: var(--page); margin: auto; padding: 0 var(--pad) }
   #start { padding: 2.5rem 0 }

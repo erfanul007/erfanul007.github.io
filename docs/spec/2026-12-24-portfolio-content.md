@@ -74,7 +74,7 @@ While a system or a project is on, its heading on the map is lit too. A line bes
 
 **What happens.** The screen leaves its seat and hangs in the corner on its lead. The lead pulls the server out on its rails. Four helpers undo the four screws of the lid, and the lead lifts the lid off. The parts inside move a little apart, and the four systems get a label with a line to them. The orange light draws its route from part to part. An upright window has room for the names alone, each on its part. Then the parts settle back.
 
-**Labels on the open server.** Dental platform, Enosis, 2022 to 2024. Bid platform, InfinitiBit, 2024 to 2025. AI assistant, InfinitiBit, 2025 to 2026. Invoice checks, InfinitiBit, 2026.
+**Labels on the open server.** Dental platform, Enosis, Jan 2022 to Mar 2024. Bid platform, InfinitiBit, Nov 2024 to Nov 2025. AI assistant, InfinitiBit, Nov 2025 to Mar 2026. Invoice checks, InfinitiBit, Aug to Oct 2026.
 
 **Screen.** SELECTED WORK, four boxes with the numbers 1 to 4, FOLLOW THE LIGHT. During the moves: PULLING OUT / THE SERVER, LIFTING OFF / THE LID.
 

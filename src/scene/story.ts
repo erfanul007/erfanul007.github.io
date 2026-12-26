@@ -78,6 +78,8 @@ export class Story {
   private mouse: Vec2 = [0, 0];
   private leaning: Vec2 = [0, 0];
   private listeners: AbortController | null = null;
+  /** What stood open on the plain page. */
+  private unfolded: HTMLDetailsElement[] = [];
 
   constructor(private readonly settings: Settings) {
     const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
@@ -95,7 +97,8 @@ export class Story {
 
   /** Starts the story, at a stop or where the page is scrolled to. */
   enter({ stop, openingPlayed }: { stop?: string; openingPlayed: boolean }) {
-    document.querySelectorAll<HTMLDetailsElement>('details[open]').forEach((details) => (details.open = false));
+    this.unfolded = [...document.querySelectorAll<HTMLDetailsElement>('details[open]')];
+    this.unfolded.forEach((details) => (details.open = false));
     this.listeners = new AbortController();
     this.resize();
     this.listen(this.listeners.signal);
@@ -119,8 +122,7 @@ export class Story {
     this.windows.close();
     this.texts.release();
     this.skillRows.release();
-    // The plain page shows every detail.
-    document.querySelectorAll<HTMLDetailsElement>('.fold').forEach((fold) => (fold.open = true));
+    this.unfolded.forEach((details) => (details.open = true));
     return this.map.release();
   }
 
