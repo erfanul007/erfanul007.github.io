@@ -1,6 +1,6 @@
 # Portfolio redesign: master spec
 
-Status: the owner approved this spec on 2026-12-24, after approving the look, the story and the map in the prototype. This file holds the rules, the decisions and the order of work. [The stops](2026-12-24-portfolio-content.md) holds what happens at each stop, and `src/content.ts` holds the words. S0 to S6 are built and approved, and S7 is next. No other spec is planned. A slice with an open question gets it settled and written into these two files before it is built.
+Status: the owner approved this spec on 2026-12-24, after approving the look, the story and the map in the prototype. This file holds the rules, the decisions and the order of work. [The stops](2026-12-24-portfolio-content.md) holds what happens at each stop, and `src/content.ts` holds the words. Every slice is built, and the site went live on 2026-12-26.
 
 Four words are used throughout. A stop is one place in the story and on the map. A slice is one unit of building that the owner approves in the browser. The rack is the server rack, where the work for companies is shown. The desk is the owner's desk, where everything personal is shown.
 
