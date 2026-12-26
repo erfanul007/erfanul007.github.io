@@ -1,18 +1,19 @@
-name: Preview on Cloudflare Pages
+name: Deploy to Cloudflare Pages
 
 on:
   push:
-    branches: ['feature/**']
+    # main is the production version, and every other branch gets a preview link.
+    branches: [main, 'feature/**']
 
 permissions:
   contents: read
 
 concurrency:
-  group: preview-${{ github.ref }}
+  group: cloudflare-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  preview:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
