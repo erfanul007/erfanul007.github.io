@@ -214,7 +214,7 @@ The story is one page. The address ends in the current stop's name in small lett
 
 - Every page has its own title, description and address on `erfanul.com`.
 - The home page carries structured data for a person: name, role, place and profile links.
-- A link shared in chat or on LinkedIn shows a picture of the rack with name and role.
+- A link shared in chat or on LinkedIn shows a picture of the desk with name and role.
 - The terminal is drawn over the finished page, so a crawler reads the page and never the terminal.
 - The old addresses lead to their stops: `/experience` to Experience, `/projects` to Projects, `/skills` to Skills, `/education` to Education, `/contact` to Contact.
 

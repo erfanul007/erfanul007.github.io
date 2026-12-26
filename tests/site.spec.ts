@@ -39,6 +39,8 @@ test.describe('without JavaScript', () => {
     expect(person).toMatchObject({ '@type': 'Person', name: site.name, jobTitle: site.role, url: `${site.url}/`, address: { addressLocality: 'Berlin' }, sameAs: site.profiles });
     await expect(page).toHaveTitle(site.title);
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', site.description);
+    const picture = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect((await request.get(new URL(picture!).pathname)).headers()['content-type']).toBe('image/jpeg');
     const lost = await request.get('/no-such-page');
     expect(lost.status()).toBe(404);
     expect(missing(words(notFound), await lost.text())).toEqual([]);
