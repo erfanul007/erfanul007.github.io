@@ -27,8 +27,19 @@ function rememberPlain(on: boolean) {
   }
 }
 
-/** The stop a reader of the plain page is at. */
-const stopInView = () => [...document.querySelectorAll('main > section')].findLast((stop) => stop.getBoundingClientRect().top < innerHeight / 2)?.id;
+/** The stop a reader of the plain page is at: the last one above a line in the window. The line moves down at the end of the page, so the short last stops get their turn. */
+function stopInView() {
+  const left = root.scrollHeight - innerHeight - scrollY;
+  const line = Math.max(innerHeight / 3, innerHeight - left);
+  return [...document.querySelectorAll('main > section')].findLast((stop) => stop.getBoundingClientRect().top < line)?.id;
+}
+
+/** The map beside the plain page shows where the reader is. The story marks its own place. */
+function markStop() {
+  if (wanted()) return;
+  const hash = `#${stopInView()}`;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('#map a')) link.ariaCurrent = link.hash === hash ? 'location' : null;
+}
 
 function showStory(stop?: string) {
   root.classList.add('story', 'running');
@@ -45,6 +56,7 @@ function showPlain() {
   button.textContent = words.name;
   button.hidden = !story;
   if (stop) document.getElementById(stop)?.scrollIntoView();
+  markStop();
 }
 
 function giveUp() {
@@ -112,6 +124,13 @@ if (wanted()) {
   button.textContent = words.plain;
   button.hidden = false;
 }
+addEventListener('scroll', markStop, { passive: true });
+// Firefox leaves a focused button half under the header of the plain page.
+document.querySelector('main')!.addEventListener('focusin', ({ target }) => {
+  const element = target as Element;
+  if (!wanted() && element.matches(':focus-visible')) element.scrollIntoView({ block: 'nearest' });
+});
+markStop();
 // The first frame waits until the tab is seen, so a link opened in the background still gets its terminal.
 requestAnimationFrame(() => {
   started = performance.now();

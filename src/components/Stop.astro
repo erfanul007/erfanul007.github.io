@@ -3,25 +3,28 @@ import type { Stop } from '../content';
 import Fold from './Fold.astro';
 import Links from './Links.astro';
 import Rows from './Rows.astro';
+import Sign from './Sign.astro';
 type Props = { stop: Stop };
 const { stop } = Astro.props;
 const { id, parent, label, title, lead, rows, more = [], links, windows = [] } = stop;
 const Heading = parent ? 'h3' : 'h2';
+const Subheading = parent ? 'h4' : 'h3';
 ---
-<section id={id} class="stop">
+<section id={id} class:list={['stop', { chapter: !parent }]}>
+  {!parent && <Sign name={label} />}
   <div class="text">
     <p class="label">{label}</p>
     <Heading>{title}</Heading>
     {lead && <p class="lead">{lead}</p>}
     {rows && <Rows rows={rows} />}
     {links && <Links links={links} />}
-    <slot />
   </div>
+  <slot />
   {
     more.map((block) => (
       <div class="text more">
         <p class="label">{block.label}</p>
-        <Heading>{block.title}</Heading>
+        <Subheading>{block.title}</Subheading>
         <p class="lead">{block.lead}</p>
         {block.link && <Links links={[block.link]} />}
       </div>

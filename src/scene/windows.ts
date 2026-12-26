@@ -40,9 +40,11 @@ export class Windows {
   private giveBack() {
     const { fold } = this;
     if (!fold) return;
-    fold.append(this.body.querySelector('.in')!);
+    const content = this.body.querySelector('.in')!;
+    fold.append(content);
     // The reader may have moved on to another button already.
-    if (document.activeElement === document.body) fold.querySelector('summary')!.focus({ preventScroll: true });
+    const button = fold.closest('.full') ? document.querySelector<HTMLElement>(`.text.on [href="#${content.id}"]`) : fold.querySelector('summary');
+    if (document.activeElement === document.body) button?.focus({ preventScroll: true });
     this.fold = null;
   }
 

@@ -101,10 +101,11 @@ export class Story {
     this.listen(this.listeners.signal);
     if (openingPlayed || this.settings.still) this.opening.finish();
     const linked = stop && document.getElementById(stop);
-    const times = linked && stopTimes.find(({ id }) => linked.closest(`#${id}`));
+    // A full list has no stop of its own. It opens over the first one with a button for it.
+    const place = linked && (linked.closest('.full') ? document.querySelector(`.text [href="#${stop}"]`)! : linked);
+    const times = place && stopTimes.find(({ id }) => place.closest(`#${id}`));
     if (times) this.scrollTo(landing(times), 'instant');
     this.position = this.scrolled;
-    // A link to a full list opens it over its stop.
     if (times && times.id !== stop) this.goTo(`#${stop}`);
     if (this.settings.still) return this.draw(null);
     this.lastTime = performance.now();
@@ -118,6 +119,8 @@ export class Story {
     this.windows.close();
     this.texts.release();
     this.skillRows.release();
+    // The plain page shows every detail.
+    document.querySelectorAll<HTMLDetailsElement>('.fold').forEach((fold) => (fold.open = true));
     return this.map.release();
   }
 

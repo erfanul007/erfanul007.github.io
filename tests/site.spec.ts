@@ -31,9 +31,10 @@ test.describe('without JavaScript', () => {
       await at(stop.id, [stop]);
       await at('map', [name]);
     }
-    await at('experience', [jobs]);
-    await at('skills', [skills]);
-    await at('projects', [projects]);
+    await at(jobs.id, [jobs.items, jobs.details]);
+    await at(skills.id, [skills.rows]);
+    await at(projects.id, [projects.items]);
+    expect(missing([jobs.name, skills.name, projects.name], home)).toEqual([]);
     const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
     expect(person).toMatchObject({ '@type': 'Person', name: site.name, jobTitle: site.role, url: `${site.url}/`, address: { addressLocality: 'Berlin' }, sameAs: site.profiles });
     await expect(page).toHaveTitle(site.title);
@@ -58,11 +59,14 @@ test.describe('without JavaScript', () => {
     await expect(page.locator(`#${id}`)).toBeInViewport();
   });
 
-  test('the full lists, the windows and the map work', async ({ page }) => {
+  test('every detail and full list is open and can be folded away, and the map works', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await expect(page.locator('.fold:not([open])')).toHaveCount(0);
+    const detail = page.getByText('users could open patient records');
+    await expect(detail).toBeVisible();
     await page.locator('summary', { hasText: 'Access control' }).click();
-    await expect(page.getByText('users could open patient records')).toBeVisible();
+    await expect(detail).toBeHidden();
     await page.getByRole('button', { name: 'Map' }).click();
     await expect(page.locator('#map')).toBeVisible();
   });
@@ -151,7 +155,7 @@ for (const path of ['/', ...content.systemDesigns.map((design) => design.path)])
     const covered = await page.evaluate((ids) => ids.filter((id) => {
       const stop = document.getElementById(id)!;
       stop.scrollIntoView();
-      return stop.querySelector('h2, h3')!.getBoundingClientRect().top < document.querySelector('.bar')!.getBoundingClientRect().bottom;
+      return stop.querySelector('.sign, h2, h3')!.getBoundingClientRect().top < document.querySelector('.bar')!.getBoundingClientRect().bottom;
     }), content.stops.map((s) => s.id));
     expect(covered).toEqual([]);
   });
@@ -186,6 +190,17 @@ test('enlarged text does not leave a phone', async ({ page }) => {
   await openAll(page);
   await page.addStyleTag({ content: ':root { font-size: 200% !important }' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('the map beside the page marks the stop the reader is at', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 836 });
+  await page.goto('/');
+  const marked = page.locator('#map a[aria-current]');
+  await expect(marked).toHaveCount(0);
+  for (const name of ['Experience', 'Dental platform', 'Projects', 'Contact']) {
+    await page.locator('#map').getByRole('link', { name, exact: true }).click();
+    await expect(marked).toHaveText(name);
+  }
 });
 
 test('the phone map closes after a choice', async ({ page }) => {

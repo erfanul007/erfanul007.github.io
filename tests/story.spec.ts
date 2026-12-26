@@ -146,7 +146,7 @@ for (const [width, height] of SIZES) {
         };
         document.querySelectorAll('.text').forEach((text) => {
           if (!seen(text)) return;
-          text.querySelectorAll(':is(h1, h2, h3, p, dt, dd, .links > *, summary)').forEach((element) => {
+          text.querySelectorAll(':is(h1, h2, h3, h4, p, dt, dd, .links > *, summary)').forEach((element) => {
             if (!element.closest('.in') && seen(element)) boxes.push({ name: element.textContent!.trim().slice(0, 24), box: element.getBoundingClientRect(), words: true });
           });
         });
@@ -356,11 +356,12 @@ test('the full job list opens from its button and from the screen', async ({ pag
   await page.waitForSelector('.running');
   const dialog = page.getByRole('dialog', { name: 'All my jobs' });
   const before = await page.evaluate(() => scrollY);
-  for (const button of ['#experience summary >> nth=0', '#dock']) {
+  for (const button of ['#experience .links a', '#dock']) {
     // The screen never hangs quite still, so the test clicks it without waiting for that.
     await page.locator(button).click({ force: true });
     await expect(dialog.getByText('Senior Software Engineer (Backend)')).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(page.locator('#experience .links a')).toBeFocused();
     expect(await page.evaluate(() => scrollY)).toBe(before);
   }
 });
@@ -373,6 +374,7 @@ test('the header button switches to the plain page and back, and the choice last
   await page.reload();
   await expect(page.locator('html')).not.toHaveClass(/story/);
   await expect(page.locator('#start img')).toBeVisible();
+  await expect(page.locator('.fold:not([open])')).toHaveCount(0);
   // Playwright's own click would scroll the page first.
   await page.locator('#dental').evaluate((stop) => stop.scrollIntoView());
   await page.getByRole('button', { name: words.name, exact: true }).dispatchEvent('click');
@@ -440,6 +442,8 @@ for (const [stop, name] of [['bid', 'Bid platform'], ['contact', 'Contact']]) {
     for (const [width, height] of [[844, 390], [390, 844]]) {
       await page.setViewportSize({ width, height });
       await expect.poll(() => page.locator('#stage').evaluate((e) => e.clientHeight)).toBe(height);
+      // Nobody turns a phone back before it has drawn a frame, but a busy test machine does.
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       await expect(page.locator(`#${stop} .text`).first()).toHaveCSS('opacity', '1');
       await expect(page.locator('#here')).toHaveText(name);
     }

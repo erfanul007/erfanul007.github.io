@@ -26,15 +26,14 @@
 
 /* The scene places these, or the plain page has no use for them. */
 #scene, #wires, #lead, #dock, #terminal, .pointer, .part-label { display: none }
-.story #start img { display: none }
+.story :is(#start img, .chapter img, .sign, .full) { display: none }
 
 .story .bar { position: fixed; inset: 0 0 auto; z-index: 10; padding: 0 var(--pad); background: none; border: 0 }
 .story #track { height: calc(var(--screens) * 100svh + 100lvh) }
 /* A phone hides its address bar while scrolling. The layout keeps the small height, and only the picture goes on below it. */
-.story #stage { display: block; position: sticky; top: 0; height: 100svh; max-width: none; margin: 0; padding: 0; overflow-x: clip }
+.story #stage { position: sticky; top: 0; height: 100svh; overflow-x: clip }
 .story :is(#scene, #lead, #wires) { display: block; position: absolute; inset: 0 auto auto 0; width: 100%; height: 100lvh; pointer-events: none }
 
-.story :is(#start, .stop) { padding: 0; border: 0 }
 .story .text { position: absolute; left: var(--pad); top: 50%; z-index: 2; width: min(28.75rem, 36vw); margin: 0; opacity: 0; pointer-events: none }
 .story .text.on { pointer-events: auto }
 /* At the desk the text stands on the other side. */
@@ -43,26 +42,19 @@
 .story .text::before { content: ''; position: absolute; z-index: -1; inset: -3rem -3rem -3rem calc(var(--pad) * -1); background: linear-gradient(90deg, var(--ground) calc(100% - 3rem), transparent); opacity: .82; mask: linear-gradient(transparent, #000 3rem calc(100% - 3rem), transparent) }
 .story :is(#projects, #projects ~ .stop) .text::before { inset: -3rem calc(var(--pad) * -1) -3rem -3rem; background: linear-gradient(-90deg, var(--ground) calc(100% - 3rem), transparent) }
 /* Until the scene is ready the words stand there alone. */
-.story:not(.running) #start .text, .story:not(.running) section:target > .text:first-child { opacity: 1; transform: translateY(-50%) }
+.story:not(.running) #start .text, .story:not(.running) section:target > .text:not(.more) { opacity: 1; transform: translateY(-50%) }
 .story:not(.running):has(section:target) #start .text { opacity: 0 }
 
 /* The rows of the skills light up with their cords. */
 .running #skills .text > .rows > div > * { transition: opacity .25s }
 .running #skills .text > .rows > div:not(.lit) > * { opacity: .72 }
 
-/* The full lists are buttons in the text, and the windows are buttons on the parts. */
-.story .fold { border: 0; background: none }
-.story .text > .fold { margin-top: .75rem }
-.story .fold > summary { display: flex; align-items: center; width: max-content; min-height: 2.75rem; padding: .5rem .875rem; border: 1px solid var(--line); border-radius: .4375rem; background: var(--surface) }
-.story .fold > summary:hover { border-color: var(--soft) }
-.story .fold > summary:is(:hover, :focus-visible) b { color: inherit }
-.story .fold > summary:focus-visible { outline-offset: .1875rem }
-.story .fold > summary::after, .story .fold > summary span { display: none }
-.story .folds { margin: 0 }
+/* The windows are buttons on the parts. */
+.story .fold > summary span { display: none }
 /* Above the pointers, so no arrow covers a name. */
-.story .folds > .fold { position: absolute; left: 0; top: 0; z-index: 5; margin: 0; opacity: 0; pointer-events: none }
+.story .folds > .fold { position: absolute; left: 0; top: 0; z-index: 5; opacity: 0; pointer-events: none }
 .story .folds > .fold.on { pointer-events: auto }
-.story .folds > .fold > summary { gap: .5625rem; min-height: 2.25rem; padding: 0 .75rem 0 .625rem; border-radius: 1.25rem; font-size: .75rem; line-height: 1 }
+.story .folds > .fold > summary { display: flex; align-items: center; gap: .5625rem; width: max-content; min-height: 2.25rem; padding: 0 .75rem 0 .625rem; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--surface); font-size: .75rem; line-height: 1 }
 .story .folds > .fold > summary::before { content: ''; width: .4375rem; height: .4375rem; margin: 0 .1875rem; border-radius: 50%; background: var(--hot); outline: 1px solid var(--hot); outline-offset: .1875rem; transition: outline-offset .2s }
 .story .folds > .fold > summary:hover { border-color: var(--hot) }
 .story .folds > .fold > summary:hover::before { outline-offset: .3125rem }
@@ -188,7 +180,7 @@
   .story { --pad: 1.25rem }
   .story .text, .story :is(#projects, #projects ~ .stop) .text { top: auto; bottom: 4rem; left: var(--pad); right: var(--pad); width: auto; max-width: 30rem }
   .story #start .text { top: 4.25rem; bottom: auto }
-  .story:not(.running) #start .text, .story:not(.running) section:target > .text:first-child { transform: none }
+  .story:not(.running) #start .text, .story:not(.running) section:target > .text:not(.more) { transform: none }
   .story .text::before, .story :is(#projects, #projects ~ .stop) .text::before { inset: -2.5rem auto -5rem calc(var(--pad) * -1); width: 100vw; background: var(--ground) }
   .story #start .text::before { inset: -5rem auto -2rem calc(var(--pad) * -1) }
   .story .rows { margin-top: .8rem; padding-top: .8rem }
@@ -225,12 +217,11 @@
   /* The longest text at the desk. It ends above the map button. */
   .story #projects ~ #education .text { top: 50% }
   .story #start .text { width: 44% }
-  .story:not(.running) #start .text, .story:not(.running) section:target > .text:first-child { transform: translateY(-50%) }
+  .story:not(.running) #start .text, .story:not(.running) section:target > .text:not(.more) { transform: translateY(-50%) }
   .story .text::before, .story #start .text::before { inset: -1rem -2rem -1rem calc(var(--pad) * -1); width: auto; background: linear-gradient(90deg, var(--ground) 70%, transparent) }
   .story :is(#projects, #projects ~ .stop) .text::before { inset: -1rem calc(var(--edge) * -1) -1rem -2rem; width: auto; background: linear-gradient(-90deg, var(--ground) 70%, transparent) }
   .story .rows { margin-top: .5rem; padding-top: .5rem }
   .story .links { margin-top: .625rem }
-  .story .text > .fold > summary { font-size: .8125rem }
   .story .part-label { padding: 0; border: 0; background: none }
   .story .part-label span { display: block }
   #terminal { padding-top: 3.25rem; line-height: 1.35 }

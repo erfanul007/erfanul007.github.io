@@ -1,0 +1,77 @@
+/* The plain page: the same texts as the story, laid out as a document with every detail open. */
+:root:not(.story) {
+  .page { max-width: var(--page); margin: auto; padding: 0 var(--pad) }
+  #start { padding: 2.5rem 0 }
+  .stop { padding: 2.25rem 0 }
+  .stop:not(.chapter) { border-top: 1px solid var(--line) }
+  img { display: block; width: 100%; height: auto; margin-top: 2rem; border: 1px solid var(--line); border-radius: .4375rem }
+
+  /* A chapter begins with its name on the dot screen. */
+  .chapter { position: relative; padding-top: 2.5rem }
+  .sign { --dot: .1875rem; --margin: 4; padding: calc(var(--margin) * var(--dot)); margin-bottom: 1.75rem; background: radial-gradient(circle, var(--unlit) 36%, transparent 40%) 0 0 / var(--dot) var(--dot) var(--glass); border: 1px solid var(--line); border-bottom-color: var(--hot); border-radius: .4375rem .4375rem 0 0 }
+  .sign svg { display: block; max-width: 100%; width: calc(var(--columns) * var(--dot)); height: calc(var(--rows) * var(--dot)); fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: round }
+  /* The sign shows this name. The text keeps it in the same place, for everyone who does not see the sign. */
+  .chapter > .text > .label { position: absolute; top: 3rem; left: 0; clip-path: inset(50%) }
+  .chapter h2 { margin-top: 0 }
+
+  .more { margin-top: 1.75rem }
+  h4 { font-size: 1.125rem; letter-spacing: -.01em; margin: .25rem 0 .375rem }
+  .more .links { margin-top: .75rem }
+
+  .folds { margin-top: 1.5rem }
+  .fold { border: 1px solid var(--line); background: var(--surface) }
+  .fold:first-child { border-radius: .4375rem .4375rem 0 0 }
+  .fold:last-child { border-radius: 0 0 .4375rem .4375rem }
+  .fold:only-child { border-radius: .4375rem }
+  .fold + .fold { border-top: 0 }
+  .fold > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; min-height: 2.75rem; padding: .75rem 1rem; font-size: .875rem }
+  .fold > summary span { grid-area: 2 / 1; color: var(--soft) }
+  .fold > summary::after { content: '+' / ''; grid-area: 1 / 2; font: 400 1rem/1 var(--mono); color: var(--hot) }
+  .fold[open] > summary::after { content: '-' / '' }
+  .fold > summary:hover b { color: var(--hot) }
+  .fold > summary:focus-visible { outline-offset: -.1875rem }
+  .in { padding: 0 1rem 1.1rem; scroll-margin-top: 3rem }
+
+  /* A full list ends its chapter. The one of the skills follows its button at once, so it needs none. */
+  .full { padding-bottom: 2.25rem }
+  #skills .links { display: none }
+
+  #map a[aria-current] { color: var(--hot) }
+}
+
+@media (min-width: 801px) and (min-height: 521px) and (orientation: landscape) {
+  :root:not(.story) {
+    .page { display: grid; grid-template-columns: minmax(0, 1fr) 10rem; gap: 3rem }
+    #start { padding-top: 3.5rem }
+
+    .folds .rows { font-size: .9375rem }
+
+    /* There is room to show the map all the time. */
+    .open-map { display: none }
+    #map { display: block; position: sticky; inset: var(--bar) auto auto; align-self: start; width: auto; max-height: none; padding: 3.5rem 0 2rem; background: none; border: 0; font-size: .875rem }
+    #map > ol { display: block }
+    #map a { min-height: 1.75rem }
+
+    ol.list > li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); column-gap: 1rem }
+    ol.list > li > * { grid-column: 2 }
+    ol.list > li > .label { grid-area: 1 / 1; line-height: 2.0667 }
+    ul.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); column-gap: 1.5rem }
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  :root:not(.story) #start { padding: 1rem 0 2rem }
+}
+
+/* The story of a stop on the left, its details beside it. */
+@media (min-width: 1200px) and (min-height: 521px) and (orientation: landscape) {
+  :root:not(.story) {
+    #start, .stop:has(> .folds, > img) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: 2.5rem; align-items: start }
+    #start { align-items: center }
+    .stop > .text { grid-column: 1 }
+    .stop > .sign { grid-column: 1 / -1 }
+    .stop > :is(.folds, img) { grid-column: 2; grid-row: 1 / span 3; margin-top: 0 }
+    .chapter > :is(.folds, img) { grid-row-start: 2 }
+    img { margin-top: 0 }
+  }
+}

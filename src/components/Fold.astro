@@ -1,9 +1,9 @@
 ---
-// A part of the page that opens in place. The id sits inside, so a link to it opens it without a script.
+// A part of the page that can be folded away. The id sits inside, so a link to it opens it without a script.
 type Props = { name: string; title?: string; id?: string };
 const { name, title, id } = Astro.props;
 ---
-<details class="fold" data-name={name}>
+<details class="fold" data-name={name} open>
   <summary><b>{name}</b>{title && <> <span>{title}</span></>}</summary>
   <div id={id} class="in" role={id ? 'group' : undefined} aria-label={id && name}>
     <slot />

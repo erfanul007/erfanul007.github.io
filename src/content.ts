@@ -30,6 +30,8 @@ const resume = { text: 'Resume', href: '/Md-Erfanul-Islam-Bhuiyan-Resume.pdf' };
 const github = { text: 'GitHub', href: 'https://github.com/erfanul007' };
 const linkedin = { text: 'LinkedIn', href: 'https://linkedin.com/in/erfanul007' };
 const emailMe = { text: 'Email me', href: `mailto:${email}` };
+const allJobs = { text: 'All my jobs', href: '#all-jobs' };
+const allSkills = { text: 'All skills', href: '#all-skills' };
 const allProjects = { text: 'All projects', href: '#all-projects' };
 const careerops = 'https://careerops.erfanul.com';
 const designPaths = { careerops: '/work/careerops/', invoices: '/work/invoice-checks/' };
@@ -102,6 +104,7 @@ export const stops: Stop[] = [
     label: 'Experience',
     title: 'Production systems I helped build',
     lead: 'Oldest first. I did this work from Dhaka, and moved to Berlin in November 2026. All my jobs has the rest.',
+    links: [allJobs],
   },
   {
     id: 'dental',
@@ -271,6 +274,7 @@ export const stops: Stop[] = [
       ['PostgreSQL, SQL Server', 'PostgreSQL in the AI assistant, invoice checks and CareerOps. SQL Server in the dental and bid platforms'],
       ['Azure, AWS', 'Azure in the dental platform, AWS in the bid platform'],
     ],
+    links: [allSkills],
   },
   {
     id: 'projects',
@@ -278,6 +282,7 @@ export const stops: Stop[] = [
     label: 'Projects',
     title: 'My own projects',
     lead: 'Here I also decide what to build. Some of these I made with a team. All projects has the rest.',
+    links: [allProjects],
   },
   {
     id: 'careerops',
@@ -735,7 +740,8 @@ export const story = {
   close: 'Close',
   slow: 'This device draws the story slowly.',
   slowLink: 'Read the plain page',
-  picture: 'Drawing of a server rack with a dot screen, a patch panel and servers',
+  rackPicture: 'Drawing of a server rack with a dot screen, a patch panel and servers',
+  deskPicture: 'Drawing of a desk with a trophy, a badge, a notebook and a laptop',
 };
 export const mapName = 'Map';
 
@@ -744,7 +750,7 @@ export type Job = { dates: string; title: string; company: string; about: string
 // Bullets are the ones of the published resume, unchanged.
 export const jobs = {
   id: 'all-jobs',
-  name: 'All my jobs',
+  name: allJobs.text,
   details: 'Details',
   items: [
     {
@@ -844,7 +850,7 @@ export const jobs = {
 
 export const skills = {
   id: 'all-skills',
-  name: 'All skills',
+  name: allSkills.text,
   rows: [
     ['Languages at work', 'C#, Python, TypeScript, SQL'],
     ['Languages in my own time', 'Kotlin, Go, Rust, Java. C/C++ in programming contests'],
@@ -878,7 +884,7 @@ export type Project = { name: string; href?: string; state: string; about: strin
 
 export const projects = {
   id: 'all-projects',
-  name: 'All projects',
+  name: allProjects.text,
   items: [
     {
       name: 'CareerOps',
